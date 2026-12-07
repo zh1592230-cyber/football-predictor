@@ -1,0 +1,53 @@
+{
+  "errorCode": "0",
+  "errorMessage": "处理成功",
+  "success": true,
+  "value": {
+    "pages": 1,
+    "total": 4,
+    "matchResult": [
+      {
+        "matchId": 9001,
+        "matchDate": "2026-12-06",
+        "leagueNameAbbr": "英超",
+        "leagueName": "英格兰超级联赛",
+        "homeTeam": "阿森纳",
+        "awayTeam": "切尔西",
+        "allHomeTeam": "阿森纳",
+        "allAwayTeam": "切尔西",
+        "sectionsNo999": "2:1",
+        "winFlag": "H",
+        "matchResultStatus": "2"
+      },
+      {
+        "matchId": 9002,
+        "matchDate": "2026-12-06",
+        "leagueNameAbbr": "西甲",
+        "homeTeam": "皇马",
+        "awayTeam": "巴萨",
+        "sectionsNo999": "",
+        "winFlag": "",
+        "matchResultStatus": "延期"
+      },
+      {
+        "matchId": 9003,
+        "matchDate": "2026-12-06",
+        "leagueNameAbbr": "意甲",
+        "homeTeam": "国米",
+        "awayTeam": "米兰",
+        "sectionsNo999": "取消",
+        "matchResultStatus": "取消"
+      },
+      {
+        "matchId": 9004,
+        "matchDate": "2026-12-06",
+        "leagueNameAbbr": "德甲",
+        "homeTeam": "拜仁",
+        "awayTeam": "多特",
+        "sectionsNo999": "-",
+        "winFlag": "",
+        "matchResultStatus": ""
+      }
+    ]
+  }
+}

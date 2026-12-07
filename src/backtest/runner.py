@@ -3,9 +3,11 @@
 
 Daily and weekly outputs both call ``run_backtest_for_date``, which reads
 ``data/results/YYYY-MM-DD.json`` and does not fetch scores itself.
-``--sync`` and ``--sync-recent`` ingest local overrides and, when
-``FOOTBALL_DATA_API_KEY`` is set, football-data.org finals. A missing key
-skips the HTTP call and still refreshes backtests from the store.
+``--sync`` and ``--sync-recent`` ingest local overrides. With
+``DATA_SOURCE=auto`` (the default), a set ``FOOTBALL_DATA_API_KEY`` still
+reads football-data.org. Without that key, scores are read from sporttery.cn.
+``DATA_SOURCE=keys`` skips HTTP when the key is unset. A public source that
+cannot be reached is logged and does not discard stored scores.
 """
 
 from __future__ import annotations
@@ -259,6 +261,10 @@ def sync_dates(dates: list[str], *, network: bool = True) -> dict[str, Any]:
             f"{FOOTBALL_DATA_KEY_ENV} is unset; football-data.org fetch skipped. "
             "Backtests use data/results."
         )
+    if any(item["api_status"] == "fetched_public" for item in collections):
+        print("[results] final scores read from sporttery.cn where a score was published.")
+    if any(item["api_status"] == "public_unavailable" for item in collections):
+        print("[results] sporttery.cn was unreachable. Stored scores and overrides were kept.")
     return {
         "collections": collections,
         "backtests": backtests,

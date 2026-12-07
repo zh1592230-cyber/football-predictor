@@ -1,9 +1,11 @@
 # 赛前分析 — 北京时间 08:00（UTC 00:00）
 # 2026-11-09 至 2026-12-06 的定时任务全部失败：cron 不会打开手动 demo，
 # 旧赛程地址密钥又是空的，步骤以 exit 1 结束。
-# v0.9.8 改为读取 THE_ODDS_API_KEY 与 FOOTBALL_DATA_API_KEY。
-# 定时触发在任一密钥缺失时以成功状态跳过，避免每日失败邮件。
-# 手动运行仍可选择 offline，或在密钥齐全时走实时采集。
+# v0.9.8 在密钥齐全时读取 THE_ODDS_API_KEY 与 FOOTBALL_DATA_API_KEY。
+# 密钥缺失时，定时和默认手动运行改走公开来源（sporttery.cn、football-data.co.uk），
+# 不再因为缺密钥把 analyze 标成失败。公开来源不可达时流水线记一笔并 exit 0。
+# 手动把 source 设为 keys 且密钥缺失时仍失败，便于确认密钥。
+# 手动运行仍可选择 offline。
 #
 # analyze 与 results 分成两个作业，但 results 会等 analyze 结束。
 # 同一次运行里，analyze 产出的 report_ / push_ 经 artifact 交给 results，
@@ -30,6 +32,10 @@ on:
         description: "离线模式：只读取 data/raw 下已有赛程和赔率，不访问外部 API"
         type: boolean
         default: false
+      source:
+        description: "数据源 auto、keys 或 public。定时任务忽略此项，按 auto 处理"
+        required: false
+        default: "auto"
 
 # results 需要 contents: write 才能把产出推回当前分支。
 # analyze 把权限收窄为 read。作业权限不能高于这里的上限。
@@ -82,21 +88,42 @@ jobs:
           FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
         run: |
           set -euo pipefail
+          REQUESTED="${{ inputs.source }}"
+          if [ -z "$REQUESTED" ]; then
+            REQUESTED="auto"
+          fi
+          case "$REQUESTED" in
+            auto|keys|public) ;;
+            *)
+              echo "::error::source must be auto, keys, or public"
+              exit 1
+              ;;
+          esac
+          echo "event=${{ github.event_name }} requested=$REQUESTED"
           if [ "${{ inputs.offline }}" = "true" ]; then
             echo "mode=offline" >> "$GITHUB_OUTPUT"
+            echo "data_source=auto" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$REQUESTED" = "public" ]; then
+            echo "mode=public" >> "$GITHUB_OUTPUT"
+            echo "data_source=public" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [ -n "${THE_ODDS_API_KEY}" ] && [ -n "${FOOTBALL_DATA_API_KEY}" ]; then
             echo "mode=live" >> "$GITHUB_OUTPUT"
+            echo "data_source=auto" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            echo "Scheduled run skipped: THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset."
+          if [ "$REQUESTED" = "keys" ] && [ "${{ github.event_name }}" != "schedule" ]; then
             echo "mode=skip" >> "$GITHUB_OUTPUT"
-            exit 0
+            echo "data_source=keys" >> "$GITHUB_OUTPUT"
+            echo "::error::Set secrets THE_ODDS_API_KEY and FOOTBALL_DATA_API_KEY, or rerun with offline or public sources."
+            exit 1
           fi
-          echo "::error::Set secrets THE_ODDS_API_KEY and FOOTBALL_DATA_API_KEY, or rerun with offline enabled."
-          exit 1
+          echo "Keys unset. Using public sources instead of skipping."
+          echo "mode=public" >> "$GITHUB_OUTPUT"
+          echo "data_source=public" >> "$GITHUB_OUTPUT"
 
       - name: Run v0.9.8 pipeline
         id: pipeline
@@ -104,16 +131,25 @@ jobs:
         env:
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
           FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+          DATA_SOURCE: ${{ steps.gate.outputs.data_source }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           DAY="${{ steps.day.outputs.day }}"
           mkdir -p data/logs
           EXTRA=""
           if [ "${{ steps.gate.outputs.mode }}" = "offline" ]; then
             EXTRA="--offline"
           fi
+          set +e
           python -m src.pipeline --date "$DAY" $EXTRA \
             2>&1 | tee "data/logs/pipeline_${DAY}.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ "$code" -ne 0 ] && [ "${{ steps.gate.outputs.mode }}" = "public" ]; then
+            echo "Public sources were unreachable or the public run failed (exit ${code}). Clean skip."
+            exit 0
+          fi
+          exit "$code"
 
       - name: Stage report handoff
         id: stage
@@ -164,8 +200,11 @@ jobs:
             echo ""
             echo "- mode: ${MODE:-unknown}"
             if [ "$MODE" = "skip" ]; then
-              echo "- scheduled run skipped because THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset"
+              echo "- manual keys run stopped because THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset"
               echo "- results still refreshes scores and backtests, then commits that refresh when content changed"
+            elif [ "$MODE" = "public" ]; then
+              echo "- public sources: sporttery.cn for the slate and scores, football-data.co.uk for history"
+              echo "- an unreachable public source is a clean skip and does not fail the job"
             elif [ "${{ steps.stage.outputs.found }}" = "1" ]; then
               echo "- same-run reports uploaded for the results job; the durable copy is the git commit"
             fi

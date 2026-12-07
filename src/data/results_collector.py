@@ -1,9 +1,11 @@
-"""Persist final scores and optionally refresh them from football-data.org.
+"""Persist final scores and optionally refresh them.
 
 The backtest reads only ``data/results/YYYY-MM-DD.json``. Manual files
-``data/raw/<date>/results_override.json`` are ingested into that store.
-``FOOTBALL_DATA_API_KEY`` is optional: when it is unset the HTTP fetch is
-skipped and whatever is already stored or overridden is kept.
+``data/raw/<date>/results_override.json`` are ingested first and outrank
+sporttery.cn. ``FOOTBALL_DATA_API_KEY`` selects football-data.org when
+``DATA_SOURCE`` is ``auto`` or ``keys``. Without that key, ``auto`` and
+``public`` read sporttery.cn. ``keys`` with no key does not send HTTP.
+Postponed and cancelled matches stay out of the final-score sample.
 """
 
 from __future__ import annotations
@@ -114,13 +116,21 @@ def same_fixture(left: dict[str, Any], right: dict[str, Any]) -> bool:
 
 
 def prefer_record(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
-    """Keep an official final score when a later manual row is incomplete or older."""
+    """Keep an official final score when a later manual row is incomplete or older.
+
+    football-data.org still outranks a manual row. A manual row outranks a
+    sporttery.cn row. Postponed and cancelled rows stay non-final.
+    """
     incoming_official = is_final(incoming) and incoming.get("source") == "football-data.org"
     existing_official = is_final(existing) and existing.get("source") == "football-data.org"
     if incoming_official:
         return incoming
     if existing_official:
         return existing
+    if existing.get("source") == "override" and incoming.get("source") == "sporttery.cn":
+        return existing
+    if incoming.get("source") == "override" and existing.get("source") == "sporttery.cn":
+        return incoming
     if is_final(incoming) and not is_final(existing):
         return incoming
     if is_final(existing) and not is_final(incoming):
@@ -283,15 +293,28 @@ def collect_results(date_str: str, *, network: bool = True) -> dict[str, Any]:
     _attach_fixture_ids(date_str, incoming)
     api_status = "not_requested"
     if network:
-        if not api_key_present():
-            api_status = "skipped_missing_key"
+        from src.data.source_select import resolve_results_source
+
+        source = resolve_results_source()
+        if source == "keys":
+            if not api_key_present():
+                api_status = "skipped_missing_key"
+            else:
+                try:
+                    incoming.extend(_api_records(date_str))
+                    api_status = "fetched"
+                except Exception as error:
+                    api_status = "unavailable"
+                    print(f"[results] football-data.org fetch failed for {date_str}: {error}")
         else:
             try:
-                incoming.extend(_api_records(date_str))
-                api_status = "fetched"
+                from src.data.public_sporttery import fetch_result_records
+
+                incoming.extend(fetch_result_records(date_str))
+                api_status = "fetched_public"
             except Exception as error:
-                api_status = "unavailable"
-                print(f"[results] football-data.org fetch failed for {date_str}: {error}")
+                api_status = "public_unavailable"
+                print(f"[results] sporttery.cn fetch failed for {date_str}: {error}")
     merged = merge_records(existing, incoming)
     path = save_results(date_str, merged)
     return {

@@ -18,7 +18,7 @@ python -m src.backtest.runner --sync-recent
 python -m src.persist commit --push-ref <当前分支>
 ```
 
-第一段在 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 缺失时跳过现场采集并成功结束。第二段只在要访问 football-data.org 时需要 `FOOTBALL_DATA_API_KEY`；变量未设置时不发请求，仍把手工赛果写入 `data/results/` 并重算日回测和 ISO 周回测，退出码为 0。第三段把有实质变化的产出提交回当前分支。
+第一段在两项密钥都存在时走原来的实时采集。密钥缺失时（定时任务，以及手动 source 为 `auto` 或 `public`）改用公开来源，并成功结束。公开来源不可达时流水线写明来源、不编造数据，退出码为 0。手动 source 为 `keys` 且密钥缺失时，分析步骤失败。第二段在 `FOOTBALL_DATA_API_KEY` 已设置且来源不是 `public` 时访问 football-data.org；否则在 `auto`/`public` 下读取竞彩网赛果。公开赛果不可达时不发 football-data.org 请求，仍把手工赛果写入 `data/results/` 并重算日回测和 ISO 周回测，退出码为 0。第三段把有实质变化的产出提交回当前分支。
 
 手动勾选 offline 时，采集追加 `--offline`，赛果同步追加 `--no-network`。填写日期时，赛果同步改为 `--sync --date <该日>`。
 
@@ -45,7 +45,7 @@ Runner 关机后，只存在于该次作业磁盘上的文件会消失。只上�
 
 不提交 `data/logs/`、`data/raw/`、`.env` 或其他路径。若这些允许提交的文件里出现 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 的赋值，提交会中止，日志里只有密钥名称，没有值。`generated_at`、`updated_at` 和「生成时间」单独变化不算实质变化，不会多一次提交。
 
-定时 analyze 因密钥缺失跳过时，没有新报告可交接。`results` 仍会合并已在仓库里的 `results_override.json`，在 `FOOTBALL_DATA_API_KEY` 未设置时不访问 football-data.org，重算回测，并把有变化的结果、日回测和周回测推回仓库。下一次运行 checkout 到的就是这些文件，而不是只停留在最初随仓库附带的 2026-12-01 至 2026-12-06 快照。
+定时 analyze 在密钥缺失时会跑公开来源。若公开来源不可达，可能没有新报告可交接。`results` 仍会合并已在仓库里的 `results_override.json`。`FOOTBALL_DATA_API_KEY` 未设置时不访问 football-data.org，改为尝试竞彩网赛果；该页也不可达时保留已有比分。然后重算回测，并把有变化的结果、日回测和周回测推回仓库。下一次运行 checkout 到的就是这些文件，而不是只停留在最初随仓库附带的 2026-12-01 至 2026-12-06 快照。
 
 Artifact `jingcai-results-<date>` 仍可下载，方便看这一次的文件。下一天的输入是 git 提交。
 
@@ -66,7 +66,7 @@ Artifact `jingcai-results-<date>` 仍可下载，方便看这一次的文件。�
 | `TELEGRAM_CHAT_ID` | 预留 |
 | `FEISHU_WEBHOOK_URL` | 预留 |
 
-`.env.example` 只列出上表这些名称。
+`.env.example` 列出上表这些名称，另有非密钥的 `DATA_SOURCE`。不要在示例文件里填写密钥值。
 
 ### 定时任务为什么曾经每天失败
 
@@ -78,10 +78,21 @@ demo 只在 `workflow_dispatch` 的输入里赋值，cron 到不了那个分支�
 
 现在的行为：
 
-- **schedule**，且 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 为空：打印跳过说明，exit 0，不调用采集接口。`results` 仍刷新赛果和回测，并在内容有变化时提交回当前分支。
+- **schedule**，且 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 为空：`DATA_SOURCE=public`，读取竞彩网在售赛程/SP 和 football-data.co.uk 历史 CSV。公开页不可达时 exit 0。`results` 仍刷新赛果和回测，并在内容有变化时提交回当前分支。
 - **workflow_dispatch**，勾选 offline：运行 `python -m src.pipeline --offline`。
-- **workflow_dispatch**，未勾选 offline 且密钥齐全：实时采集并使用 v0.9.8 模型。
-- **workflow_dispatch**，未勾选 offline 且密钥缺失：exit 1，便于手动排查。`results` 仍会跑完并保存有变化的赛果刷新。
+- **workflow_dispatch**，source 为 `auto` 或留空，且密钥齐全：实时采集并使用 v0.9.8 模型。
+- **workflow_dispatch**，source 为 `auto`、`public`，或定时任务，且密钥缺失：公开来源。不可达则 exit 0。
+- **workflow_dispatch**，source 为 `keys` 且密钥缺失：exit 1，便于手动排查。`results` 仍会跑完并保存有变化的赛果刷新。
+
+### 公开来源与请求节制
+
+无密钥时的赛程和胜平负 SP 来自竞彩网（sporttery.cn）公开 JSON，不是 The Odds API。赛果来自竞彩网已公布比分。历史比分和收盘赔率来自 football-data.co.uk 的免费 CSV（英超、英冠、西甲、意甲、德甲、法甲、荷甲、葡超）。
+
+客户端使用浏览器 User-Agent，超时 12 秒。只有超时和 HTTP 429/500/502/503/504 会再试一次，间隔 0.8 秒。HTTP 403/567 这类拒绝立即停止，避免对着拦截页反复请求。同日赛程、赔率、赛果缓存在 `data/cache/public/`，CSV 默认缓存 12 小时。联赛文件之间间隔 0.5 秒。这些缓存不进入 git。
+
+字段缺失就保持缺失：没有胜平负就不拿让球赔率冒充；延期、取消、没有全场比分的比赛不写入终场样本；手工 `results_override.json` 优先于竞彩网赛果。football-data.org 的终场比分在密钥路径上仍优先于手工记录。报告里的 `sources` 写明用了哪一路。
+
+这些地址没有稳定性承诺，站点改版或拦截数据中心 IP 时，公开模式会空跑而不是猜数据。赔率覆盖只限在售场次，可能不完整。
 
 ### 配置后验证
 
@@ -100,7 +111,7 @@ cp .env.example .env
 ./run_daily.sh 2026-12-06
 ./run_daily.sh 2026-12-06 --offline
 
-# crontab（北京 08:00）。密钥未设置时脚本退出码为 0。
+# crontab（北京 08:00）。密钥未设置时走公开来源；公开来源不可达时退出码为 0。
 # 0 8 * * * TZ=Asia/Shanghai /bin/bash -lc 'cd /path/to/football-predictor && ./run_daily.sh'
 ```
 
@@ -116,7 +127,7 @@ python -m src.backtest.runner --weekly
 python -m src.backtest.runner --week 2026-W49
 ```
 
-`--sync` 先合并 `data/raw/<date>/results_override.json`，再在 `FOOTBALL_DATA_API_KEY` 已设置时拉取 football-data.org 的终场比分，最后写回测。`--weekly` 不访问网络，只按 ISO 周把结果库和 `report_*.json` 汇总成 `weekly_summary_YYYY-Www.md`。周文件里的命中数等于该周各日 `backtest_*.json` 的合计。
+`--sync` 先合并 `data/raw/<date>/results_override.json`，再在 `FOOTBALL_DATA_API_KEY` 已设置且来源不是 `public` 时拉取 football-data.org 的终场比分。没有该密钥时，`auto` 和 `public` 改读竞彩网赛果。最后写回测。`--weekly` 不访问网络，只按 ISO 周把结果库和 `report_*.json` 汇总成 `weekly_summary_YYYY-Www.md`。周文件里的命中数等于该周各日 `backtest_*.json` 的合计。
 
 2026-12-07 前后的两份周报对不上，是因为它们不是同一条计算：
 
