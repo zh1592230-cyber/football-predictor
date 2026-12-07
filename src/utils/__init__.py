@@ -74,7 +74,10 @@ def utc_now() -> datetime:
 
 
 def get_data_dir(*parts: str) -> Path:
-    return BASE_DIR / "data" / Path(*parts)
+    """Return a path under data/, or under FOOTBALL_DATA_ROOT when that env var is set."""
+    override = os.environ.get("FOOTBALL_DATA_ROOT")
+    base = Path(override) if override else BASE_DIR / "data"
+    return base.joinpath(*parts) if parts else base
 
 
 def parse_timestamp(value: str, field: str = "timestamp") -> datetime:

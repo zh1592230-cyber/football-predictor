@@ -1,0 +1,898 @@
+{
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T07:52:30.691179+00:00",
+  "model_version": "0.9.8",
+  "pipeline_version": "v0.9.7 + factors-rerun (injury-override + X-sentiment)",
+  "notes": "重跑：4场关键比赛已注入injury_override（Sunderland/Fulham/Dortmund/Real Madrid侧关键缺阵），并加载已聚合的X舆情。stakes=weakened 已对有关键缺阵场次生效。",
+  "predictions_count": 12,
+  "predictions": [
+    {
+      "match": "Heerenveen vs Cambuur",
+      "competition": "DED",
+      "utcDate": "2026-12-06T11:15:00Z",
+      "lambda": {
+        "home": 1.957,
+        "away": 0.665
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "无override",
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        },
+        "top_opinions": []
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.5811,
+          "draw": 0.2744,
+          "away": 0.1445
+        },
+        "top_scores": [
+          [
+            "2-0",
+            0.143
+          ],
+          [
+            "1-0",
+            0.1394
+          ],
+          [
+            "1-1",
+            0.112
+          ],
+          [
+            "2-1",
+            0.098
+          ],
+          [
+            "3-0",
+            0.0902
+          ],
+          [
+            "0-0",
+            0.0853
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 1.957,
+          "away": 0.665
+        }
+      }
+    },
+    {
+      "match": "Genoa vs Torino",
+      "competition": "SA",
+      "utcDate": "2026-12-06T11:30:00Z",
+      "lambda": {
+        "home": 1.632,
+        "away": 0.99
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "无override",
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        },
+        "top_opinions": []
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.4423,
+          "draw": 0.3379,
+          "away": 0.2198
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1385
+          ],
+          [
+            "1-0",
+            0.1116
+          ],
+          [
+            "2-1",
+            0.1011
+          ],
+          [
+            "2-0",
+            0.0991
+          ],
+          [
+            "0-0",
+            0.0874
+          ],
+          [
+            "0-1",
+            0.0616
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 1.632,
+          "away": 0.99
+        }
+      }
+    },
+    {
+      "match": "Osasuna vs Elche",
+      "competition": "PD",
+      "utcDate": "2026-12-06T13:00:00Z",
+      "lambda": {
+        "home": 1.744,
+        "away": 0.878
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "无override",
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        },
+        "top_opinions": []
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.4888,
+          "draw": 0.3212,
+          "away": 0.1901
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1314
+          ],
+          [
+            "1-0",
+            0.1209
+          ],
+          [
+            "2-0",
+            0.1132
+          ],
+          [
+            "2-1",
+            0.1024
+          ],
+          [
+            "0-0",
+            0.0868
+          ],
+          [
+            "3-0",
+            0.0636
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 1.744,
+          "away": 0.878
+        }
+      }
+    },
+    {
+      "match": "Ajax vs Utrecht",
+      "competition": "DED",
+      "utcDate": "2026-12-06T13:30:00Z",
+      "lambda": {
+        "home": 2.233,
+        "away": 0.389
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "无override",
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "aggregated",
+        "heat_score": 28,
+        "sentiment": {
+          "positive": 0.4,
+          "neutral": 0.45,
+          "negative": 0.15
+        },
+        "top_opinions": [
+          "Ajax home favourite; preview focus on who starts (Janse basisplek talk)",
+          "Wijndal ruled out for season with serious knee injury – contract may not be renewed",
+          "Utrecht official: need courage and hard work (‘Lef tonen’)"
+        ]
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.6582,
+          "draw": 0.2049,
+          "away": 0.1369
+        },
+        "top_scores": [
+          [
+            "2-0",
+            0.1873
+          ],
+          [
+            "1-0",
+            0.1651
+          ],
+          [
+            "3-0",
+            0.1348
+          ],
+          [
+            "0-0",
+            0.0824
+          ],
+          [
+            "1-1",
+            0.0752
+          ],
+          [
+            "2-1",
+            0.0751
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 2.233,
+          "away": 0.389
+        }
+      }
+    },
+    {
+      "match": "Go Ahead vs Twente",
+      "competition": "DED",
+      "utcDate": "2026-12-06T13:30:00Z",
+      "lambda": {
+        "home": 0.896,
+        "away": 1.726
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "无override",
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        },
+        "top_opinions": []
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.2041,
+          "draw": 0.3002,
+          "away": 0.4957
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1332
+          ],
+          [
+            "0-1",
+            0.118
+          ],
+          [
+            "0-2",
+            0.1095
+          ],
+          [
+            "1-2",
+            0.1015
+          ],
+          [
+            "0-0",
+            0.0873
+          ],
+          [
+            "0-3",
+            0.0614
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 0.896,
+          "away": 1.726
+        }
+      }
+    },
+    {
+      "match": "Lazio vs Atalanta",
+      "competition": "SA",
+      "utcDate": "2026-12-06T14:00:00Z",
+      "lambda": {
+        "home": 1.756,
+        "away": 0.866
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "无override",
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        },
+        "top_opinions": []
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.4994,
+          "draw": 0.3086,
+          "away": 0.192
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1306
+          ],
+          [
+            "1-0",
+            0.1218
+          ],
+          [
+            "2-0",
+            0.1147
+          ],
+          [
+            "2-1",
+            0.1024
+          ],
+          [
+            "0-0",
+            0.0868
+          ],
+          [
+            "3-0",
+            0.0649
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 1.756,
+          "away": 0.866
+        }
+      }
+    },
+    {
+      "match": "Newcastle vs Sunderland",
+      "competition": "PL",
+      "utcDate": "2026-12-06T14:00:00Z",
+      "lambda": {
+        "home": 1.813,
+        "away": 0.61
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "override",
+        "impact_summary": "Sunderland missing key attackers (Le Fee, Meunier suspended, Ballard, Mundle); Newcastle nearly full strength (only young GK out). Stakes=weakened for",
+        "home_key_absences": [],
+        "away_key_absences": [
+          "Enzo Le Fee",
+          "Thomas Meunier"
+        ]
+      },
+      "sentiment": {
+        "status": "aggregated",
+        "heat_score": 78,
+        "sentiment": {
+          "positive": 0.45,
+          "neutral": 0.4,
+          "negative": 0.15
+        },
+        "top_opinions": [
+          "Tyne-Wear derby at St James' – Sunderland happy to be underdogs, everyone writing them off",
+          "Sunderland without captain / key absentees; Newcastle still final decision on one midfielder",
+          "Predictions range from cautious draws to 3-0 Sunderland shock win"
+        ]
+      },
+      "stakes": "weakened",
+      "prediction": {
+        "outcomes": {
+          "home": 0.544,
+          "draw": 0.3113,
+          "away": 0.1448
+        },
+        "top_scores": [
+          [
+            "1-0",
+            0.175
+          ],
+          [
+            "2-0",
+            0.1512
+          ],
+          [
+            "0-0",
+            0.12
+          ],
+          [
+            "1-1",
+            0.1173
+          ],
+          [
+            "2-1",
+            0.0874
+          ],
+          [
+            "3-0",
+            0.0812
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "weakened",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 1.668,
+          "away": 0.561
+        }
+      }
+    },
+    {
+      "match": "Everton vs Fulham",
+      "competition": "PL",
+      "utcDate": "2026-12-06T14:00:00Z",
+      "lambda": {
+        "home": 1.382,
+        "away": 0.855
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "override",
+        "impact_summary": "Everton missing captain Tarkowski (suspension) and Norgaard; Fulham missing Andersen and Smith Rowe. Both sides weakened.",
+        "home_key_absences": [
+          "James Tarkowski"
+        ],
+        "away_key_absences": [
+          "Joachim Andersen",
+          "Emile Smith Rowe"
+        ]
+      },
+      "sentiment": {
+        "status": "aggregated",
+        "heat_score": 42,
+        "sentiment": {
+          "positive": 0.35,
+          "neutral": 0.45,
+          "negative": 0.2
+        },
+        "top_opinions": [
+          "Both struggling: Everton 2 wins in last 5, Fulham 0 wins in last 5",
+          "Home advantage cited as golden opportunity for Everton – many tip 2-1",
+          "Forebet model: Everton 1-1 Fulham (50%) most likely"
+        ]
+      },
+      "stakes": "weakened",
+      "prediction": {
+        "outcomes": {
+          "home": 0.4123,
+          "draw": 0.3622,
+          "away": 0.2255
+        },
+        "top_scores": [
+          [
+            "1-0",
+            0.153
+          ],
+          [
+            "1-1",
+            0.1475
+          ],
+          [
+            "0-0",
+            0.142
+          ],
+          [
+            "2-0",
+            0.1033
+          ],
+          [
+            "0-1",
+            0.088
+          ],
+          [
+            "2-1",
+            0.0838
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "weakened",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 1.271,
+          "away": 0.787
+        }
+      }
+    },
+    {
+      "match": "Schalke vs Dortmund",
+      "competition": "BL1",
+      "utcDate": "2026-12-06T14:30:00Z",
+      "lambda": {
+        "home": 0.854,
+        "away": 1.414
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "override",
+        "impact_summary": "Schalke missing right-back Ebimbe; Dortmund missing Sabitzer and long-term Can. Derby context.",
+        "home_key_absences": [
+          "Junior Dina Ebimbe"
+        ],
+        "away_key_absences": [
+          "Marcel Sabitzer"
+        ]
+      },
+      "sentiment": {
+        "status": "aggregated",
+        "heat_score": 55,
+        "sentiment": {
+          "positive": 0.25,
+          "neutral": 0.4,
+          "negative": 0.35
+        },
+        "top_opinions": [
+          "Revierderby: Dortmund clear favourites ≈52-53%, Schalke 22-23%, draw ≈25%",
+          "Schalke no win in 5, 16th in table – underdogs narrative strong",
+          "Most likely score floating around 1-1 or narrow Dortmund win"
+        ]
+      },
+      "stakes": "weakened",
+      "prediction": {
+        "outcomes": {
+          "home": 0.2204,
+          "draw": 0.3403,
+          "away": 0.4394
+        },
+        "top_scores": [
+          [
+            "0-1",
+            0.1504
+          ],
+          [
+            "1-1",
+            0.1471
+          ],
+          [
+            "0-0",
+            0.1388
+          ],
+          [
+            "0-2",
+            0.1038
+          ],
+          [
+            "1-0",
+            0.0868
+          ],
+          [
+            "1-2",
+            0.0844
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "weakened",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 0.786,
+          "away": 1.301
+        }
+      }
+    },
+    {
+      "match": "Athletic vs Real Madrid",
+      "competition": "PD",
+      "utcDate": "2026-12-06T15:15:00Z",
+      "lambda": {
+        "home": 0.786,
+        "away": 1.509
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "override",
+        "impact_summary": "Athletic missing midfielder (suspension) and Vivian; Real Madrid missing Rodrygo (long-term) and Konate.",
+        "home_key_absences": [
+          "Inigo Ruiz de Galarreta"
+        ],
+        "away_key_absences": [
+          "Rodrygo"
+        ]
+      },
+      "sentiment": {
+        "status": "aggregated",
+        "heat_score": 48,
+        "sentiment": {
+          "positive": 0.3,
+          "neutral": 0.4,
+          "negative": 0.3
+        },
+        "top_opinions": [
+          "Real Madrid still favoured despite absences (Rodrygo long-term, others)",
+          "San Mamés always tough; Athletic missing key midfielder (suspension)",
+          "Sims lean 0-2 or narrow away win"
+        ]
+      },
+      "stakes": "weakened",
+      "prediction": {
+        "outcomes": {
+          "home": 0.2028,
+          "draw": 0.3267,
+          "away": 0.4705
+        },
+        "top_scores": [
+          [
+            "0-1",
+            0.1581
+          ],
+          [
+            "1-1",
+            0.1412
+          ],
+          [
+            "0-0",
+            0.1355
+          ],
+          [
+            "0-2",
+            0.1157
+          ],
+          [
+            "1-2",
+            0.0865
+          ],
+          [
+            "1-0",
+            0.0773
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "weakened",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 0.723,
+          "away": 1.388
+        }
+      }
+    },
+    {
+      "match": "Rio Ave vs Casa Pia",
+      "competition": "PPL",
+      "utcDate": "2026-12-06T15:30:00Z",
+      "lambda": {
+        "home": 1.597,
+        "away": 1.025
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "无override",
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        },
+        "top_opinions": []
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.4318,
+          "draw": 0.3349,
+          "away": 0.2333
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1403
+          ],
+          [
+            "1-0",
+            0.1087
+          ],
+          [
+            "2-1",
+            0.1002
+          ],
+          [
+            "2-0",
+            0.0948
+          ],
+          [
+            "0-0",
+            0.0876
+          ],
+          [
+            "0-1",
+            0.064
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 1.597,
+          "away": 1.025
+        }
+      }
+    },
+    {
+      "match": "Den Haag vs Excelsior",
+      "competition": "DED",
+      "utcDate": "2026-12-06T15:45:00Z",
+      "lambda": {
+        "home": 1.531,
+        "away": 1.091
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "无override",
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        },
+        "top_opinions": []
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.4106,
+          "draw": 0.3318,
+          "away": 0.2577
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1432
+          ],
+          [
+            "1-0",
+            0.1033
+          ],
+          [
+            "2-1",
+            0.098
+          ],
+          [
+            "0-0",
+            0.0878
+          ],
+          [
+            "2-0",
+            0.0871
+          ],
+          [
+            "1-2",
+            0.0689
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DOMESTIC",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 1.531,
+          "away": 1.091
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "home": {
+    "team_id": 64,
+    "recent": [
+      {
+        "date": "2026-11-04",
+        "home": "Fenerbahçe",
+        "away": "Liverpool",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-08",
+        "home": "Crystal Palace",
+        "away": "Liverpool",
+        "score": "1-3",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-22",
+        "home": "Liverpool",
+        "away": "Man United",
+        "score": "4-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-25",
+        "home": "Club Brugge",
+        "away": "Liverpool",
+        "score": "0-3",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Everton",
+        "away": "Liverpool",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      }
+    ],
+    "form_string": "LWWWD"
+  },
+  "away": {
+    "team_id": 71,
+    "recent": [],
+    "form_string": ""
+  },
+  "collected_at": "2026-12-02T10:15:59.993363+00:00"
+}

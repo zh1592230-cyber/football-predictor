@@ -1,0 +1,168 @@
+{
+  "target_date": "2026-12-04",
+  "collected_at": "2026-12-04T10:11:48.434792+00:00",
+  "count": 7,
+  "matches": [
+    {
+      "id": 558812,
+      "utcDate": "2026-12-04T19:00:00Z",
+      "status": "TIMED",
+      "matchday": 15,
+      "competition": {
+        "id": 2003,
+        "name": "Eredivisie",
+        "code": "DED"
+      },
+      "homeTeam": {
+        "id": 1912,
+        "name": "Telstar 1963",
+        "shortName": "Telstar",
+        "tla": "TEL"
+      },
+      "awayTeam": {
+        "id": 677,
+        "name": "FC Groningen",
+        "shortName": "Groningen",
+        "tla": "GRO"
+      }
+    },
+    {
+      "id": 565882,
+      "utcDate": "2026-12-04T19:30:00Z",
+      "status": "TIMED",
+      "matchday": 12,
+      "competition": {
+        "id": 2002,
+        "name": "Bundesliga",
+        "code": "BL1"
+      },
+      "homeTeam": {
+        "id": 5,
+        "name": "FC Bayern München",
+        "shortName": "Bayern",
+        "tla": "FCB"
+      },
+      "awayTeam": {
+        "id": 29,
+        "name": "SC Paderborn 07",
+        "shortName": "SC Paderborn",
+        "tla": "SCP"
+      }
+    },
+    {
+      "id": 558502,
+      "utcDate": "2026-12-04T19:45:00Z",
+      "status": "TIMED",
+      "matchday": 14,
+      "competition": {
+        "id": 2019,
+        "name": "Serie A",
+        "code": "SA"
+      },
+      "homeTeam": {
+        "id": 103,
+        "name": "Bologna FC 1909",
+        "shortName": "Bologna",
+        "tla": "BOL"
+      },
+      "awayTeam": {
+        "id": 100,
+        "name": "AS Roma",
+        "shortName": "Roma",
+        "tla": "ROM"
+      }
+    },
+    {
+      "id": 559609,
+      "utcDate": "2026-12-04T19:45:00Z",
+      "status": "TIMED",
+      "matchday": 13,
+      "competition": {
+        "id": 2015,
+        "name": "Ligue 1",
+        "code": "FL1"
+      },
+      "homeTeam": {
+        "id": 511,
+        "name": "Toulouse FC",
+        "shortName": "Toulouse",
+        "tla": "TOU"
+      },
+      "awayTeam": {
+        "id": 524,
+        "name": "Paris Saint-Germain FC",
+        "shortName": "PSG",
+        "tla": "PSG"
+      }
+    },
+    {
+      "id": 564770,
+      "utcDate": "2026-12-04T20:00:00Z",
+      "status": "TIMED",
+      "matchday": 15,
+      "competition": {
+        "id": 2014,
+        "name": "Primera Division",
+        "code": "PD"
+      },
+      "homeTeam": {
+        "id": 263,
+        "name": "Deportivo Alavés",
+        "shortName": "Alavés",
+        "tla": "ALA"
+      },
+      "awayTeam": {
+        "id": 80,
+        "name": "RCD Espanyol de Barcelona",
+        "shortName": "Espanyol",
+        "tla": "ESP"
+      }
+    },
+    {
+      "id": 561979,
+      "utcDate": "2026-12-04T20:00:00Z",
+      "status": "SCHEDULED",
+      "matchday": 19,
+      "competition": {
+        "id": 2016,
+        "name": "Championship",
+        "code": "ELC"
+      },
+      "homeTeam": {
+        "id": 356,
+        "name": "Sheffield United FC",
+        "shortName": "Sheffield Utd",
+        "tla": "SHE"
+      },
+      "awayTeam": {
+        "id": 563,
+        "name": "West Ham United FC",
+        "shortName": "West Ham",
+        "tla": "WHU"
+      }
+    },
+    {
+      "id": 567365,
+      "utcDate": "2026-12-04T20:15:00Z",
+      "status": "TIMED",
+      "matchday": 13,
+      "competition": {
+        "id": 2017,
+        "name": "Primeira Liga",
+        "code": "PPL"
+      },
+      "homeTeam": {
+        "id": 498,
+        "name": "Sporting Clube de Portugal",
+        "shortName": "Sporting CP",
+        "tla": "SPO"
+      },
+      "awayTeam": {
+        "id": 5575,
+        "name": "CS Marítimo",
+        "shortName": "Marítimo",
+        "tla": "CSM"
+      }
+    }
+  ]
+}

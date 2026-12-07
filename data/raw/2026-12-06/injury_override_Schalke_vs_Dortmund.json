@@ -1,0 +1,30 @@
+{
+  "home": {
+    "out": [
+      "Junior Dina Ebimbe"
+    ],
+    "doubtful": [],
+    "key_absences": [
+      "Junior Dina Ebimbe"
+    ],
+    "note": "Manual override from web sources (Sports Mole / Stats Zone / Flashscore) 2026-12-06"
+  },
+  "away": {
+    "out": [
+      "Emre Can",
+      "Marcel Sabitzer",
+      "Konstantinos Karetsas"
+    ],
+    "doubtful": [],
+    "key_absences": [
+      "Marcel Sabitzer"
+    ],
+    "note": "Manual override from web sources 2026-12-06"
+  },
+  "impact_summary": "Schalke missing right-back Ebimbe; Dortmund missing Sabitzer and long-term Can. Derby context.",
+  "source": "manual_override_web",
+  "status": "override",
+  "match": "Schalke vs vs vs Dortmund",
+  "collected_at": "2026-12-06T07:51:55.014439+00:00",
+  "stakes_hint": "weakened"
+}

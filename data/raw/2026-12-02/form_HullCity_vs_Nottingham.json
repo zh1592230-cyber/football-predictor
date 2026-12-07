@@ -1,0 +1,107 @@
+{
+  "home": {
+    "team_id": 322,
+    "recent": [
+      {
+        "date": "2026-10-25",
+        "home": "Hull City",
+        "away": "Brentford",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Hull City",
+        "away": "Ipswich Town",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-07",
+        "home": "Arsenal",
+        "away": "Hull City",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-22",
+        "home": "Hull City",
+        "away": "Brighton Hove",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Crystal Palace",
+        "away": "Hull City",
+        "score": "2-3",
+        "result": "W",
+        "is_home": false
+      }
+    ],
+    "form_string": "DDLWW",
+    "standing": {
+      "position": 9,
+      "points": 17,
+      "played": 12,
+      "gd": 3
+    }
+  },
+  "away": {
+    "team_id": 351,
+    "recent": [
+      {
+        "date": "2026-10-23",
+        "home": "Ipswich Town",
+        "away": "Nottingham",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Brentford",
+        "away": "Nottingham",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-07",
+        "home": "Nottingham",
+        "away": "Man City",
+        "score": "3-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Bournemouth",
+        "away": "Nottingham",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-27",
+        "home": "Nottingham",
+        "away": "Chelsea",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      }
+    ],
+    "form_string": "DLWLW",
+    "standing": {
+      "position": 15,
+      "points": 12,
+      "played": 12,
+      "gd": -5
+    }
+  },
+  "collected_at": "2026-12-02T10:15:59.017534+00:00"
+}

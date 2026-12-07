@@ -1,0 +1,2579 @@
+{
+  "collected_at": "2026-12-05T11:15:10.578711+00:00",
+  "matches": [
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Chelsea",
+      "away_team": "Liverpool",
+      "commence_time": "2026-12-05T12:30:00Z",
+      "avg_odds": {
+        "home": 3.334,
+        "draw": 3.713,
+        "away": 2.052
+      },
+      "implied_probs": {
+        "home": 0.2839,
+        "draw": 0.2549,
+        "away": 0.4612
+      },
+      "totals": {
+        "over_avg": 2.12,
+        "under_avg": 1.773,
+        "over_implied": 0.4717
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Aston Villa",
+      "away_team": "Crystal Palace",
+      "commence_time": "2026-12-05T15:00:00Z",
+      "avg_odds": {
+        "home": 1.655,
+        "draw": 4.047,
+        "away": 4.86
+      },
+      "implied_probs": {
+        "home": 0.5716,
+        "draw": 0.2338,
+        "away": 0.1946
+      },
+      "totals": {
+        "over_avg": 1.967,
+        "under_avg": 1.936,
+        "over_implied": 0.5084
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Bournemouth",
+      "away_team": "Hull City",
+      "commence_time": "2026-12-05T15:00:00Z",
+      "avg_odds": {
+        "home": 1.36,
+        "draw": 5.024,
+        "away": 8.213
+      },
+      "implied_probs": {
+        "home": 0.6962,
+        "draw": 0.1885,
+        "away": 0.1153
+      },
+      "totals": {
+        "over_avg": 1.737,
+        "under_avg": 2.126,
+        "over_implied": 0.5757
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Manchester United",
+      "away_team": "Coventry City",
+      "commence_time": "2026-12-05T15:00:00Z",
+      "avg_odds": {
+        "home": 1.556,
+        "draw": 4.512,
+        "away": 5.189
+      },
+      "implied_probs": {
+        "home": 0.608,
+        "draw": 0.2097,
+        "away": 0.1823
+      },
+      "totals": {
+        "over_avg": 2.03,
+        "under_avg": 1.852,
+        "over_implied": 0.4926
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Leeds United",
+      "away_team": "Ipswich Town",
+      "commence_time": "2026-12-05T15:00:00Z",
+      "avg_odds": {
+        "home": 1.424,
+        "draw": 4.69,
+        "away": 7.125
+      },
+      "implied_probs": {
+        "home": 0.6651,
+        "draw": 0.2019,
+        "away": 0.1329
+      },
+      "totals": {
+        "over_avg": 1.702,
+        "under_avg": 2.148,
+        "over_implied": 0.5875
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Nottingham Forest",
+      "away_team": "Brighton and Hove Albion",
+      "commence_time": "2026-12-05T17:30:00Z",
+      "avg_odds": {
+        "home": 3.127,
+        "draw": 3.335,
+        "away": 2.292
+      },
+      "implied_probs": {
+        "home": 0.3029,
+        "draw": 0.284,
+        "away": 0.4132
+      },
+      "totals": {
+        "over_avg": 1.959,
+        "under_avg": 1.84,
+        "over_implied": 0.5105
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Brentford",
+      "away_team": "Manchester City",
+      "commence_time": "2026-12-05T20:00:00Z",
+      "avg_odds": {
+        "home": 3.349,
+        "draw": 3.84,
+        "away": 2.01
+      },
+      "implied_probs": {
+        "home": 0.2826,
+        "draw": 0.2465,
+        "away": 0.4709
+      },
+      "totals": {
+        "over_avg": 2.049,
+        "under_avg": 1.823,
+        "over_implied": 0.488
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Everton",
+      "away_team": "Fulham",
+      "commence_time": "2026-12-06T14:00:00Z",
+      "avg_odds": {
+        "home": 2.327,
+        "draw": 3.363,
+        "away": 3.006
+      },
+      "implied_probs": {
+        "home": 0.4055,
+        "draw": 0.2806,
+        "away": 0.3139
+      },
+      "totals": {
+        "over_avg": 1.918,
+        "under_avg": 1.872,
+        "over_implied": 0.5214
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Newcastle United",
+      "away_team": "Sunderland",
+      "commence_time": "2026-12-06T14:00:00Z",
+      "avg_odds": {
+        "home": 1.78,
+        "draw": 3.699,
+        "away": 4.424
+      },
+      "implied_probs": {
+        "home": 0.5309,
+        "draw": 0.2555,
+        "away": 0.2136
+      },
+      "totals": {
+        "over_avg": 1.857,
+        "under_avg": 1.941,
+        "over_implied": 0.5385
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Tottenham Hotspur",
+      "away_team": "Arsenal",
+      "commence_time": "2026-12-06T16:30:00Z",
+      "avg_odds": {
+        "home": 3.857,
+        "draw": 3.475,
+        "away": 1.946
+      },
+      "implied_probs": {
+        "home": 0.2444,
+        "draw": 0.2712,
+        "away": 0.4844
+      },
+      "totals": {
+        "over_avg": 1.884,
+        "under_avg": 1.909,
+        "over_implied": 0.5308
+      },
+      "bookmaker_count": 41
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Fulham",
+      "away_team": "Brentford",
+      "commence_time": "2026-12-12T15:00:00Z",
+      "avg_odds": {
+        "home": 2.518,
+        "draw": 3.513,
+        "away": 2.561
+      },
+      "implied_probs": {
+        "home": 0.3704,
+        "draw": 0.2655,
+        "away": 0.3642
+      },
+      "totals": {
+        "over_avg": 1.705,
+        "under_avg": 2.101,
+        "over_implied": 0.5865
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Ipswich Town",
+      "away_team": "Newcastle United",
+      "commence_time": "2026-12-12T15:00:00Z",
+      "avg_odds": {
+        "home": 2.95,
+        "draw": 3.614,
+        "away": 2.181
+      },
+      "implied_probs": {
+        "home": 0.3156,
+        "draw": 0.2576,
+        "away": 0.4268
+      },
+      "totals": {
+        "over_avg": 1.619,
+        "under_avg": 2.272,
+        "over_implied": 0.6177
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Liverpool",
+      "away_team": "Leeds United",
+      "commence_time": "2026-12-12T15:00:00Z",
+      "avg_odds": {
+        "home": 1.639,
+        "draw": 3.978,
+        "away": 4.73
+      },
+      "implied_probs": {
+        "home": 0.5687,
+        "draw": 0.2343,
+        "away": 0.197
+      },
+      "totals": {
+        "over_avg": 1.665,
+        "under_avg": 2.159,
+        "over_implied": 0.6006
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Manchester City",
+      "away_team": "Chelsea",
+      "commence_time": "2026-12-12T17:30:00Z",
+      "avg_odds": {
+        "home": 1.474,
+        "draw": 4.69,
+        "away": 5.467
+      },
+      "implied_probs": {
+        "home": 0.6314,
+        "draw": 0.1984,
+        "away": 0.1702
+      },
+      "totals": {
+        "over_avg": 1.892,
+        "under_avg": 1.949,
+        "over_implied": 0.5285
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Arsenal",
+      "away_team": "Bournemouth",
+      "commence_time": "2026-12-13T14:00:00Z",
+      "avg_odds": {
+        "home": 1.551,
+        "draw": 4.111,
+        "away": 5.278
+      },
+      "implied_probs": {
+        "home": 0.5984,
+        "draw": 0.2258,
+        "away": 0.1758
+      },
+      "totals": {
+        "over_avg": 1.746,
+        "under_avg": 2.037,
+        "over_implied": 0.5727
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Brighton and Hove Albion",
+      "away_team": "Everton",
+      "commence_time": "2026-12-13T14:00:00Z",
+      "avg_odds": {
+        "home": 1.615,
+        "draw": 4.001,
+        "away": 4.901
+      },
+      "implied_probs": {
+        "home": 0.577,
+        "draw": 0.2329,
+        "away": 0.1901
+      },
+      "totals": {
+        "over_avg": 1.731,
+        "under_avg": 2.059,
+        "over_implied": 0.5777
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Sunderland",
+      "away_team": "Nottingham Forest",
+      "commence_time": "2026-12-13T14:00:00Z",
+      "avg_odds": {
+        "home": 3.03,
+        "draw": 3.164,
+        "away": 2.309
+      },
+      "implied_probs": {
+        "home": 0.3058,
+        "draw": 0.2929,
+        "away": 0.4013
+      },
+      "totals": {
+        "over_avg": 2.049,
+        "under_avg": 1.738,
+        "over_implied": 0.488
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Coventry City",
+      "away_team": "Aston Villa",
+      "commence_time": "2026-12-13T16:30:00Z",
+      "avg_odds": {
+        "home": 3.634,
+        "draw": 3.758,
+        "away": 1.873
+      },
+      "implied_probs": {
+        "home": 0.2559,
+        "draw": 0.2475,
+        "away": 0.4966
+      },
+      "totals": {
+        "over_avg": 1.691,
+        "under_avg": 2.182,
+        "over_implied": 0.5914
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Crystal Palace",
+      "away_team": "Manchester United",
+      "commence_time": "2026-12-13T19:00:00Z",
+      "avg_odds": {
+        "home": 3.193,
+        "draw": 3.716,
+        "away": 2.028
+      },
+      "implied_probs": {
+        "home": 0.2912,
+        "draw": 0.2502,
+        "away": 0.4585
+      },
+      "totals": {
+        "over_avg": 1.684,
+        "under_avg": 2.199,
+        "over_implied": 0.5938
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_epl",
+      "home_team": "Hull City",
+      "away_team": "Tottenham Hotspur",
+      "commence_time": "2026-12-14T20:00:00Z",
+      "avg_odds": {
+        "home": 4.731,
+        "draw": 3.9,
+        "away": 1.654
+      },
+      "implied_probs": {
+        "home": 0.1971,
+        "draw": 0.2391,
+        "away": 0.5638
+      },
+      "totals": {
+        "over_avg": 1.728,
+        "under_avg": 2.071,
+        "over_implied": 0.5787
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Real Racing Club de Santander",
+      "away_team": "Deportivo La Coruña",
+      "commence_time": "2026-12-05T13:00:00Z",
+      "avg_odds": {
+        "home": 2.259,
+        "draw": 3.657,
+        "away": 2.879
+      },
+      "implied_probs": {
+        "home": 0.4163,
+        "draw": 0.2571,
+        "away": 0.3266
+      },
+      "totals": {
+        "over_avg": 2.072,
+        "under_avg": 1.811,
+        "over_implied": 0.4826
+      },
+      "bookmaker_count": 37
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Rayo Vallecano",
+      "away_team": "Levante",
+      "commence_time": "2026-12-05T15:15:00Z",
+      "avg_odds": {
+        "home": 1.763,
+        "draw": 3.854,
+        "away": 4.257
+      },
+      "implied_probs": {
+        "home": 0.5343,
+        "draw": 0.2444,
+        "away": 0.2213
+      },
+      "totals": {
+        "over_avg": 1.72,
+        "under_avg": 2.121,
+        "over_implied": 0.5814
+      },
+      "bookmaker_count": 38
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Villarreal",
+      "away_team": "Real Sociedad",
+      "commence_time": "2026-12-05T17:30:00Z",
+      "avg_odds": {
+        "home": 1.981,
+        "draw": 3.987,
+        "away": 3.255
+      },
+      "implied_probs": {
+        "home": 0.475,
+        "draw": 0.236,
+        "away": 0.2891
+      },
+      "totals": {
+        "over_avg": 1.905,
+        "under_avg": 1.956,
+        "over_implied": 0.5249
+      },
+      "bookmaker_count": 38
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Barcelona",
+      "away_team": "Celta Vigo",
+      "commence_time": "2026-12-05T20:00:00Z",
+      "avg_odds": {
+        "home": 1.175,
+        "draw": 7.776,
+        "away": 13.268
+      },
+      "implied_probs": {
+        "home": 0.8067,
+        "draw": 0.1219,
+        "away": 0.0714
+      },
+      "totals": {
+        "over_avg": 1.836,
+        "under_avg": 2.033,
+        "over_implied": 0.5447
+      },
+      "bookmaker_count": 38
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "CA Osasuna",
+      "away_team": "Elche CF",
+      "commence_time": "2026-12-06T13:00:00Z",
+      "avg_odds": {
+        "home": 1.984,
+        "draw": 3.426,
+        "away": 3.708
+      },
+      "implied_probs": {
+        "home": 0.473,
+        "draw": 0.2739,
+        "away": 0.2531
+      },
+      "totals": {
+        "over_avg": 2.032,
+        "under_avg": 1.777,
+        "over_implied": 0.4921
+      },
+      "bookmaker_count": 38
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Athletic Bilbao",
+      "away_team": "Real Madrid",
+      "commence_time": "2026-12-06T15:15:00Z",
+      "avg_odds": {
+        "home": 5.194,
+        "draw": 4.583,
+        "away": 1.527
+      },
+      "implied_probs": {
+        "home": 0.1807,
+        "draw": 0.2048,
+        "away": 0.6146
+      },
+      "totals": {
+        "over_avg": 2.027,
+        "under_avg": 1.847,
+        "over_implied": 0.4933
+      },
+      "bookmaker_count": 38
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Getafe",
+      "away_team": "Valencia",
+      "commence_time": "2026-12-06T17:30:00Z",
+      "avg_odds": {
+        "home": 2.582,
+        "draw": 2.903,
+        "away": 3.02
+      },
+      "implied_probs": {
+        "home": 0.3644,
+        "draw": 0.3241,
+        "away": 0.3115
+      },
+      "totals": {
+        "over_avg": 1.811,
+        "under_avg": 2.166,
+        "over_implied": 0.5522
+      },
+      "bookmaker_count": 38
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Atlético Madrid",
+      "away_team": "Real Betis",
+      "commence_time": "2026-12-06T20:00:00Z",
+      "avg_odds": {
+        "home": 1.583,
+        "draw": 4.394,
+        "away": 4.878
+      },
+      "implied_probs": {
+        "home": 0.5935,
+        "draw": 0.2138,
+        "away": 0.1926
+      },
+      "totals": {
+        "over_avg": 2.048,
+        "under_avg": 1.838,
+        "over_implied": 0.4883
+      },
+      "bookmaker_count": 37
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Sevilla",
+      "away_team": "Málaga",
+      "commence_time": "2026-12-07T20:00:00Z",
+      "avg_odds": {
+        "home": 1.421,
+        "draw": 4.551,
+        "away": 7.023
+      },
+      "implied_probs": {
+        "home": 0.6603,
+        "draw": 0.2062,
+        "away": 0.1336
+      },
+      "totals": {
+        "over_avg": 1.749,
+        "under_avg": 2.069,
+        "over_implied": 0.5718
+      },
+      "bookmaker_count": 38
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Elche CF",
+      "away_team": "Sevilla",
+      "commence_time": "2026-12-11T20:00:00Z",
+      "avg_odds": {
+        "home": 3.196,
+        "draw": 3.305,
+        "away": 2.174
+      },
+      "implied_probs": {
+        "home": 0.2909,
+        "draw": 0.2813,
+        "away": 0.4277
+      },
+      "totals": {
+        "over_avg": 1.969,
+        "under_avg": 1.797,
+        "over_implied": 0.5079
+      },
+      "bookmaker_count": 31
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Levante",
+      "away_team": "Alavés",
+      "commence_time": "2026-12-12T13:00:00Z",
+      "avg_odds": {
+        "home": 2.51,
+        "draw": 3.303,
+        "away": 2.651
+      },
+      "implied_probs": {
+        "home": 0.3694,
+        "draw": 0.2808,
+        "away": 0.3498
+      },
+      "totals": {
+        "over_avg": 1.895,
+        "under_avg": 1.861,
+        "over_implied": 0.5277
+      },
+      "bookmaker_count": 30
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Villarreal",
+      "away_team": "Rayo Vallecano",
+      "commence_time": "2026-12-12T15:15:00Z",
+      "avg_odds": {
+        "home": 1.607,
+        "draw": 4.125,
+        "away": 4.693
+      },
+      "implied_probs": {
+        "home": 0.5774,
+        "draw": 0.2249,
+        "away": 0.1977
+      },
+      "totals": {
+        "over_avg": 1.766,
+        "under_avg": 2.138,
+        "over_implied": 0.5663
+      },
+      "bookmaker_count": 29
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Málaga",
+      "away_team": "Barcelona",
+      "commence_time": "2026-12-12T17:30:00Z",
+      "avg_odds": {
+        "home": 12.635,
+        "draw": 8.388,
+        "away": 1.143
+      },
+      "implied_probs": {
+        "home": 0.0737,
+        "draw": 0.1111,
+        "away": 0.8152
+      },
+      "totals": {
+        "over_avg": 1.999,
+        "under_avg": 2.102,
+        "over_implied": 0.5003
+      },
+      "bookmaker_count": 30
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Real Betis",
+      "away_team": "Real Racing Club de Santander",
+      "commence_time": "2026-12-12T20:00:00Z",
+      "avg_odds": {
+        "home": 1.367,
+        "draw": 5.277,
+        "away": 6.27
+      },
+      "implied_probs": {
+        "home": 0.677,
+        "draw": 0.1754,
+        "away": 0.1476
+      },
+      "totals": {
+        "over_avg": 1.704,
+        "under_avg": 2.214,
+        "over_implied": 0.5869
+      },
+      "bookmaker_count": 30
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Atlético Madrid",
+      "away_team": "Valencia",
+      "commence_time": "2026-12-13T13:00:00Z",
+      "avg_odds": {
+        "home": 1.302,
+        "draw": 5.186,
+        "away": 9.013
+      },
+      "implied_probs": {
+        "home": 0.7166,
+        "draw": 0.1799,
+        "away": 0.1035
+      },
+      "totals": {
+        "over_avg": 1.757,
+        "under_avg": 2.097,
+        "over_implied": 0.5692
+      },
+      "bookmaker_count": 27
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Deportivo La Coruña",
+      "away_team": "Athletic Bilbao",
+      "commence_time": "2026-12-13T15:15:00Z",
+      "avg_odds": {
+        "home": 3.129,
+        "draw": 3.311,
+        "away": 2.196
+      },
+      "implied_probs": {
+        "home": 0.2967,
+        "draw": 0.2804,
+        "away": 0.4228
+      },
+      "totals": {
+        "over_avg": 1.927,
+        "under_avg": 1.829,
+        "over_implied": 0.5189
+      },
+      "bookmaker_count": 27
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Real Sociedad",
+      "away_team": "Getafe",
+      "commence_time": "2026-12-13T17:30:00Z",
+      "avg_odds": {
+        "home": 1.557,
+        "draw": 3.99,
+        "away": 5.42
+      },
+      "implied_probs": {
+        "home": 0.5961,
+        "draw": 0.2326,
+        "away": 0.1712
+      },
+      "totals": {
+        "over_avg": 1.82,
+        "under_avg": 1.948,
+        "over_implied": 0.5495
+      },
+      "bookmaker_count": 28
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Real Madrid",
+      "away_team": "CA Osasuna",
+      "commence_time": "2026-12-13T20:00:00Z",
+      "avg_odds": {
+        "home": 1.13,
+        "draw": 8.526,
+        "away": 15.013
+      },
+      "implied_probs": {
+        "home": 0.8279,
+        "draw": 0.1097,
+        "away": 0.0623
+      },
+      "totals": {
+        "over_avg": 1.675,
+        "under_avg": 2.278,
+        "over_implied": 0.597
+      },
+      "bookmaker_count": 28
+    },
+    {
+      "sport_key": "soccer_spain_la_liga",
+      "home_team": "Espanyol",
+      "away_team": "Celta Vigo",
+      "commence_time": "2026-12-14T20:00:00Z",
+      "avg_odds": {
+        "home": 2.558,
+        "draw": 3.167,
+        "away": 2.704
+      },
+      "implied_probs": {
+        "home": 0.3631,
+        "draw": 0.2933,
+        "away": 0.3435
+      },
+      "totals": {
+        "over_avg": 2.013,
+        "under_avg": 1.768,
+        "over_implied": 0.4968
+      },
+      "bookmaker_count": 28
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Monza",
+      "away_team": "Como",
+      "commence_time": "2026-12-05T14:00:00Z",
+      "avg_odds": {
+        "home": 6.589,
+        "draw": 4.718,
+        "away": 1.43
+      },
+      "implied_probs": {
+        "home": 0.1428,
+        "draw": 0.1994,
+        "away": 0.6578
+      },
+      "totals": {
+        "over_avg": 2.042,
+        "under_avg": 1.837,
+        "over_implied": 0.4897
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Frosinone",
+      "away_team": "Inter Milan",
+      "commence_time": "2026-12-05T17:00:00Z",
+      "avg_odds": {
+        "home": 5.32,
+        "draw": 5.063,
+        "away": 1.478
+      },
+      "implied_probs": {
+        "home": 0.177,
+        "draw": 0.186,
+        "away": 0.637
+      },
+      "totals": {
+        "over_avg": 1.697,
+        "under_avg": 2.283,
+        "over_implied": 0.5893
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Napoli",
+      "away_team": "Lecce",
+      "commence_time": "2026-12-05T19:45:00Z",
+      "avg_odds": {
+        "home": 1.327,
+        "draw": 5.46,
+        "away": 8.131
+      },
+      "implied_probs": {
+        "home": 0.7111,
+        "draw": 0.1728,
+        "away": 0.1161
+      },
+      "totals": {
+        "over_avg": 1.811,
+        "under_avg": 2.11,
+        "over_implied": 0.5522
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Genoa",
+      "away_team": "Torino",
+      "commence_time": "2026-12-06T11:30:00Z",
+      "avg_odds": {
+        "home": 2.231,
+        "draw": 3.114,
+        "away": 3.375
+      },
+      "implied_probs": {
+        "home": 0.4206,
+        "draw": 0.3013,
+        "away": 0.278
+      },
+      "totals": {
+        "over_avg": 2.134,
+        "under_avg": 1.726,
+        "over_implied": 0.4686
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Lazio",
+      "away_team": "Atalanta BC",
+      "commence_time": "2026-12-06T14:00:00Z",
+      "avg_odds": {
+        "home": 1.965,
+        "draw": 3.838,
+        "away": 3.374
+      },
+      "implied_probs": {
+        "home": 0.4775,
+        "draw": 0.2445,
+        "away": 0.2781
+      },
+      "totals": {
+        "over_avg": 2.013,
+        "under_avg": 1.85,
+        "over_implied": 0.4968
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Juventus",
+      "away_team": "Udinese",
+      "commence_time": "2026-12-06T17:00:00Z",
+      "avg_odds": {
+        "home": 1.415,
+        "draw": 4.55,
+        "away": 7.235
+      },
+      "implied_probs": {
+        "home": 0.6638,
+        "draw": 0.2064,
+        "away": 0.1298
+      },
+      "totals": {
+        "over_avg": 1.8,
+        "under_avg": 2.002,
+        "over_implied": 0.5556
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "AC Milan",
+      "away_team": "Parma",
+      "commence_time": "2026-12-06T19:45:00Z",
+      "avg_odds": {
+        "home": 1.208,
+        "draw": 6.483,
+        "away": 12.602
+      },
+      "implied_probs": {
+        "home": 0.7799,
+        "draw": 0.1453,
+        "away": 0.0748
+      },
+      "totals": {
+        "over_avg": 1.875,
+        "under_avg": 2.024,
+        "over_implied": 0.5333
+      },
+      "bookmaker_count": 42
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Venezia",
+      "away_team": "Sassuolo",
+      "commence_time": "2026-12-07T17:30:00Z",
+      "avg_odds": {
+        "home": 2.169,
+        "draw": 3.444,
+        "away": 3.172
+      },
+      "implied_probs": {
+        "home": 0.4322,
+        "draw": 0.2722,
+        "away": 0.2956
+      },
+      "totals": {
+        "over_avg": 1.756,
+        "under_avg": 2.046,
+        "over_implied": 0.5695
+      },
+      "bookmaker_count": 41
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Fiorentina",
+      "away_team": "Cagliari",
+      "commence_time": "2026-12-07T19:45:00Z",
+      "avg_odds": {
+        "home": 1.643,
+        "draw": 3.954,
+        "away": 4.901
+      },
+      "implied_probs": {
+        "home": 0.5712,
+        "draw": 0.2373,
+        "away": 0.1915
+      },
+      "totals": {
+        "over_avg": 1.746,
+        "under_avg": 2.072,
+        "over_implied": 0.5727
+      },
+      "bookmaker_count": 41
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Udinese",
+      "away_team": "Frosinone",
+      "commence_time": "2026-12-11T19:45:00Z",
+      "avg_odds": {
+        "home": 2.764,
+        "draw": 3.732,
+        "away": 2.236
+      },
+      "implied_probs": {
+        "home": 0.3359,
+        "draw": 0.2488,
+        "away": 0.4153
+      },
+      "totals": {
+        "over_avg": 2.053,
+        "under_avg": 1.807,
+        "over_implied": 0.4871
+      },
+      "bookmaker_count": 34
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Cagliari",
+      "away_team": "Venezia",
+      "commence_time": "2026-12-12T14:00:00Z",
+      "avg_odds": {
+        "home": 2.467,
+        "draw": 3.244,
+        "away": 2.724
+      },
+      "implied_probs": {
+        "home": 0.3751,
+        "draw": 0.2852,
+        "away": 0.3397
+      },
+      "totals": {
+        "over_avg": 1.935,
+        "under_avg": 1.821,
+        "over_implied": 0.5168
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Lecce",
+      "away_team": "Sassuolo",
+      "commence_time": "2026-12-12T17:00:00Z",
+      "avg_odds": {
+        "home": 2.626,
+        "draw": 3.399,
+        "away": 2.473
+      },
+      "implied_probs": {
+        "home": 0.3528,
+        "draw": 0.2726,
+        "away": 0.3746
+      },
+      "totals": {
+        "over_avg": 1.801,
+        "under_avg": 1.96,
+        "over_implied": 0.5552
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Como",
+      "away_team": "Bologna",
+      "commence_time": "2026-12-12T19:45:00Z",
+      "avg_odds": {
+        "home": 1.509,
+        "draw": 4.161,
+        "away": 5.674
+      },
+      "implied_probs": {
+        "home": 0.614,
+        "draw": 0.2227,
+        "away": 0.1633
+      },
+      "totals": {
+        "over_avg": 1.686,
+        "under_avg": 2.119,
+        "over_implied": 0.5931
+      },
+      "bookmaker_count": 32
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Lazio",
+      "away_team": "AS Roma",
+      "commence_time": "2026-12-13T11:30:00Z",
+      "avg_odds": {
+        "home": 3.381,
+        "draw": 3.512,
+        "away": 2.008
+      },
+      "implied_probs": {
+        "home": 0.2742,
+        "draw": 0.264,
+        "away": 0.4618
+      },
+      "totals": {
+        "over_avg": 1.701,
+        "under_avg": 2.166,
+        "over_implied": 0.5879
+      },
+      "bookmaker_count": 30
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Inter Milan",
+      "away_team": "Torino",
+      "commence_time": "2026-12-13T14:00:00Z",
+      "avg_odds": {
+        "home": 1.214,
+        "draw": 6.386,
+        "away": 10.325
+      },
+      "implied_probs": {
+        "home": 0.7647,
+        "draw": 0.1454,
+        "away": 0.0899
+      },
+      "totals": {
+        "over_avg": 1.855,
+        "under_avg": 1.989,
+        "over_implied": 0.5391
+      },
+      "bookmaker_count": 30
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Parma",
+      "away_team": "Fiorentina",
+      "commence_time": "2026-12-13T17:00:00Z",
+      "avg_odds": {
+        "home": 4.617,
+        "draw": 3.943,
+        "away": 1.641
+      },
+      "implied_probs": {
+        "home": 0.2006,
+        "draw": 0.2349,
+        "away": 0.5645
+      },
+      "totals": {
+        "over_avg": 1.683,
+        "under_avg": 2.132,
+        "over_implied": 0.5942
+      },
+      "bookmaker_count": 30
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Napoli",
+      "away_team": "AC Milan",
+      "commence_time": "2026-12-13T19:45:00Z",
+      "avg_odds": {
+        "home": 2.24,
+        "draw": 3.313,
+        "away": 2.965
+      },
+      "implied_probs": {
+        "home": 0.4113,
+        "draw": 0.2781,
+        "away": 0.3107
+      },
+      "totals": {
+        "over_avg": 1.834,
+        "under_avg": 1.915,
+        "over_implied": 0.5453
+      },
+      "bookmaker_count": 30
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Atalanta BC",
+      "away_team": "Genoa",
+      "commence_time": "2026-12-14T17:30:00Z",
+      "avg_odds": {
+        "home": 1.725,
+        "draw": 3.495,
+        "away": 3.84
+      },
+      "implied_probs": {
+        "home": 0.5147,
+        "draw": 0.254,
+        "away": 0.2312
+      },
+      "totals": {
+        "over_avg": 1.765,
+        "under_avg": 2.011,
+        "over_implied": 0.5666
+      },
+      "bookmaker_count": 30
+    },
+    {
+      "sport_key": "soccer_italy_serie_a",
+      "home_team": "Juventus",
+      "away_team": "Monza",
+      "commence_time": "2026-12-14T19:45:00Z",
+      "avg_odds": {
+        "home": 1.32,
+        "draw": 5.044,
+        "away": 8.132
+      },
+      "implied_probs": {
+        "home": 0.7022,
+        "draw": 0.1838,
+        "away": 0.114
+      },
+      "totals": {
+        "over_avg": 1.656,
+        "under_avg": 2.187,
+        "over_implied": 0.6039
+      },
+      "bookmaker_count": 30
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "Augsburg",
+      "away_team": "1. FC Köln",
+      "commence_time": "2026-12-05T14:30:00Z",
+      "avg_odds": {
+        "home": 1.959,
+        "draw": 3.941,
+        "away": 3.333
+      },
+      "implied_probs": {
+        "home": 0.4797,
+        "draw": 0.2384,
+        "away": 0.2819
+      },
+      "totals": {
+        "over_avg": 1.947,
+        "under_avg": 1.908,
+        "over_implied": 0.5136
+      },
+      "bookmaker_count": 40
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "Bayer Leverkusen",
+      "away_team": "Borussia Monchengladbach",
+      "commence_time": "2026-12-05T14:30:00Z",
+      "avg_odds": {
+        "home": 1.316,
+        "draw": 5.816,
+        "away": 7.809
+      },
+      "implied_probs": {
+        "home": 0.717,
+        "draw": 0.1622,
+        "away": 0.1208
+      },
+      "totals": {
+        "over_avg": 1.752,
+        "under_avg": 2.165,
+        "over_implied": 0.5708
+      },
+      "bookmaker_count": 40
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "RB Leipzig",
+      "away_team": "FSV Mainz 05",
+      "commence_time": "2026-12-05T14:30:00Z",
+      "avg_odds": {
+        "home": 1.53,
+        "draw": 4.654,
+        "away": 5.132
+      },
+      "implied_probs": {
+        "home": 0.6147,
+        "draw": 0.2021,
+        "away": 0.1833
+      },
+      "totals": {
+        "over_avg": 1.844,
+        "under_avg": 2.016,
+        "over_implied": 0.5423
+      },
+      "bookmaker_count": 40
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "Union Berlin",
+      "away_team": "Hamburger SV",
+      "commence_time": "2026-12-05T14:30:00Z",
+      "avg_odds": {
+        "home": 2.443,
+        "draw": 3.376,
+        "away": 2.805
+      },
+      "implied_probs": {
+        "home": 0.3854,
+        "draw": 0.2789,
+        "away": 0.3357
+      },
+      "totals": {
+        "over_avg": 1.836,
+        "under_avg": 1.958,
+        "over_implied": 0.5447
+      },
+      "bookmaker_count": 40
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "SC Freiburg",
+      "away_team": "TSG Hoffenheim",
+      "commence_time": "2026-12-05T14:30:00Z",
+      "avg_odds": {
+        "home": 1.783,
+        "draw": 3.977,
+        "away": 3.985
+      },
+      "implied_probs": {
+        "home": 0.5275,
+        "draw": 0.2365,
+        "away": 0.236
+      },
+      "totals": {
+        "over_avg": 2.053,
+        "under_avg": 1.823,
+        "over_implied": 0.4871
+      },
+      "bookmaker_count": 40
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "Eintracht Frankfurt",
+      "away_team": "Werder Bremen",
+      "commence_time": "2026-12-05T17:30:00Z",
+      "avg_odds": {
+        "home": 2.048,
+        "draw": 3.884,
+        "away": 3.13
+      },
+      "implied_probs": {
+        "home": 0.4584,
+        "draw": 0.2417,
+        "away": 0.2999
+      },
+      "totals": {
+        "over_avg": 1.982,
+        "under_avg": 1.876,
+        "over_implied": 0.5045
+      },
+      "bookmaker_count": 40
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "FC Schalke 04",
+      "away_team": "Borussia Dortmund",
+      "commence_time": "2026-12-06T14:30:00Z",
+      "avg_odds": {
+        "home": 4.897,
+        "draw": 4.181,
+        "away": 1.614
+      },
+      "implied_probs": {
+        "home": 0.1921,
+        "draw": 0.225,
+        "away": 0.5829
+      },
+      "totals": {
+        "over_avg": 1.701,
+        "under_avg": 2.188,
+        "over_implied": 0.5879
+      },
+      "bookmaker_count": 40
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "Elversberg",
+      "away_team": "VfB Stuttgart",
+      "commence_time": "2026-12-06T16:30:00Z",
+      "avg_odds": {
+        "home": 3.512,
+        "draw": 4.238,
+        "away": 1.831
+      },
+      "implied_probs": {
+        "home": 0.2669,
+        "draw": 0.2212,
+        "away": 0.5119
+      },
+      "totals": {
+        "over_avg": 1.803,
+        "under_avg": 2.064,
+        "over_implied": 0.5546
+      },
+      "bookmaker_count": 40
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "Hamburger SV",
+      "away_team": "FC Schalke 04",
+      "commence_time": "2026-12-11T19:30:00Z",
+      "avg_odds": {
+        "home": 2.207,
+        "draw": 3.475,
+        "away": 2.984
+      },
+      "implied_probs": {
+        "home": 0.4211,
+        "draw": 0.2674,
+        "away": 0.3115
+      },
+      "totals": {
+        "over_avg": 1.782,
+        "under_avg": 2.013,
+        "over_implied": 0.5612
+      },
+      "bookmaker_count": 36
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "1. FC Köln",
+      "away_team": "RB Leipzig",
+      "commence_time": "2026-12-12T14:30:00Z",
+      "avg_odds": {
+        "home": 3.559,
+        "draw": 4.098,
+        "away": 1.789
+      },
+      "implied_probs": {
+        "home": 0.2592,
+        "draw": 0.2251,
+        "away": 0.5157
+      },
+      "totals": {
+        "over_avg": 1.816,
+        "under_avg": 2.065,
+        "over_implied": 0.5507
+      },
+      "bookmaker_count": 33
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "Borussia Dortmund",
+      "away_team": "Augsburg",
+      "commence_time": "2026-12-12T14:30:00Z",
+      "avg_odds": {
+        "home": 1.417,
+        "draw": 4.973,
+        "away": 5.757
+      },
+      "implied_probs": {
+        "home": 0.6531,
+        "draw": 0.1861,
+        "away": 0.1608
+      },
+      "totals": {
+        "over_avg": 1.735,
+        "under_avg": 2.149,
+        "over_implied": 0.5764
+      },
+      "bookmaker_count": 33
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "SC Paderborn",
+      "away_team": "Elversberg",
+      "commence_time": "2026-12-12T14:30:00Z",
+      "avg_odds": {
+        "home": 2.125,
+        "draw": 3.739,
+        "away": 2.902
+      },
+      "implied_probs": {
+        "home": 0.4347,
+        "draw": 0.247,
+        "away": 0.3183
+      },
+      "totals": {
+        "over_avg": 2.072,
+        "under_avg": 1.808,
+        "over_implied": 0.4826
+      },
+      "bookmaker_count": 33
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "VfB Stuttgart",
+      "away_team": "Union Berlin",
+      "commence_time": "2026-12-12T14:30:00Z",
+      "avg_odds": {
+        "home": 1.309,
+        "draw": 5.619,
+        "away": 7.236
+      },
+      "implied_probs": {
+        "home": 0.7073,
+        "draw": 0.1648,
+        "away": 0.1279
+      },
+      "totals": {
+        "over_avg": 1.765,
+        "under_avg": 2.121,
+        "over_implied": 0.5666
+      },
+      "bookmaker_count": 33
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "Borussia Monchengladbach",
+      "away_team": "Eintracht Frankfurt",
+      "commence_time": "2026-12-12T17:30:00Z",
+      "avg_odds": {
+        "home": 2.637,
+        "draw": 3.738,
+        "away": 2.288
+      },
+      "implied_probs": {
+        "home": 0.3499,
+        "draw": 0.2468,
+        "away": 0.4033
+      },
+      "totals": {
+        "over_avg": 1.882,
+        "under_avg": 1.957,
+        "over_implied": 0.5313
+      },
+      "bookmaker_count": 33
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "FSV Mainz 05",
+      "away_team": "SC Freiburg",
+      "commence_time": "2026-12-13T14:30:00Z",
+      "avg_odds": {
+        "home": 2.474,
+        "draw": 3.546,
+        "away": 2.526
+      },
+      "implied_probs": {
+        "home": 0.3735,
+        "draw": 0.2606,
+        "away": 0.3658
+      },
+      "totals": {
+        "over_avg": 1.664,
+        "under_avg": 2.184,
+        "over_implied": 0.601
+      },
+      "bookmaker_count": 33
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "TSG Hoffenheim",
+      "away_team": "Bayern Munich",
+      "commence_time": "2026-12-13T16:30:00Z",
+      "avg_odds": {
+        "home": 5.153,
+        "draw": 4.977,
+        "away": 1.462
+      },
+      "implied_probs": {
+        "home": 0.1799,
+        "draw": 0.1862,
+        "away": 0.6339
+      },
+      "totals": {
+        "over_avg": 1.886,
+        "under_avg": 2.144,
+        "over_implied": 0.5302
+      },
+      "bookmaker_count": 33
+    },
+    {
+      "sport_key": "soccer_germany_bundesliga",
+      "home_team": "Werder Bremen",
+      "away_team": "Bayer Leverkusen",
+      "commence_time": "2026-12-13T18:30:00Z",
+      "avg_odds": {
+        "home": 3.243,
+        "draw": 3.906,
+        "away": 1.924
+      },
+      "implied_probs": {
+        "home": 0.2844,
+        "draw": 0.2362,
+        "away": 0.4794
+      },
+      "totals": {
+        "over_avg": 1.945,
+        "under_avg": 1.931,
+        "over_implied": 0.5141
+      },
+      "bookmaker_count": 33
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Lille",
+      "away_team": "Auxerre",
+      "commence_time": "2026-12-05T16:15:00Z",
+      "avg_odds": {
+        "home": 1.398,
+        "draw": 4.642,
+        "away": 7.665
+      },
+      "implied_probs": {
+        "home": 0.6741,
+        "draw": 0.203,
+        "away": 0.1229
+      },
+      "totals": {
+        "over_avg": 1.79,
+        "under_avg": 2.005,
+        "over_implied": 0.5587
+      },
+      "bookmaker_count": 39
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "AS Monaco",
+      "away_team": "Angers",
+      "commence_time": "2026-12-05T19:45:00Z",
+      "avg_odds": {
+        "home": 1.247,
+        "draw": 5.95,
+        "away": 10.813
+      },
+      "implied_probs": {
+        "home": 0.7548,
+        "draw": 0.1582,
+        "away": 0.087
+      },
+      "totals": {
+        "over_avg": 2.121,
+        "under_avg": 1.775,
+        "over_implied": 0.4715
+      },
+      "bookmaker_count": 39
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "RC Lens",
+      "away_team": "Le Havre",
+      "commence_time": "2026-12-05T19:45:00Z",
+      "avg_odds": {
+        "home": 1.322,
+        "draw": 5.461,
+        "away": 8.154
+      },
+      "implied_probs": {
+        "home": 0.7121,
+        "draw": 0.1724,
+        "away": 0.1155
+      },
+      "totals": {
+        "over_avg": 2.061,
+        "under_avg": 1.821,
+        "over_implied": 0.4852
+      },
+      "bookmaker_count": 39
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Paris FC",
+      "away_team": "Le Mans FC",
+      "commence_time": "2026-12-05T19:45:00Z",
+      "avg_odds": {
+        "home": 1.432,
+        "draw": 4.661,
+        "away": 6.611
+      },
+      "implied_probs": {
+        "home": 0.6562,
+        "draw": 0.2016,
+        "away": 0.1421
+      },
+      "totals": {
+        "over_avg": 1.751,
+        "under_avg": 2.139,
+        "over_implied": 0.5711
+      },
+      "bookmaker_count": 39
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Strasbourg",
+      "away_team": "Lorient",
+      "commence_time": "2026-12-05T19:45:00Z",
+      "avg_odds": {
+        "home": 2.083,
+        "draw": 3.381,
+        "away": 3.482
+      },
+      "implied_probs": {
+        "home": 0.4516,
+        "draw": 0.2782,
+        "away": 0.2702
+      },
+      "totals": {
+        "over_avg": 1.992,
+        "under_avg": 1.798,
+        "over_implied": 0.502
+      },
+      "bookmaker_count": 39
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Troyes",
+      "away_team": "Lyon",
+      "commence_time": "2026-12-06T14:00:00Z",
+      "avg_odds": {
+        "home": 3.669,
+        "draw": 3.572,
+        "away": 1.94
+      },
+      "implied_probs": {
+        "home": 0.2552,
+        "draw": 0.2621,
+        "away": 0.4827
+      },
+      "totals": {
+        "over_avg": 1.82,
+        "under_avg": 1.955,
+        "over_implied": 0.5495
+      },
+      "bookmaker_count": 39
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Rennes",
+      "away_team": "Brest",
+      "commence_time": "2026-12-06T16:15:00Z",
+      "avg_odds": {
+        "home": 1.996,
+        "draw": 3.686,
+        "away": 3.371
+      },
+      "implied_probs": {
+        "home": 0.4687,
+        "draw": 0.2538,
+        "away": 0.2775
+      },
+      "totals": {
+        "over_avg": 1.706,
+        "under_avg": 2.134,
+        "over_implied": 0.5862
+      },
+      "bookmaker_count": 39
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Marseille",
+      "away_team": "Nice",
+      "commence_time": "2026-12-06T19:45:00Z",
+      "avg_odds": {
+        "home": 1.946,
+        "draw": 3.811,
+        "away": 3.433
+      },
+      "implied_probs": {
+        "home": 0.4814,
+        "draw": 0.2458,
+        "away": 0.2729
+      },
+      "totals": {
+        "over_avg": 2.084,
+        "under_avg": 1.8,
+        "over_implied": 0.4798
+      },
+      "bookmaker_count": 39
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Auxerre",
+      "away_team": "Toulouse",
+      "commence_time": "2026-12-11T19:45:00Z",
+      "avg_odds": {
+        "home": 3.727,
+        "draw": 3.573,
+        "away": 1.878
+      },
+      "implied_probs": {
+        "home": 0.2483,
+        "draw": 0.259,
+        "away": 0.4927
+      },
+      "totals": {
+        "over_avg": 1.777,
+        "under_avg": 2.006,
+        "over_implied": 0.5627
+      },
+      "bookmaker_count": 33
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Paris Saint Germain",
+      "away_team": "Paris FC",
+      "commence_time": "2026-12-12T16:15:00Z",
+      "avg_odds": {
+        "home": 1.426,
+        "draw": 4.825,
+        "away": 5.763
+      },
+      "implied_probs": {
+        "home": 0.6481,
+        "draw": 0.1915,
+        "away": 0.1604
+      },
+      "totals": {
+        "over_avg": 1.937,
+        "under_avg": 1.917,
+        "over_implied": 0.5163
+      },
+      "bookmaker_count": 31
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Angers",
+      "away_team": "Strasbourg",
+      "commence_time": "2026-12-12T19:45:00Z",
+      "avg_odds": {
+        "home": 3.966,
+        "draw": 3.763,
+        "away": 1.774
+      },
+      "implied_probs": {
+        "home": 0.2331,
+        "draw": 0.2457,
+        "away": 0.5212
+      },
+      "totals": {
+        "over_avg": 1.655,
+        "under_avg": 2.185,
+        "over_implied": 0.6042
+      },
+      "bookmaker_count": 31
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Brest",
+      "away_team": "Troyes",
+      "commence_time": "2026-12-12T19:45:00Z",
+      "avg_odds": {
+        "home": 1.784,
+        "draw": 3.626,
+        "away": 4.037
+      },
+      "implied_probs": {
+        "home": 0.5171,
+        "draw": 0.2544,
+        "away": 0.2285
+      },
+      "totals": {
+        "over_avg": 1.807,
+        "under_avg": 1.951,
+        "over_implied": 0.5534
+      },
+      "bookmaker_count": 31
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Le Havre",
+      "away_team": "Le Mans FC",
+      "commence_time": "2026-12-12T19:45:00Z",
+      "avg_odds": {
+        "home": 2.56,
+        "draw": 3.437,
+        "away": 2.488
+      },
+      "implied_probs": {
+        "home": 0.3605,
+        "draw": 0.2685,
+        "away": 0.371
+      },
+      "totals": {
+        "over_avg": 1.745,
+        "under_avg": 2.044,
+        "over_implied": 0.5731
+      },
+      "bookmaker_count": 31
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Nice",
+      "away_team": "RC Lens",
+      "commence_time": "2026-12-12T19:45:00Z",
+      "avg_odds": {
+        "home": 2.334,
+        "draw": 3.527,
+        "away": 2.697
+      },
+      "implied_probs": {
+        "home": 0.3957,
+        "draw": 0.2619,
+        "away": 0.3424
+      },
+      "totals": {
+        "over_avg": 1.703,
+        "under_avg": 2.16,
+        "over_implied": 0.5872
+      },
+      "bookmaker_count": 31
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Lorient",
+      "away_team": "Lille",
+      "commence_time": "2026-12-13T14:00:00Z",
+      "avg_odds": {
+        "home": 3.172,
+        "draw": 3.11,
+        "away": 2.253
+      },
+      "implied_probs": {
+        "home": 0.2917,
+        "draw": 0.2975,
+        "away": 0.4107
+      },
+      "totals": {
+        "over_avg": 2.25,
+        "under_avg": 1.629,
+        "over_implied": 0.4444
+      },
+      "bookmaker_count": 31
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Rennes",
+      "away_team": "AS Monaco",
+      "commence_time": "2026-12-13T16:15:00Z",
+      "avg_odds": {
+        "home": 2.285,
+        "draw": 3.555,
+        "away": 2.754
+      },
+      "implied_probs": {
+        "home": 0.4045,
+        "draw": 0.26,
+        "away": 0.3356
+      },
+      "totals": {
+        "over_avg": 1.711,
+        "under_avg": 2.169,
+        "over_implied": 0.5845
+      },
+      "bookmaker_count": 31
+    },
+    {
+      "sport_key": "soccer_france_ligue_one",
+      "home_team": "Lyon",
+      "away_team": "Marseille",
+      "commence_time": "2026-12-13T19:45:00Z",
+      "avg_odds": {
+        "home": 1.962,
+        "draw": 3.403,
+        "away": 3.055
+      },
+      "implied_probs": {
+        "home": 0.4507,
+        "draw": 0.2599,
+        "away": 0.2895
+      },
+      "totals": {
+        "over_avg": 1.666,
+        "under_avg": 2.178,
+        "over_implied": 0.6002
+      },
+      "bookmaker_count": 31
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "Willem II",
+      "away_team": "Feyenoord",
+      "commence_time": "2026-12-05T15:30:00Z",
+      "avg_odds": {
+        "home": 10.883,
+        "draw": 6.716,
+        "away": 1.202
+      },
+      "implied_probs": {
+        "home": 0.0857,
+        "draw": 0.1388,
+        "away": 0.7755
+      },
+      "totals": {
+        "over_avg": 1.84,
+        "under_avg": 1.988,
+        "over_implied": 0.5435
+      },
+      "bookmaker_count": 38
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "Sparta Rotterdam",
+      "away_team": "NEC Nijmegen",
+      "commence_time": "2026-12-05T17:45:00Z",
+      "avg_odds": {
+        "home": 2.813,
+        "draw": 3.948,
+        "away": 2.131
+      },
+      "implied_probs": {
+        "home": 0.3298,
+        "draw": 0.235,
+        "away": 0.4353
+      },
+      "totals": {
+        "over_avg": 1.857,
+        "under_avg": 1.982,
+        "over_implied": 0.5385
+      },
+      "bookmaker_count": 38
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "AZ Alkmaar",
+      "away_team": "PSV Eindhoven",
+      "commence_time": "2026-12-05T19:00:00Z",
+      "avg_odds": {
+        "home": 2.796,
+        "draw": 3.848,
+        "away": 2.169
+      },
+      "implied_probs": {
+        "home": 0.3316,
+        "draw": 0.2409,
+        "away": 0.4275
+      },
+      "totals": {
+        "over_avg": 1.829,
+        "under_avg": 1.985,
+        "over_implied": 0.5467
+      },
+      "bookmaker_count": 38
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "Fortuna Sittard",
+      "away_team": "FC Zwolle",
+      "commence_time": "2026-12-05T20:00:00Z",
+      "avg_odds": {
+        "home": 2.258,
+        "draw": 3.455,
+        "away": 2.917
+      },
+      "implied_probs": {
+        "home": 0.4119,
+        "draw": 0.2692,
+        "away": 0.3189
+      },
+      "totals": {
+        "over_avg": 1.777,
+        "under_avg": 2.02,
+        "over_implied": 0.5627
+      },
+      "bookmaker_count": 38
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "Heerenveen",
+      "away_team": "SC Cambuur",
+      "commence_time": "2026-12-06T11:15:00Z",
+      "avg_odds": {
+        "home": 1.527,
+        "draw": 4.566,
+        "away": 4.841
+      },
+      "implied_probs": {
+        "home": 0.6061,
+        "draw": 0.2027,
+        "away": 0.1912
+      },
+      "totals": {
+        "over_avg": 1.748,
+        "under_avg": 2.085,
+        "over_implied": 0.5721
+      },
+      "bookmaker_count": 37
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "Ajax",
+      "away_team": "FC Utrecht",
+      "commence_time": "2026-12-06T13:30:00Z",
+      "avg_odds": {
+        "home": 1.297,
+        "draw": 5.747,
+        "away": 7.483
+      },
+      "implied_probs": {
+        "home": 0.7148,
+        "draw": 0.1613,
+        "away": 0.1239
+      },
+      "totals": {
+        "over_avg": 1.711,
+        "under_avg": 2.164,
+        "over_implied": 0.5845
+      },
+      "bookmaker_count": 37
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "Go Ahead Eagles",
+      "away_team": "FC Twente Enschede",
+      "commence_time": "2026-12-06T13:30:00Z",
+      "avg_odds": {
+        "home": 4.748,
+        "draw": 4.417,
+        "away": 1.552
+      },
+      "implied_probs": {
+        "home": 0.1948,
+        "draw": 0.2094,
+        "away": 0.5959
+      },
+      "totals": {
+        "over_avg": 1.827,
+        "under_avg": 1.982,
+        "over_implied": 0.5473
+      },
+      "bookmaker_count": 37
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "ADO Den Haag",
+      "away_team": "Excelsior",
+      "commence_time": "2026-12-06T15:45:00Z",
+      "avg_odds": {
+        "home": 2.311,
+        "draw": 3.508,
+        "away": 2.737
+      },
+      "implied_probs": {
+        "home": 0.3995,
+        "draw": 0.2632,
+        "away": 0.3373
+      },
+      "totals": {
+        "over_avg": 1.779,
+        "under_avg": 2.031,
+        "over_implied": 0.5621
+      },
+      "bookmaker_count": 37
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "FC Utrecht",
+      "away_team": "Fortuna Sittard",
+      "commence_time": "2026-12-12T15:30:00Z",
+      "avg_odds": {
+        "home": 1.776,
+        "draw": 3.796,
+        "away": 3.626
+      },
+      "implied_probs": {
+        "home": 0.5108,
+        "draw": 0.239,
+        "away": 0.2502
+      },
+      "totals": {
+        "over_avg": 2.083,
+        "under_avg": 1.769,
+        "over_implied": 0.4801
+      },
+      "bookmaker_count": 24
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "Heerenveen",
+      "away_team": "Go Ahead Eagles",
+      "commence_time": "2026-12-12T17:45:00Z",
+      "avg_odds": {
+        "home": 1.685,
+        "draw": 4.004,
+        "away": 3.822
+      },
+      "implied_probs": {
+        "home": 0.5371,
+        "draw": 0.226,
+        "away": 0.2368
+      },
+      "totals": {
+        "over_avg": 1.783,
+        "under_avg": 2.057,
+        "over_implied": 0.5609
+      },
+      "bookmaker_count": 24
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "FC Zwolle",
+      "away_team": "Excelsior",
+      "commence_time": "2026-12-12T20:00:00Z",
+      "avg_odds": {
+        "home": 2.366,
+        "draw": 3.52,
+        "away": 2.543
+      },
+      "implied_probs": {
+        "home": 0.3842,
+        "draw": 0.2583,
+        "away": 0.3575
+      },
+      "totals": {
+        "over_avg": 1.606,
+        "under_avg": 2.216,
+        "over_implied": 0.6227
+      },
+      "bookmaker_count": 23
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "PSV Eindhoven",
+      "away_team": "SC Telstar",
+      "commence_time": "2026-12-13T11:15:00Z",
+      "avg_odds": {
+        "home": 1.081,
+        "draw": 9.249,
+        "away": 16.786
+      },
+      "implied_probs": {
+        "home": 0.8465,
+        "draw": 0.0989,
+        "away": 0.0545
+      },
+      "totals": {
+        "over_avg": 1.766,
+        "under_avg": 2.426,
+        "over_implied": 0.5663
+      },
+      "bookmaker_count": 22
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "Willem II",
+      "away_team": "ADO Den Haag",
+      "commence_time": "2026-12-13T13:30:00Z",
+      "avg_odds": {
+        "home": 2.974,
+        "draw": 3.592,
+        "away": 2.057
+      },
+      "implied_probs": {
+        "home": 0.3055,
+        "draw": 0.2529,
+        "away": 0.4416
+      },
+      "totals": {
+        "over_avg": 1.705,
+        "under_avg": 2.15,
+        "over_implied": 0.5865
+      },
+      "bookmaker_count": 21
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "Groningen",
+      "away_team": "Feyenoord",
+      "commence_time": "2026-12-13T13:30:00Z",
+      "avg_odds": {
+        "home": 4.095,
+        "draw": 4.088,
+        "away": 1.635
+      },
+      "implied_probs": {
+        "home": 0.2219,
+        "draw": 0.2223,
+        "away": 0.5558
+      },
+      "totals": {
+        "over_avg": 1.779,
+        "under_avg": 2.057,
+        "over_implied": 0.5621
+      },
+      "bookmaker_count": 21
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "AZ Alkmaar",
+      "away_team": "NEC Nijmegen",
+      "commence_time": "2026-12-13T15:45:00Z",
+      "avg_odds": {
+        "home": 1.463,
+        "draw": 4.558,
+        "away": 5.005
+      },
+      "implied_probs": {
+        "home": 0.6199,
+        "draw": 0.199,
+        "away": 0.1812
+      },
+      "totals": {
+        "over_avg": 1.708,
+        "under_avg": 2.199,
+        "over_implied": 0.5855
+      },
+      "bookmaker_count": 21
+    },
+    {
+      "sport_key": "soccer_netherlands_eredivisie",
+      "home_team": "Ajax",
+      "away_team": "SC Cambuur",
+      "commence_time": "2026-12-13T19:00:00Z",
+      "avg_odds": {
+        "home": 1.17,
+        "draw": 6.925,
+        "away": 10.277
+      },
+      "implied_probs": {
+        "home": 0.7795,
+        "draw": 0.1317,
+        "away": 0.0887
+      },
+      "totals": {
+        "over_avg": 1.932,
+        "under_avg": 2.207,
+        "over_implied": 0.5176
+      },
+      "bookmaker_count": 21
+    },
+    {
+      "sport_key": "soccer_portugal_primeira_liga",
+      "home_team": "Nacional",
+      "away_team": "Benfica",
+      "commence_time": "2026-12-05T15:30:00Z",
+      "avg_odds": {
+        "home": 14.09,
+        "draw": 7.787,
+        "away": 1.151
+      },
+      "implied_probs": {
+        "home": 0.0664,
+        "draw": 0.1202,
+        "away": 0.8133
+      },
+      "totals": {
+        "over_avg": 1.845,
+        "under_avg": 2.005,
+        "over_implied": 0.542
+      },
+      "bookmaker_count": 35
+    },
+    {
+      "sport_key": "soccer_portugal_primeira_liga",
+      "home_team": "Santa Clara",
+      "away_team": "FC Porto",
+      "commence_time": "2026-12-05T18:00:00Z",
+      "avg_odds": {
+        "home": 7.136,
+        "draw": 4.215,
+        "away": 1.436
+      },
+      "implied_probs": {
+        "home": 0.1305,
+        "draw": 0.221,
+        "away": 0.6485
+      },
+      "totals": {
+        "over_avg": 1.886,
+        "under_avg": 1.855,
+        "over_implied": 0.5302
+      },
+      "bookmaker_count": 36
+    },
+    {
+      "sport_key": "soccer_portugal_primeira_liga",
+      "home_team": "Braga",
+      "away_team": "Arouca",
+      "commence_time": "2026-12-05T20:30:00Z",
+      "avg_odds": {
+        "home": 1.483,
+        "draw": 4.129,
+        "away": 6.264
+      },
+      "implied_probs": {
+        "home": 0.6266,
+        "draw": 0.2251,
+        "away": 0.1483
+      },
+      "totals": {
+        "over_avg": 1.832,
+        "under_avg": 1.907,
+        "over_implied": 0.5459
+      },
+      "bookmaker_count": 36
+    },
+    {
+      "sport_key": "soccer_portugal_primeira_liga",
+      "home_team": "CF Estrela",
+      "away_team": "Gil Vicente",
+      "commence_time": "2026-12-06T15:30:00Z",
+      "avg_odds": {
+        "home": 2.792,
+        "draw": 3.176,
+        "away": 2.45
+      },
+      "implied_probs": {
+        "home": 0.3313,
+        "draw": 0.2912,
+        "away": 0.3775
+      },
+      "totals": {
+        "over_avg": 1.981,
+        "under_avg": 1.767,
+        "over_implied": 0.5048
+      },
+      "bookmaker_count": 36
+    },
+    {
+      "sport_key": "soccer_portugal_primeira_liga",
+      "home_team": "Rio Ave FC",
+      "away_team": "Casa Pia",
+      "commence_time": "2026-12-06T15:30:00Z",
+      "avg_odds": {
+        "home": 2.182,
+        "draw": 3.237,
+        "away": 3.155
+      },
+      "implied_probs": {
+        "home": 0.4227,
+        "draw": 0.2849,
+        "away": 0.2923
+      },
+      "totals": {
+        "over_avg": 1.956,
+        "under_avg": 1.779,
+        "over_implied": 0.5112
+      },
+      "bookmaker_count": 35
+    },
+    {
+      "sport_key": "soccer_portugal_primeira_liga",
+      "home_team": "Estoril",
+      "away_team": "Vitória SC",
+      "commence_time": "2026-12-06T18:00:00Z",
+      "avg_odds": {
+        "home": 3.294,
+        "draw": 3.427,
+        "away": 2.045
+      },
+      "implied_probs": {
+        "home": 0.28,
+        "draw": 0.2691,
+        "away": 0.4509
+      },
+      "totals": {
+        "over_avg": 1.772,
+        "under_avg": 1.955,
+        "over_implied": 0.5643
+      },
+      "bookmaker_count": 36
+    },
+    {
+      "sport_key": "soccer_portugal_primeira_liga",
+      "home_team": "Famalicão",
+      "away_team": "Académico de Viseu",
+      "commence_time": "2026-12-06T20:30:00Z",
+      "avg_odds": {
+        "home": 1.931,
+        "draw": 3.313,
+        "away": 3.836
+      },
+      "implied_probs": {
+        "home": 0.4793,
+        "draw": 0.2794,
+        "away": 0.2413
+      },
+      "totals": {
+        "over_avg": 1.961,
+        "under_avg": 1.77,
+        "over_implied": 0.5099
+      },
+      "bookmaker_count": 36
+    },
+    {
+      "sport_key": "soccer_portugal_primeira_liga",
+      "home_team": "Alverca",
+      "away_team": "Moreirense FC",
+      "commence_time": "2026-12-07T20:15:00Z",
+      "avg_odds": {
+        "home": 1.859,
+        "draw": 3.378,
+        "away": 4.037
+      },
+      "implied_probs": {
+        "home": 0.4973,
+        "draw": 0.2737,
+        "away": 0.229
+      },
+      "totals": {
+        "over_avg": 1.942,
+        "under_avg": 1.785,
+        "over_implied": 0.5149
+      },
+      "bookmaker_count": 36
+    },
+    {
+      "sport_key": "soccer_portugal_primeira_liga",
+      "home_team": "Académico de Viseu",
+      "away_team": "Arouca",
+      "commence_time": "2026-12-11T20:15:00Z",
+      "avg_odds": {
+        "home": 2.431,
+        "draw": 3.179,
+        "away": 2.595
+      },
+      "implied_probs": {
+        "home": 0.3702,
+        "draw": 0.2831,
+        "away": 0.3468
+      },
+      "totals": {
+        "over_avg": 1.874,
+        "under_avg": 1.776,
+        "over_implied": 0.5336
+      },
+      "bookmaker_count": 14
+    }
+  ]
+}

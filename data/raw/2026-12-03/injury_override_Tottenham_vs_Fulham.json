@@ -1,0 +1,34 @@
+{
+  "home": {
+    "out": [
+      {"player": "Savio", "reason": "Muscle / Hamstring", "since": "recent"},
+      {"player": "Mykhailo Mudryk", "reason": "Ankle injury", "since": "Sep 2026"},
+      {"player": "Mathys Tel", "reason": "Achilles / Ankle", "since": "recent"},
+      {"player": "Xavi Simons", "reason": "ACL", "since": "long-term"},
+      {"player": "Wilson Odobert", "reason": "ACL / Knee", "since": "long-term"},
+      {"player": "James Maddison", "reason": "Condition assessed / possible rest", "since": "post-Sunderland"}
+    ],
+    "doubtful": [],
+    "predicted_xi": ["Kinsky", "Porro", "Van de Ven", "Van Hecke", "Udogie", "Gallagher", "Gray", "Tonali", "Fernandes", "Williams-Barnett", "Marmoush"],
+    "key_absences": ["Savio", "Mudryk", "Tel", "Simons", "Odobert"],
+    "note": "宽边攻击手严重短缺，De Zerbi 轮换明显；Bergvall / Tosin 可用"
+  },
+  "away": {
+    "out": [
+      {"player": "Oscar Bobb", "reason": "Groin surgery", "since": "extended"},
+      {"player": "Joachim Andersen", "reason": "Knee", "since": "recent"},
+      {"player": "Emile Smith Rowe", "reason": "Groin / Hip", "since": "recent"},
+      {"player": "Benjamin Lecomte", "reason": "Achilles", "since": "season"}
+    ],
+    "doubtful": [],
+    "predicted_xi": ["Leno", "Tete", "Affengruber", "Bassey", "Robinson", "Berge", "Charles", "Sessegnon", "King", "Iwobi", "Muniz"],
+    "key_absences": ["Oscar Bobb", "Andersen", "Smith Rowe"],
+    "note": "Bobb 长期缺阵，中后场也有伤"
+  },
+  "impact_summary": "双方伤病均较重。Tottenham 边路进攻选择极有限（Savio/Mudryk/Tel/Odobert/Simons 全缺），可能影响创造能力；Fulham 缺少 Bobb 与 Andersen，锋线与防守深度下降。整体双方都非全主力，比赛开放度可能升高。",
+  "source": "manual_override_from_press",
+  "status": "override",
+  "collected_at": "2026-12-03T13:50:00+00:00",
+  "match": "Tottenham vs Fulham",
+  "competition": "PL"
+}

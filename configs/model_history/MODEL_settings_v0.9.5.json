@@ -1,0 +1,73 @@
+{
+  "version": "0.9.5",
+  "parent": "0.9.4",
+  "released": "2026-11-28",
+  "updated": "2026-11-28",
+  "summary": "基于2026-11-21至28周度回测（n=72有效样本）的参数微调：进一步强化英超/英冠平局保护、优化高进球衰减与市场融合边界、提升冷门识别",
+  "upset_floor": 0.148,
+  "draw_protect": 1.28,
+  "base_rho": -0.105,
+  "international_variance_multiplier": 1.26,
+  "deep_favorite_odds": 1.22,
+  "deep_favorite_floor_extra": 0.025,
+  "deep_handicap_penalty": 0.055,
+  "confidence_high_threshold": 0.70,
+  "market_blend_weight": 0.29,
+  "elo_blend_weight": 0.16,
+  "totals_blend_weight": 0.26,
+  "recent_form_weight": 0.16,
+  "extreme_total_decay": {
+    "domestic": {"6": 0.62, "7": 0.42, "8": 0.25},
+    "international": {"6": 0.48, "7": 0.30, "8": 0.18}
+  },
+  "deep_extreme_extra": 0.82,
+  "stakes_multipliers": {
+    "normal": {"home": 1.00, "away": 1.00},
+    "must_win": {"home": 1.09, "away": 1.06},
+    "already_qualified": {"home": 0.88, "away": 0.88},
+    "already_out": {"home": 0.89, "away": 0.89},
+    "dead_rubber": {"home": 0.86, "away": 0.86},
+    "cup_lead": {"home": 0.91, "away": 0.93},
+    "cup_trail": {"home": 1.08, "away": 1.11}
+  },
+  "stakes_supported": [
+    "normal", "must_win", "already_qualified", "already_out",
+    "dead_rubber", "cup_lead", "cup_trail"
+  ],
+  "league_draw_boost": {
+    "UNL": 1.25,
+    "FRIENDLY": 1.23,
+    "INT": 1.21,
+    "domestic": 1.06,
+    "continental": 1.07,
+    "PL": 1.18,
+    "BL1": 1.08,
+    "SA": 1.04,
+    "PD": 1.07,
+    "FL1": 1.14,
+    "ELC": 1.16,
+    "DED": 0.95
+  },
+  "main_push_threshold": {
+    "domestic": 0.68,
+    "continental": 0.69,
+    "international": 0.71,
+    "UNL": 0.72,
+    "FRIENDLY": 0.72
+  },
+  "score_refinement": {
+    "high_score_decay": 0.83,
+    "extreme_score_decay": 0.68,
+    "low_score_boost": 1.14,
+    "extreme_total_enabled": true
+  },
+  "notes": [
+    "1. draw_protect 提升至1.28，league_draw_boost 对PL/ELC进一步上调（PL 1.18），应对本周实际平局率约25.0%（PL约28-30%）",
+    "2. extreme_total_decay 轻微放松（国内6球0.58→0.62），本周平均进球约3.05，出现多场4+/5+球（如1-5、5-1、4-0）",
+    "3. recent_form_weight 提升至0.16，market_blend_weight 微调至0.29，加强市场共识与近期状态融合",
+    "4. upset_floor 略降至0.148，base_rho 微调至-0.105，提升对冷门（如切尔西连败）的保护",
+    "5. DED 继续降低平局boost，匹配高进球低平局特征",
+    "6. 主推门槛略降，适应中等置信度场景，整体命中率目标维持在62%+",
+    "7. 架构保持稳健，建议下周重点积累真实赛前lambda与市场共识数据以提升回测精度"
+  ]
+}

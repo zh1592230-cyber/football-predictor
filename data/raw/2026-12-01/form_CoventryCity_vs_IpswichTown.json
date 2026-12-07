@@ -1,0 +1,107 @@
+{
+  "home": {
+    "team_id": 1076,
+    "recent": [
+      {
+        "date": "2026-10-24",
+        "home": "Coventry City",
+        "away": "Fulham",
+        "score": "0-1",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Coventry City",
+        "away": "Sunderland",
+        "score": "3-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-06",
+        "home": "Everton",
+        "away": "Coventry City",
+        "score": "3-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Coventry City",
+        "away": "Crystal Palace",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Leeds United",
+        "away": "Coventry City",
+        "score": "3-0",
+        "result": "L",
+        "is_home": false
+      }
+    ],
+    "form_string": "LWLWL",
+    "standing": {
+      "position": 16,
+      "points": 12,
+      "played": 12,
+      "gd": -11
+    }
+  },
+  "away": {
+    "team_id": 349,
+    "recent": [
+      {
+        "date": "2026-10-23",
+        "home": "Ipswich Town",
+        "away": "Nottingham",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Hull City",
+        "away": "Ipswich Town",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-08",
+        "home": "Ipswich Town",
+        "away": "Bournemouth",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Tottenham",
+        "away": "Ipswich Town",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Ipswich Town",
+        "away": "Aston Villa",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      }
+    ],
+    "form_string": "DDLLD",
+    "standing": {
+      "position": 15,
+      "points": 12,
+      "played": 12,
+      "gd": -7
+    }
+  },
+  "collected_at": "2026-12-01T04:49:36.281077+00:00"
+}

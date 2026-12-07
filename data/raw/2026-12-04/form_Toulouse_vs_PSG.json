@@ -1,0 +1,95 @@
+{
+  "home": {
+    "team_id": 511,
+    "recent": [
+      {
+        "date": "2026-10-25",
+        "home": "Toulouse",
+        "away": "Troyes",
+        "score": "0-0",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-01",
+        "home": "Marseille",
+        "away": "Toulouse",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-06",
+        "home": "Toulouse",
+        "away": "Strasbourg",
+        "score": "3-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "RC Lens",
+        "away": "Toulouse",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Toulouse",
+        "away": "Stade Rennais",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      }
+    ],
+    "form_string": "DLWDW"
+  },
+  "away": {
+    "team_id": 524,
+    "recent": [
+      {
+        "date": "2026-11-03",
+        "home": "Villarreal",
+        "away": "PSG",
+        "score": "0-6",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-07",
+        "home": "PSG",
+        "away": "Troyes",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Nice",
+        "away": "PSG",
+        "score": "2-3",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-25",
+        "home": "PSG",
+        "away": "Roma",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-28",
+        "home": "PSG",
+        "away": "Lorient",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      }
+    ],
+    "form_string": "WWWDW"
+  },
+  "collected_at": "2026-12-04T10:11:56.801318+00:00"
+}

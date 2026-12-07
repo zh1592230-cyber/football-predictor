@@ -1,0 +1,14 @@
+📊 竞彩赛前报告 2026-12-05
+模型: 0.9.7 | 流水线: 0.9.7
+共预测 9 场
+
+• Chelsea vs Liverpool (PL) → away 39% [medium] in_form
+• Santander vs Deportivo (PD) → home 46% [medium] normal
+• Monza vs Como 1907 (SA) → away 58% [medium] normal
+• Freiburg vs Hoffenheim (BL1) → home 54% [medium] normal
+• Union Berlin vs HSV (BL1) → home 40% [medium] normal
+• RB Leipzig vs Mainz (BL1) → home 59% [medium] normal
+• Augsburg vs 1. FC Köln (BL1) → home 48% [medium] normal
+• Bournemouth vs Hull City (PL) → home 63% [medium] normal
+
+生成于 2026-12-05T11:15:25.589699+00:00

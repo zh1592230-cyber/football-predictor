@@ -1,0 +1,30 @@
+{
+  "home": {
+    "out": [
+      "Inigo Ruiz de Galarreta",
+      "Dani Vivian"
+    ],
+    "doubtful": [],
+    "key_absences": [
+      "Inigo Ruiz de Galarreta"
+    ],
+    "note": "Manual override from web sources (Sports Mole / Stats Zone / Flashscore) 2026-12-06"
+  },
+  "away": {
+    "out": [
+      "Rodrygo",
+      "Ibrahima Konate"
+    ],
+    "doubtful": [],
+    "key_absences": [
+      "Rodrygo"
+    ],
+    "note": "Manual override from web sources 2026-12-06"
+  },
+  "impact_summary": "Athletic missing midfielder (suspension) and Vivian; Real Madrid missing Rodrygo (long-term) and Konate.",
+  "source": "manual_override",
+  "status": "override",
+  "match": "Athletic vs vs vs RealMadrid",
+  "collected_at": "2026-12-06T07:51:55.014504+00:00",
+  "stakes_hint": "weakened"
+}

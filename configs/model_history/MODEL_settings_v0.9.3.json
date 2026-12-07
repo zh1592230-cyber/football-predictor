@@ -1,0 +1,72 @@
+{
+  "version": "0.9.3",
+  "parent": "0.9.2",
+  "released": "2026-11-22",
+  "updated": "2026-11-22",
+  "summary": "基于2026-11-16至22周度回测（n=43有效样本）的参数微调：强化平局保护、优化联赛差异、轻微放松极端衰减、启用近期状态权重",
+  "upset_floor": 0.155,
+  "draw_protect": 1.22,
+  "base_rho": -0.110,
+  "international_variance_multiplier": 1.30,
+  "deep_favorite_odds": 1.25,
+  "deep_favorite_floor_extra": 0.025,
+  "deep_handicap_penalty": 0.05,
+  "confidence_high_threshold": 0.73,
+  "market_blend_weight": 0.26,
+  "elo_blend_weight": 0.15,
+  "totals_blend_weight": 0.26,
+  "recent_form_weight": 0.12,
+  "extreme_total_decay": {
+    "domestic": {"6": 0.55, "7": 0.36, "8": 0.20},
+    "international": {"6": 0.42, "7": 0.26, "8": 0.14}
+  },
+  "deep_extreme_extra": 0.82,
+  "stakes_multipliers": {
+    "normal": {"home": 1.00, "away": 1.00},
+    "must_win": {"home": 1.08, "away": 1.05},
+    "already_qualified": {"home": 0.89, "away": 0.89},
+    "already_out": {"home": 0.90, "away": 0.90},
+    "dead_rubber": {"home": 0.87, "away": 0.87},
+    "cup_lead": {"home": 0.92, "away": 0.94},
+    "cup_trail": {"home": 1.07, "away": 1.10}
+  },
+  "stakes_supported": [
+    "normal", "must_win", "already_qualified", "already_out",
+    "dead_rubber", "cup_lead", "cup_trail"
+  ],
+  "league_draw_boost": {
+    "UNL": 1.24,
+    "FRIENDLY": 1.22,
+    "INT": 1.20,
+    "domestic": 1.04,
+    "continental": 1.06,
+    "PL": 1.10,
+    "BL1": 1.06,
+    "SA": 1.02,
+    "PD": 1.05,
+    "FL1": 1.08,
+    "ELC": 1.07,
+    "DED": 0.98
+  },
+  "main_push_threshold": {
+    "domestic": 0.70,
+    "continental": 0.71,
+    "international": 0.73,
+    "UNL": 0.74,
+    "FRIENDLY": 0.74
+  },
+  "score_refinement": {
+    "high_score_decay": 0.84,
+    "extreme_score_decay": 0.68,
+    "low_score_boost": 1.10,
+    "extreme_total_enabled": true
+  },
+  "notes": [
+    "1. draw_protect 提升至1.22，league_draw_boost 增加PL/ELC等联赛专属系数，应对本周平局偏多（实际11场 vs 预测1场）",
+    "2. extreme_total_decay 轻微放松（国内6球0.50→0.55），本周高进球场次命中较好",
+    "3. recent_form_weight 正式启用0.12，market_blend_weight 微调至0.26",
+    "4. upset_floor 略降至0.155，base_rho 微调至-0.110",
+    "5. 架构保持，增加联赛级 draw boost 支持，便于后续网格搜索",
+    "6. 建议持续积累真实赛前 lambda（来自赔率隐含 + 实力模型）以提升回测真实性"
+  ]
+}

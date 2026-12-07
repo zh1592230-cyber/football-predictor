@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T04:49:36.596521+00:00",
+  "model_version": "0.9.5",
+  "fixtures_count": 1,
+  "predictions_count": 1,
+  "predictions": [
+    {
+      "match": "Coventry City vs Ipswich Town",
+      "competition": "PL",
+      "utcDate": "2026-12-01T20:00:00Z",
+      "lambda": {
+        "home": 1.487,
+        "away": 0.984
+      },
+      "market_probs": {
+        "home": 0.4033,
+        "draw": 0.271,
+        "away": 0.3256
+      },
+      "form": {
+        "home": "LWLWL",
+        "away": "DDLLD"
+      },
+      "prediction": {
+        "outcomes": {
+          "home": 0.4126,
+          "draw": 0.3467,
+          "away": 0.2407
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1311
+          ],
+          [
+            "1-0",
+            0.1081
+          ],
+          [
+            "2-1",
+            0.1007
+          ],
+          [
+            "0-0",
+            0.0936
+          ],
+          [
+            "2-0",
+            0.0897
+          ],
+          [
+            "0-1",
+            0.0673
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PL",
+        "stakes": "normal",
+        "version": "0.9.5",
+        "lambda": {
+          "home": 1.487,
+          "away": 0.984
+        }
+      }
+    }
+  ]
+}

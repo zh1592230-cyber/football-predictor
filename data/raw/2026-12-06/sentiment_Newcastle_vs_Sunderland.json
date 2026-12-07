@@ -1,0 +1,16 @@
+{
+  "home_team": "Newcastle",
+  "away_team": "Sunderland",
+  "total_posts": 0,
+  "heat_score": 0,
+  "sentiment": {
+    "positive": 0.0,
+    "neutral": 0.0,
+    "negative": 0.0
+  },
+  "top_opinions": [],
+  "status": "need_x_posts",
+  "note": "请先用 x_keyword_search 获取帖子，再传入 posts 参数或调用 aggregate()",
+  "suggested_query": "(\"Newcastle\" OR \"Sunderland\") (preview OR prediction OR lineup OR injury) lang:en OR lang:zh",
+  "collected_at": "2026-12-06T10:12:35.258003+00:00"
+}

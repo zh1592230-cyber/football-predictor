@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-05",
+  "matches": [
+    {"match": "Chelsea vs Liverpool", "home": "Chelsea", "away": "Liverpool", "score": "3-0", "winner": "HOME_TEAM", "competition": "PL"},
+    {"match": "Santander vs Deportivo", "home": "Santander", "away": "Deportivo", "score": "1-2", "winner": "AWAY_TEAM", "competition": "PD"},
+    {"match": "Monza vs Como 1907", "home": "Monza", "away": "Como 1907", "score": "2-0", "winner": "HOME_TEAM", "competition": "SA"},
+    {"match": "Freiburg vs Hoffenheim", "home": "Freiburg", "away": "Hoffenheim", "score": "1-1", "winner": "DRAW", "competition": "BL1"},
+    {"match": "Union Berlin vs HSV", "home": "Union Berlin", "away": "HSV", "score": "1-2", "winner": "AWAY_TEAM", "competition": "BL1"},
+    {"match": "RB Leipzig vs Mainz", "home": "RB Leipzig", "away": "Mainz", "score": "1-3", "winner": "AWAY_TEAM", "competition": "BL1"},
+    {"match": "Augsburg vs 1. FC Köln", "home": "Augsburg", "away": "1. FC Köln", "score": "2-0", "winner": "HOME_TEAM", "competition": "BL1"},
+    {"match": "Bournemouth vs Hull City", "home": "Bournemouth", "away": "Hull City", "score": "0-2", "winner": "AWAY_TEAM", "competition": "PL"},
+    {"match": "Man United vs Coventry City", "home": "Man United", "away": "Coventry City", "score": null, "winner": null, "competition": "PL", "status": "no_result_yet"}
+  ]
+}

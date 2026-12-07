@@ -1,0 +1,481 @@
+{
+  "date": "2026-12-02",
+  "generated_at": "2026-12-02T10:16:04.424994+00:00",
+  "model_version": "0.9.5",
+  "fixtures_count": 10,
+  "predictions_count": 8,
+  "predictions": [
+    {
+      "match": "Real Sociedad vs Real Madrid",
+      "competition": "PD",
+      "utcDate": "2026-12-02T18:00:00Z",
+      "lambda": {
+        "home": 0.734,
+        "away": 2.083
+      },
+      "market_probs": {
+        "home": 0.1451,
+        "draw": 0.1701,
+        "away": 0.6848
+      },
+      "form": {
+        "home": "WLWLL",
+        "away": "WWWWL"
+      },
+      "prediction": {
+        "outcomes": {
+          "home": 0.1559,
+          "draw": 0.2525,
+          "away": 0.5916
+        },
+        "top_scores": [
+          [
+            "0-2",
+            0.1284
+          ],
+          [
+            "0-1",
+            0.1137
+          ],
+          [
+            "1-2",
+            0.1021
+          ],
+          [
+            "1-1",
+            0.1
+          ],
+          [
+            "0-3",
+            0.0966
+          ],
+          [
+            "1-3",
+            0.0709
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PD",
+        "stakes": "normal",
+        "version": "0.9.5",
+        "lambda": {
+          "home": 0.734,
+          "away": 2.083
+        }
+      }
+    },
+    {
+      "match": "Man City vs Leeds United",
+      "competition": "PL",
+      "utcDate": "2026-12-02T19:30:00Z",
+      "lambda": {
+        "home": 1.984,
+        "away": 0.748
+      },
+      "market_probs": {
+        "home": 0.5704,
+        "draw": 0.231,
+        "away": 0.1986
+      },
+      "form": {
+        "home": "WLDDD",
+        "away": "DLWWW"
+      },
+      "prediction": {
+        "outcomes": {
+          "home": 0.5597,
+          "draw": 0.2923,
+          "away": 0.148
+        },
+        "top_scores": [
+          [
+            "2-0",
+            0.1257
+          ],
+          [
+            "1-0",
+            0.1167
+          ],
+          [
+            "1-1",
+            0.1047
+          ],
+          [
+            "2-1",
+            0.1032
+          ],
+          [
+            "3-0",
+            0.0912
+          ],
+          [
+            "0-0",
+            0.0738
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PL",
+        "stakes": "normal",
+        "version": "0.9.5",
+        "lambda": {
+          "home": 1.984,
+          "away": 0.748
+        }
+      }
+    },
+    {
+      "match": "Hull City vs Nottingham",
+      "competition": "PL",
+      "utcDate": "2026-12-02T19:30:00Z",
+      "lambda": {
+        "home": 1.224,
+        "away": 1.472
+      },
+      "market_probs": {
+        "home": 0.2436,
+        "draw": 0.2696,
+        "away": 0.4867
+      },
+      "form": {
+        "home": "DDLWW",
+        "away": "DLWLW"
+      },
+      "prediction": {
+        "outcomes": {
+          "home": 0.2764,
+          "draw": 0.3484,
+          "away": 0.3752
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1367
+          ],
+          [
+            "1-2",
+            0.0929
+          ],
+          [
+            "0-1",
+            0.0881
+          ],
+          [
+            "0-0",
+            0.0816
+          ],
+          [
+            "2-1",
+            0.0772
+          ],
+          [
+            "0-2",
+            0.0744
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PL",
+        "stakes": "normal",
+        "version": "0.9.5",
+        "lambda": {
+          "home": 1.224,
+          "away": 1.472
+        }
+      }
+    },
+    {
+      "match": "Liverpool vs Sunderland",
+      "competition": "PL",
+      "utcDate": "2026-12-02T19:30:00Z",
+      "lambda": {
+        "home": 2.448,
+        "away": 0.4
+      },
+      "market_probs": {
+        "home": 0.7341,
+        "draw": 0.1685,
+        "away": 0.0974
+      },
+      "form": {
+        "home": "LWWWD",
+        "away": ""
+      },
+      "prediction": {
+        "outcomes": {
+          "home": 0.6599,
+          "draw": 0.202,
+          "away": 0.1381
+        },
+        "top_scores": [
+          [
+            "2-0",
+            0.1819
+          ],
+          [
+            "3-0",
+            0.145
+          ],
+          [
+            "1-0",
+            0.1424
+          ],
+          [
+            "4-0",
+            0.0887
+          ],
+          [
+            "2-1",
+            0.0711
+          ],
+          [
+            "0-0",
+            0.0669
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PL",
+        "stakes": "normal",
+        "version": "0.9.5",
+        "lambda": {
+          "home": 2.448,
+          "away": 0.4
+        }
+      }
+    },
+    {
+      "match": "Chelsea vs Crystal Palace",
+      "competition": "PL",
+      "utcDate": "2026-12-02T19:30:00Z",
+      "lambda": {
+        "home": 1.958,
+        "away": 0.664
+      },
+      "market_probs": {
+        "home": 0.5901,
+        "draw": 0.2146,
+        "away": 0.1953
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "prediction": {
+        "outcomes": {
+          "home": 0.566,
+          "draw": 0.2873,
+          "away": 0.1467
+        },
+        "top_scores": [
+          [
+            "2-0",
+            0.142
+          ],
+          [
+            "1-0",
+            0.1349
+          ],
+          [
+            "1-1",
+            0.1064
+          ],
+          [
+            "2-1",
+            0.0952
+          ],
+          [
+            "3-0",
+            0.0936
+          ],
+          [
+            "0-0",
+            0.0842
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PL",
+        "stakes": "normal",
+        "version": "0.9.5",
+        "lambda": {
+          "home": 1.958,
+          "away": 0.664
+        }
+      }
+    },
+    {
+      "match": "Aston Villa vs Everton",
+      "competition": "PL",
+      "utcDate": "2026-12-02T20:15:00Z",
+      "lambda": {
+        "home": 1.756,
+        "away": 0.866
+      },
+      "market_probs": {
+        "home": 0.4877,
+        "draw": 0.2605,
+        "away": 0.2518
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "prediction": {
+        "outcomes": {
+          "home": 0.4885,
+          "draw": 0.3244,
+          "away": 0.187
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1199
+          ],
+          [
+            "1-0",
+            0.1139
+          ],
+          [
+            "2-0",
+            0.11
+          ],
+          [
+            "2-1",
+            0.1039
+          ],
+          [
+            "0-0",
+            0.0827
+          ],
+          [
+            "3-0",
+            0.0702
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PL",
+        "stakes": "normal",
+        "version": "0.9.5",
+        "lambda": {
+          "home": 1.756,
+          "away": 0.866
+        }
+      }
+    },
+    {
+      "match": "Brentford vs Arsenal",
+      "competition": "PL",
+      "utcDate": "2026-12-02T20:15:00Z",
+      "lambda": {
+        "home": 1.154,
+        "away": 1.468
+      },
+      "market_probs": {
+        "home": 0.2504,
+        "draw": 0.2632,
+        "away": 0.4864
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "prediction": {
+        "outcomes": {
+          "home": 0.2702,
+          "draw": 0.3451,
+          "away": 0.3846
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.134
+          ],
+          [
+            "1-2",
+            0.0965
+          ],
+          [
+            "0-1",
+            0.0923
+          ],
+          [
+            "0-0",
+            0.0843
+          ],
+          [
+            "0-2",
+            0.0771
+          ],
+          [
+            "2-1",
+            0.0759
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PL",
+        "stakes": "normal",
+        "version": "0.9.5",
+        "lambda": {
+          "home": 1.154,
+          "away": 1.468
+        }
+      }
+    },
+    {
+      "match": "Newcastle vs Man United",
+      "competition": "PL",
+      "utcDate": "2026-12-02T20:15:00Z",
+      "lambda": {
+        "home": 1.529,
+        "away": 1.093
+      },
+      "market_probs": {
+        "home": 0.4017,
+        "draw": 0.2545,
+        "away": 0.3438
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "prediction": {
+        "outcomes": {
+          "home": 0.4008,
+          "draw": 0.3437,
+          "away": 0.2556
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.137
+          ],
+          [
+            "1-0",
+            0.1004
+          ],
+          [
+            "2-1",
+            0.0955
+          ],
+          [
+            "0-0",
+            0.0872
+          ],
+          [
+            "2-0",
+            0.0867
+          ],
+          [
+            "1-2",
+            0.0682
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PL",
+        "stakes": "normal",
+        "version": "0.9.5",
+        "lambda": {
+          "home": 1.529,
+          "away": 1.093
+        }
+      }
+    }
+  ]
+}

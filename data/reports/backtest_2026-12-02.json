@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-02",
+  "status": "completed",
+  "total_predictions": 8,
+  "evaluated": 8,
+  "hit_1x2": 6,
+  "hit_rate": 0.75,
+  "evaluations": [
+    {
+      "match": "Real Sociedad vs Real Madrid",
+      "predicted_best": "away",
+      "predicted_prob": 0.5916,
+      "actual_score": "0-4",
+      "actual_side": "away",
+      "hit_1x2": true,
+      "hit_score_top3": false,
+      "stakes": null,
+      "confidence": "medium"
+    },
+    {
+      "match": "Man City vs Leeds United",
+      "predicted_best": "home",
+      "predicted_prob": 0.5597,
+      "actual_score": "2-0",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": true,
+      "stakes": null,
+      "confidence": "medium"
+    },
+    {
+      "match": "Hull City vs Nottingham",
+      "predicted_best": "away",
+      "predicted_prob": 0.3752,
+      "actual_score": "1-1",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top3": true,
+      "stakes": null,
+      "confidence": "medium"
+    },
+    {
+      "match": "Liverpool vs Sunderland",
+      "predicted_best": "home",
+      "predicted_prob": 0.6599,
+      "actual_score": "2-1",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": false,
+      "stakes": null,
+      "confidence": "medium"
+    },
+    {
+      "match": "Chelsea vs Crystal Palace",
+      "predicted_best": "home",
+      "predicted_prob": 0.566,
+      "actual_score": "2-1",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": false,
+      "stakes": null,
+      "confidence": "medium"
+    },
+    {
+      "match": "Aston Villa vs Everton",
+      "predicted_best": "home",
+      "predicted_prob": 0.4885,
+      "actual_score": "2-1",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": false,
+      "stakes": null,
+      "confidence": "medium"
+    },
+    {
+      "match": "Brentford vs Arsenal",
+      "predicted_best": "away",
+      "predicted_prob": 0.3846,
+      "actual_score": "1-1",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top3": true,
+      "stakes": null,
+      "confidence": "medium"
+    },
+    {
+      "match": "Newcastle vs Man United",
+      "predicted_best": "home",
+      "predicted_prob": 0.4008,
+      "actual_score": "2-1",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": true,
+      "stakes": null,
+      "confidence": "medium"
+    }
+  ],
+  "generated_at": "2026-12-03T21:52:06.452100+00:00"
+}

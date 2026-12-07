@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-06",
+  "source": "web_search reliable reports (NOS, Gazzetta, Bundesliga, Sky, etc.)",
+  "matches": [
+    {"match": "Heerenveen vs Cambuur", "home": "Heerenveen", "away": "Cambuur", "score": "2-1", "winner": "HOME_TEAM", "competition": "DED", "status": "FINISHED"},
+    {"match": "Genoa vs Torino", "home": "Genoa", "away": "Torino", "score": "2-2", "winner": "DRAW", "competition": "SA", "status": "FINISHED"},
+    {"match": "Osasuna vs Elche", "home": "Osasuna", "away": "Elche", "score": "2-0", "winner": "HOME_TEAM", "competition": "PD", "status": "FINISHED"},
+    {"match": "Go Ahead vs Twente", "home": "Go Ahead", "away": "Twente", "score": "3-2", "winner": "HOME_TEAM", "competition": "DED", "status": "FINISHED"},
+    {"match": "Ajax vs Utrecht", "home": "Ajax", "away": "Utrecht", "score": "4-0", "winner": "HOME_TEAM", "competition": "DED", "status": "FINISHED"},
+    {"match": "Newcastle vs Sunderland", "home": "Newcastle", "away": "Sunderland", "score": "0-1", "winner": "AWAY_TEAM", "competition": "PL", "status": "FINISHED"},
+    {"match": "Troyes vs Olympique Lyon", "home": "Troyes", "away": "Olympique Lyon", "score": "1-2", "winner": "AWAY_TEAM", "competition": "FL1", "status": "FINISHED"},
+    {"match": "Lazio vs Atalanta", "home": "Lazio", "away": "Atalanta", "score": "2-2", "winner": "DRAW", "competition": "SA", "status": "FINISHED"},
+    {"match": "Everton vs Fulham", "home": "Everton", "away": "Fulham", "score": "2-2", "winner": "DRAW", "competition": "PL", "status": "FINISHED"},
+    {"match": "Schalke vs Dortmund", "home": "Schalke", "away": "Dortmund", "score": "0-1", "winner": "AWAY_TEAM", "competition": "BL1", "status": "FINISHED"},
+    {"match": "Athletic vs Real Madrid", "home": "Athletic", "away": "Real Madrid", "score": "1-1", "winner": "DRAW", "competition": "PD", "status": "FINISHED"},
+    {"match": "Den Haag vs Excelsior", "home": "Den Haag", "away": "Excelsior", "score": "", "winner": "", "competition": "DED", "status": "POSTPONED", "note": "virus outbreak in Excelsior squad"}
+  ]
+}

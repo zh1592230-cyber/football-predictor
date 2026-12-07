@@ -1,0 +1,237 @@
+{
+  "target_date": "2026-12-02",
+  "collected_at": "2026-12-02T10:15:53.103353+00:00",
+  "count": 10,
+  "matches": [
+    {
+      "id": 564855,
+      "utcDate": "2026-12-02T18:00:00Z",
+      "status": "TIMED",
+      "matchday": 23,
+      "competition": {
+        "id": 2014,
+        "name": "Primera Division",
+        "code": "PD"
+      },
+      "homeTeam": {
+        "id": 92,
+        "name": "Real Sociedad de Fútbol",
+        "shortName": "Real Sociedad",
+        "tla": "RSO"
+      },
+      "awayTeam": {
+        "id": 86,
+        "name": "Real Madrid CF",
+        "shortName": "Real Madrid",
+        "tla": "RMA"
+      }
+    },
+    {
+      "id": 560669,
+      "utcDate": "2026-12-02T19:30:00Z",
+      "status": "TIMED",
+      "matchday": 13,
+      "competition": {
+        "id": 2021,
+        "name": "Premier League",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 65,
+        "name": "Manchester City FC",
+        "shortName": "Man City",
+        "tla": "MCI"
+      },
+      "awayTeam": {
+        "id": 341,
+        "name": "Leeds United FC",
+        "shortName": "Leeds United",
+        "tla": "LEE"
+      }
+    },
+    {
+      "id": 560664,
+      "utcDate": "2026-12-02T19:30:00Z",
+      "status": "TIMED",
+      "matchday": 13,
+      "competition": {
+        "id": 2021,
+        "name": "Premier League",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 322,
+        "name": "Hull City AFC",
+        "shortName": "Hull City",
+        "tla": "HUL"
+      },
+      "awayTeam": {
+        "id": 351,
+        "name": "Nottingham Forest FC",
+        "shortName": "Nottingham",
+        "tla": "NOT"
+      }
+    },
+    {
+      "id": 560663,
+      "utcDate": "2026-12-02T19:30:00Z",
+      "status": "TIMED",
+      "matchday": 13,
+      "competition": {
+        "id": 2021,
+        "name": "Premier League",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 64,
+        "name": "Liverpool FC",
+        "shortName": "Liverpool",
+        "tla": "LIV"
+      },
+      "awayTeam": {
+        "id": 71,
+        "name": "Sunderland AFC",
+        "shortName": "Sunderland",
+        "tla": "SUN"
+      }
+    },
+    {
+      "id": 560665,
+      "utcDate": "2026-12-02T19:30:00Z",
+      "status": "TIMED",
+      "matchday": 13,
+      "competition": {
+        "id": 2021,
+        "name": "Premier League",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 61,
+        "name": "Chelsea FC",
+        "shortName": "Chelsea",
+        "tla": "CHE"
+      },
+      "awayTeam": {
+        "id": 354,
+        "name": "Crystal Palace FC",
+        "shortName": "Crystal Palace",
+        "tla": "CRY"
+      }
+    },
+    {
+      "id": 560666,
+      "utcDate": "2026-12-02T20:15:00Z",
+      "status": "TIMED",
+      "matchday": 13,
+      "competition": {
+        "id": 2021,
+        "name": "Premier League",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 58,
+        "name": "Aston Villa FC",
+        "shortName": "Aston Villa",
+        "tla": "AVL"
+      },
+      "awayTeam": {
+        "id": 62,
+        "name": "Everton FC",
+        "shortName": "Everton",
+        "tla": "EVE"
+      }
+    },
+    {
+      "id": 560671,
+      "utcDate": "2026-12-02T20:15:00Z",
+      "status": "TIMED",
+      "matchday": 13,
+      "competition": {
+        "id": 2021,
+        "name": "Premier League",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 1044,
+        "name": "AFC Bournemouth",
+        "shortName": "Bournemouth",
+        "tla": "BOU"
+      },
+      "awayTeam": {
+        "id": 397,
+        "name": "Brighton & Hove Albion FC",
+        "shortName": "Brighton Hove",
+        "tla": "BHA"
+      }
+    },
+    {
+      "id": 560667,
+      "utcDate": "2026-12-02T20:15:00Z",
+      "status": "TIMED",
+      "matchday": 13,
+      "competition": {
+        "id": 2021,
+        "name": "Premier League",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 402,
+        "name": "Brentford FC",
+        "shortName": "Brentford",
+        "tla": "BRE"
+      },
+      "awayTeam": {
+        "id": 57,
+        "name": "Arsenal FC",
+        "shortName": "Arsenal",
+        "tla": "ARS"
+      }
+    },
+    {
+      "id": 560670,
+      "utcDate": "2026-12-02T20:15:00Z",
+      "status": "TIMED",
+      "matchday": 13,
+      "competition": {
+        "id": 2021,
+        "name": "Premier League",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 67,
+        "name": "Newcastle United FC",
+        "shortName": "Newcastle",
+        "tla": "NEW"
+      },
+      "awayTeam": {
+        "id": 66,
+        "name": "Manchester United FC",
+        "shortName": "Man United",
+        "tla": "MUN"
+      }
+    },
+    {
+      "id": 564857,
+      "utcDate": "2026-12-02T20:30:00Z",
+      "status": "TIMED",
+      "matchday": 23,
+      "competition": {
+        "id": 2014,
+        "name": "Primera Division",
+        "code": "PD"
+      },
+      "homeTeam": {
+        "id": 81,
+        "name": "FC Barcelona",
+        "shortName": "Barça",
+        "tla": "FCB"
+      },
+      "awayTeam": {
+        "id": 78,
+        "name": "Club Atlético de Madrid",
+        "shortName": "Atleti",
+        "tla": "ATL"
+      }
+    }
+  ]
+}

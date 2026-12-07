@@ -1,0 +1,107 @@
+{
+  "home": {
+    "team_id": 73,
+    "recent": [
+      {
+        "date": "2026-10-24",
+        "home": "Chelsea",
+        "away": "Tottenham",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Tottenham",
+        "away": "Crystal Palace",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-07",
+        "home": "Leeds United",
+        "away": "Tottenham",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Tottenham",
+        "away": "Ipswich Town",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Sunderland",
+        "away": "Tottenham",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      }
+    ],
+    "form_string": "WWLWW",
+    "standing": {
+      "position": 8,
+      "points": 19,
+      "played": 13,
+      "gd": 3
+    }
+  },
+  "away": {
+    "team_id": 63,
+    "recent": [
+      {
+        "date": "2026-10-24",
+        "home": "Coventry City",
+        "away": "Fulham",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Aston Villa",
+        "away": "Fulham",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-07",
+        "home": "Fulham",
+        "away": "Newcastle",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Man City",
+        "away": "Fulham",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Fulham",
+        "away": "Bournemouth",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      }
+    ],
+    "form_string": "WDDDL",
+    "standing": {
+      "position": 16,
+      "points": 12,
+      "played": 13,
+      "gd": -3
+    }
+  },
+  "collected_at": "2026-12-03T21:47:15.909914+00:00"
+}

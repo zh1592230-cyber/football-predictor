@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-05",
+  "status": "completed",
+  "total_predictions": 9,
+  "evaluated": 8,
+  "hit_1x2": 1,
+  "hit_rate": 0.125,
+  "evaluations": [
+    {
+      "match": "Chelsea vs Liverpool",
+      "predicted_best": "away",
+      "predicted_prob": 0.3886,
+      "actual_score": "3-0",
+      "actual_side": "home",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "in_form",
+      "confidence": "medium"
+    },
+    {
+      "match": "Santander vs Deportivo",
+      "predicted_best": "home",
+      "predicted_prob": 0.464,
+      "actual_score": "1-2",
+      "actual_side": "away",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "confidence": "medium"
+    },
+    {
+      "match": "Monza vs Como 1907",
+      "predicted_best": "away",
+      "predicted_prob": 0.5799,
+      "actual_score": "2-0",
+      "actual_side": "home",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "confidence": "medium"
+    },
+    {
+      "match": "Freiburg vs Hoffenheim",
+      "predicted_best": "home",
+      "predicted_prob": 0.5382,
+      "actual_score": "1-1",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "confidence": "medium"
+    },
+    {
+      "match": "Union Berlin vs HSV",
+      "predicted_best": "home",
+      "predicted_prob": 0.3999,
+      "actual_score": "1-2",
+      "actual_side": "away",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "confidence": "medium"
+    },
+    {
+      "match": "RB Leipzig vs Mainz",
+      "predicted_best": "home",
+      "predicted_prob": 0.5896,
+      "actual_score": "1-3",
+      "actual_side": "away",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "confidence": "medium"
+    },
+    {
+      "match": "Augsburg vs 1. FC Köln",
+      "predicted_best": "home",
+      "predicted_prob": 0.4761,
+      "actual_score": "2-0",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "confidence": "medium"
+    },
+    {
+      "match": "Bournemouth vs Hull City",
+      "predicted_best": "home",
+      "predicted_prob": 0.6289,
+      "actual_score": "0-2",
+      "actual_side": "away",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "confidence": "medium"
+    },
+    {
+      "match": "Man United vs Coventry City",
+      "status": "no_result_yet"
+    }
+  ],
+  "generated_at": "2026-12-06T00:15:57.980290+00:00"
+}
