@@ -14,14 +14,12 @@ import math
 import os
 from typing import Dict, Tuple, List, Optional, Any
 
-from src.runtime_config import MODEL_VERSION, PRODUCTION_SETTINGS_PATH
+from src.model.devig import de_vig_over_under
+from src.runtime_config import MODEL_VERSION, PRODUCTION_SETTINGS_PATH, configured_settings_path
 
 
 def settings_path() -> str:
-    override = os.environ.get("FOOTBALL_MODEL_SETTINGS", "").strip()
-    if override:
-        return override
-    return str(PRODUCTION_SETTINGS_PATH)
+    return str(configured_settings_path())
 
 
 def load_settings(path: Optional[str] = None) -> Dict:
@@ -36,7 +34,9 @@ def load_settings(path: Optional[str] = None) -> Dict:
     version = str(data.get("version", "")).strip()
     if not version:
         raise ValueError(f"Model settings in {target} have no version")
-    if path is None and version != MODEL_VERSION:
+    produced = os.path.abspath(target)
+    production = os.path.abspath(PRODUCTION_SETTINGS_PATH)
+    if path is None and produced == production and version != MODEL_VERSION:
         raise ValueError(
             f"Expected model settings version {MODEL_VERSION}, found {version!r} in {target}"
         )
@@ -93,8 +93,82 @@ def outcomes_from_matrix(matrix: Dict) -> Dict[str, float]:
     return {"home": home, "draw": draw, "away": away}
 
 
+_INTERNATIONAL = frozenset({"unl", "friendly", "int", "international"})
+
+
+def canonical_context(context: Optional[str]) -> str:
+    text = str(context).strip() if context else ""
+    return text or "domestic"
+
+
+def context_is_international(context: str) -> bool:
+    return context.casefold() in _INTERNATIONAL
+
+
+def league_draw_multiplier(context: str, settings: Dict) -> float:
+    """Look up a league draw boost without requiring a single case.
+
+    v0.9.8 stores ``domestic`` in lower case and ``PL`` in upper case. An
+    earlier ``str.upper()`` made ``domestic`` miss the table and fall through
+    to 1.0.
+    """
+    table = settings.get("league_draw_boost") or {}
+    if not isinstance(table, dict) or not table:
+        return 1.0
+    if context in table:
+        try:
+            return float(table[context])
+        except (TypeError, ValueError):
+            return 1.0
+    folded = {str(key).casefold(): value for key, value in table.items()}
+    try:
+        return float(folded.get(context.casefold(), 1.0))
+    except (TypeError, ValueError):
+        return 1.0
+
+
+def align_matrix_to_outcomes(matrix: Dict, outcomes: Dict) -> Dict:
+    """Rescale home, draw, and away cells so the marginal matches ``outcomes``."""
+    current = outcomes_from_matrix(matrix)
+    aligned: Dict[Tuple[int, int], float] = {}
+    for (home_goals, away_goals), probability in matrix.items():
+        if home_goals > away_goals:
+            key = "home"
+        elif home_goals == away_goals:
+            key = "draw"
+        else:
+            key = "away"
+        base = current.get(key) or 0.0
+        target = float(outcomes.get(key) or 0.0)
+        scale = target / base if base > 1e-15 else 0.0
+        aligned[(home_goals, away_goals)] = max(0.0, probability * scale)
+    total = sum(aligned.values()) or 1.0
+    return {cell: value / total for cell, value in aligned.items()}
+
+
+def resolve_over_probability(market_totals: Optional[Dict]) -> Optional[float]:
+    """De-vig a two-way total when both prices are present.
+
+    A probability already in ``over_2.5`` is used only when prices are absent.
+    A single over price is not treated as a probability.
+    """
+    if not market_totals:
+        return None
+    over_odds = market_totals.get("over_odds", market_totals.get("over"))
+    under_odds = market_totals.get("under_odds", market_totals.get("under"))
+    if over_odds is not None and under_odds is not None:
+        return de_vig_over_under(over_odds, under_odds)
+    raw = market_totals.get("over_2.5", market_totals.get("o25"))
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return None
+    number = float(raw)
+    if math.isfinite(number) and 0.0 < number < 1.0:
+        return number
+    return None
+
+
 def apply_context(outcomes: Dict, context: str, settings: Dict) -> Dict:
-    boost = settings.get("league_draw_boost", {}).get(context, 1.0)
+    boost = league_draw_multiplier(context, settings)
     outcomes = dict(outcomes)
     outcomes["draw"] *= boost
     total = sum(outcomes.values()) or 1.0
@@ -149,7 +223,10 @@ def reweight_by_totals(
 ) -> Dict:
     if not market_totals or weight <= 0:
         return matrix
-    o25 = float(market_totals.get("over_2.5") or market_totals.get("o25") or 0)
+    resolved = resolve_over_probability(market_totals)
+    if resolved is None:
+        return matrix
+    o25 = float(resolved)
     if o25 <= 0 or o25 >= 1:
         return matrix
     model_o25 = sum(p for (i, j), p in matrix.items() if i + j >= 3) or 1e-9
@@ -218,8 +295,15 @@ def predict(
     is_deep_favorite: bool = False,
     return_intermediate: bool = False,
     settings_override: Optional[Dict] = None,
+    dc_params_applied: bool = False,
 ) -> Dict[str, Any]:
-    """Main pre-match probability entry point (v0.9.8 settings by default)."""
+    """Main pre-match probability entry point.
+
+    The shipped default is v0.9.8. v0.10.0 sets ``use_stacked_draw_corrections``
+    false so the only low-score adjustment is the Dixon-Coles rho carried in
+    ``base_rho``. In both versions the reported 1X2 is the marginal of the
+    score matrix that produces ``top_scores``.
+    """
     settings = dict(SETTINGS)
     if settings_override:
         settings.update(settings_override)
@@ -227,11 +311,12 @@ def predict(
     # Input validation
     lam_home = max(0.05, float(lam_home))
     lam_away = max(0.05, float(lam_away))
-    context = str(context).upper() if context else "DOMESTIC"
+    context = canonical_context(context)
+    stacked = bool(settings.get("use_stacked_draw_corrections", True))
 
-    rho = settings.get("base_rho", -0.115)
-    is_intl = context in ("UNL", "FRIENDLY", "INT", "INTERNATIONAL")
-    if is_intl:
+    rho = float(settings.get("base_rho", -0.115))
+    is_intl = context_is_international(context)
+    if stacked and is_intl:
         rho *= 1.04
         var_mult = settings.get("international_variance_multiplier", 1.32)
         scale = var_mult ** 0.5
@@ -249,37 +334,37 @@ def predict(
     matrix = reweight_common_scores(matrix, strength=float(settings.get("common_score_strength", 0.27)))
 
     outcomes = outcomes_from_matrix(matrix)
-    outcomes = apply_context(outcomes, context, settings)
-
     # Elo blend only when both ratings were supplied. A missing rating is not 1500.
-    elo_applied = elo_home is not None and elo_away is not None
-    if elo_applied:
-        elo_diff = (float(elo_home) - float(elo_away)) / 400.0
-        elo_home_p = 1 / (1 + 10 ** (-elo_diff))
-        elo_draw_p = 0.24
-        elo_away_p = max(0.0, 1 - elo_home_p - elo_draw_p)
-        elo_out = {"home": elo_home_p, "draw": elo_draw_p, "away": elo_away_p}
-        outcomes = blend_with_market(outcomes, elo_out, settings.get("elo_blend_weight", 0.14))
+    elo_applied = bool(stacked and elo_home is not None and elo_away is not None)
+    if stacked:
+        outcomes = apply_context(outcomes, context, settings)
+        if elo_applied:
+            elo_diff = (float(elo_home) - float(elo_away)) / 400.0
+            elo_home_p = 1 / (1 + 10 ** (-elo_diff))
+            elo_draw_p = 0.24
+            elo_away_p = max(0.0, 1 - elo_home_p - elo_draw_p)
+            elo_out = {"home": elo_home_p, "draw": elo_draw_p, "away": elo_away_p}
+            outcomes = blend_with_market(outcomes, elo_out, settings.get("elo_blend_weight", 0.14))
+        if market_probs:
+            outcomes = blend_with_market(outcomes, market_probs, settings.get("market_blend_weight", 0.24))
+        outcomes["draw"] *= settings.get("draw_protect", 1.18)
+        total = sum(outcomes.values()) or 1.0
+        outcomes = {k: v / total for k, v in outcomes.items()}
+        floor = settings.get("upset_floor", 0.160)
+        if is_deep_favorite:
+            floor += settings.get("deep_favorite_floor_extra", 0.030)
+        for side in ["home", "away"]:
+            if outcomes[side] < floor:
+                outcomes[side] = floor
+        total = sum(outcomes.values()) or 1.0
+        outcomes = {k: v / total for k, v in outcomes.items()}
+        matrix = align_matrix_to_outcomes(matrix, outcomes)
+    elif market_probs and float(settings.get("market_blend_weight") or 0) > 0:
+        outcomes = blend_with_market(outcomes, market_probs, settings.get("market_blend_weight", 0))
+        matrix = align_matrix_to_outcomes(matrix, outcomes)
+    outcomes = outcomes_from_matrix(matrix)
 
-    # Market blend
-    if market_probs:
-        outcomes = blend_with_market(outcomes, market_probs, settings.get("market_blend_weight", 0.24))
-
-    # Draw protect + upset floor
-    outcomes["draw"] *= settings.get("draw_protect", 1.18)
-    total = sum(outcomes.values()) or 1.0
-    outcomes = {k: v / total for k, v in outcomes.items()}
-
-    floor = settings.get("upset_floor", 0.160)
-    if is_deep_favorite:
-        floor += settings.get("deep_favorite_floor_extra", 0.030)
-    for side in ["home", "away"]:
-        if outcomes[side] < floor:
-            outcomes[side] = floor
-    total = sum(outcomes.values()) or 1.0
-    outcomes = {k: v / total for k, v in outcomes.items()}
-
-    # Top scores
+    # Top scores come from the same matrix as the 1X2 marginal.
     top_scores_raw = sorted(matrix.items(), key=lambda x: -x[1])[:6]
     top_scores = [(f"{i}-{j}", round(p, 4)) for (i, j), p in top_scores_raw]
 
@@ -296,6 +381,8 @@ def predict(
         "version": settings.get("version", "0.9.2"),
         "lambda": {"home": round(lam_home, 3), "away": round(lam_away, 3)},
         "elo_blend": "applied" if elo_applied else "skipped",
+        "dc_params_file": settings.get("dc_params_file"),
+        "dc_params_applied": bool(dc_params_applied),
     }
 
     if return_intermediate:
@@ -304,6 +391,7 @@ def predict(
             "is_intl": is_intl,
             "is_deep": is_deep_favorite,
             "matrix_sum_check": round(sum(matrix.values()), 4),
+            "matrix": {f"{home_goals}-{away_goals}": probability for (home_goals, away_goals), probability in matrix.items()},
         }
 
     return result

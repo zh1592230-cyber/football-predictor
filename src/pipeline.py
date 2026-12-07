@@ -18,12 +18,14 @@ import json
 import os
 import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
+from src.config import BASE_DIR
 from src.data.fixture_collector import FixtureCollector
 from src.data.form_collector import FormCollector
 from src.data.injury_collector import InjuryCollector
@@ -31,6 +33,7 @@ from src.data.odds_collector import OddsCollector
 from src.data.public_http import PublicSourceError
 from src.data.sentiment_collector import SentimentCollector
 from src.data.source_select import resolve_pipeline_source
+from src.model.dixon_coles import match_rates
 from src.notify.pusher import ReportPusher
 from src.predict import load_settings, predict
 from src.runtime_config import PIPELINE_VERSION, load_project_config
@@ -127,6 +130,104 @@ def determine_stakes(form_home: str, form_away: str, injury_data: Optional[Dict]
     if form_home.startswith("WWW") or form_away.startswith("WWW"):
         return "in_form"
     return "normal"
+
+
+def _price_pair(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    if number <= 1:
+        return None
+    return number
+
+
+def market_totals_from_odds(totals: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Prefer two-way prices so the model can remove the overround.
+
+    A pre-computed ``over_implied`` is used only when one of the prices is
+    missing. Sporttery totals are already de-vigged across the goal buckets
+    and do not carry decimal over/under prices.
+    """
+    if not isinstance(totals, dict):
+        return None
+    over_avg = _price_pair(totals.get("over_avg"))
+    under_avg = _price_pair(totals.get("under_avg"))
+    if over_avg is not None and under_avg is not None:
+        return {"over_odds": over_avg, "under_odds": under_avg}
+    implied = totals.get("over_implied")
+    if isinstance(implied, bool) or not isinstance(implied, (int, float)):
+        return None
+    probability = float(implied)
+    if 0.0 < probability < 1.0:
+        return {"over_2.5": probability}
+    return None
+
+
+def blend_with_dc(
+    lam_home: float,
+    lam_away: float,
+    settings: Dict[str, Any],
+    dc_params: Optional[Dict[str, Any]],
+    league: str,
+    home: str,
+    away: str,
+    home_short: str,
+    away_short: str,
+) -> tuple[float, float, Dict[str, Any], bool]:
+    """Mix market-implied lambdas with Dixon-Coles rates when both clubs were fit.
+
+    The market share is the league's walk-forward weight when the params file
+    has one, otherwise ``lambda_blend_market_weight`` from the settings.
+    """
+    if not dc_params:
+        return lam_home, lam_away, settings, False
+    rates = match_rates(dc_params, league, home, away)
+    if rates is None:
+        rates = match_rates(dc_params, league, home_short, away_short)
+    if rates is None:
+        return lam_home, lam_away, settings, False
+    lam_dc, mu_dc, rho = rates
+    block = (dc_params.get("leagues") or {}).get(league) or {}
+    raw_weight = block.get("lambda_blend_market_weight", settings.get("lambda_blend_market_weight", 0.5))
+    try:
+        weight = float(raw_weight)
+    except (TypeError, ValueError):
+        weight = 0.5
+    weight = min(1.0, max(0.0, weight))
+    mixed_settings = dict(settings)
+    mixed_settings["base_rho"] = rho
+    return (
+        weight * lam_home + (1.0 - weight) * lam_dc,
+        weight * lam_away + (1.0 - weight) * mu_dc,
+        mixed_settings,
+        True,
+    )
+
+
+def _load_dc_params(settings: Dict[str, Any]) -> tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """Load the versioned Dixon-Coles file named by the active settings.
+
+    A missing or unreadable file is logged and left unused. No strengths are
+    invented in its place.
+    """
+    relative = settings.get("dc_params_file")
+    if not isinstance(relative, str) or not relative.strip():
+        return None, None
+    path = Path(relative)
+    if not path.is_absolute():
+        path = BASE_DIR / path
+    if not path.is_file():
+        print(f"  → DC参数文件不存在，本次不用拟合强度: {relative}")
+        return None, relative
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        print(f"  → DC参数文件不可读，本次不用拟合强度: {relative}")
+        return None, relative
+    if not isinstance(payload, dict) or not isinstance(payload.get("leagues"), dict):
+        print(f"  → DC参数文件没有联赛参数，本次不用拟合强度: {relative}")
+        return None, relative
+    return payload, relative
 
 
 def _read_json(path) -> Optional[Dict[str, Any]]:
@@ -278,6 +379,10 @@ def run_pipeline(
     print(f"=== 赛前分析流水线 v{PIPELINE_VERSION} | 目标日期: {target_date} ===")
     settings = load_settings()
     print(f"模型版本: {settings.get('version')}")
+    stacked_draw = bool(settings.get("use_stacked_draw_corrections", True))
+    dc_params, dc_params_file = (None, None) if stacked_draw else _load_dc_params(settings)
+    if dc_params_file:
+        print(f"DC参数: {dc_params_file}")
     project_config = None if offline else load_project_config()
     pipeline_source = "offline" if offline else resolve_pipeline_source(project_config)
     print(f"数据来源: {pipeline_source}")
@@ -406,11 +511,20 @@ def run_pipeline(
         )
 
         market_probs = matched_odds["implied_probs"]
-        market_totals = None
-        if matched_odds.get("totals", {}).get("over_implied"):
-            market_totals = {"over_2.5": matched_odds["totals"]["over_implied"]}
+        market_totals = market_totals_from_odds(matched_odds.get("totals"))
 
         context = comp_code if comp_code else "domestic"
+        lam_h, lam_a, match_settings, dc_applied = blend_with_dc(
+            lam_h,
+            lam_a,
+            settings,
+            dc_params,
+            context,
+            home_name,
+            away_name,
+            home_short,
+            away_short,
+        )
         elo_home, elo_away = _lookup_pair(home_name, home_short, away_name, away_short, elo_table)
         elo_ready = elo_home is not None and elo_away is not None
         elo_record = {
@@ -430,7 +544,8 @@ def run_pipeline(
             market_probs=market_probs,
             market_totals=market_totals,
             stakes=stakes,
-            settings_override=settings,
+            settings_override=match_settings,
+            dc_params_applied=dc_applied,
             **predict_kwargs,
         )
 
@@ -483,6 +598,10 @@ def run_pipeline(
         "date": target_date,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "model_version": settings.get("version"),
+        "dc_params_file": dc_params_file,
+        "dc_params_applied": any(
+            bool((item.get("prediction") or {}).get("dc_params_applied")) for item in predictions
+        ),
         "pipeline_version": PIPELINE_VERSION,
         "offline": offline,
         "data_source": pipeline_source,
@@ -516,7 +635,11 @@ def run_pipeline(
         md_path = report_dir / f"report_{target_date}.md"
         with md_path.open("w", encoding="utf-8") as handle:
             handle.write(f"# 赛前概率报告 {target_date}\n\n")
-            handle.write(f"模型版本: **{settings.get('version')}** | 流水线: **v{PIPELINE_VERSION}**  \n")
+            dc_label = report.get("dc_params_file") or "未使用"
+            handle.write(
+                f"模型版本: **{settings.get('version')}** | "
+                f"DC参数: `{dc_label}` | 流水线: **v{PIPELINE_VERSION}**  \n"
+            )
             handle.write(f"数据来源: `{report['data_source']}`  \n")
             handle.write(f"生成时间: {report['generated_at']}\n\n")
             sources = report.get("sources") or {}

@@ -1,0 +1,53 @@
+{
+  "version": "0.10.0",
+  "parent": "0.9.8",
+  "released": "2026-12-07",
+  "updated": "2026-12-07",
+  "summary": "Dixon-Coles maximum likelihood replaces the stacked draw corrections. Low-score dependence is the fitted rho. 1X2 is the marginal of that score matrix. Market information enters as a blend of market-implied lambdas with the Dixon-Coles lambdas. The league weight is chosen on a trailing slice of history and stored in the params file. The 2026-12-07 walk-forward did not clearly prefer this file, so v0.9.8 remains the default.",
+  "use_stacked_draw_corrections": false,
+  "dc_params_file": "configs/dc_params_2026-12-07.json",
+  "lambda_blend_market_weight": 0.5,
+  "base_rho": -0.05,
+  "upset_floor": 0.0,
+  "draw_protect": 1.0,
+  "international_variance_multiplier": 1.0,
+  "deep_favorite_odds": 1.22,
+  "deep_favorite_floor_extra": 0.0,
+  "confidence_high_threshold": 0.7,
+  "market_blend_weight": 0.0,
+  "elo_blend_weight": 0.0,
+  "totals_blend_weight": 0.0,
+  "common_score_strength": 0.0,
+  "deep_extreme_extra": 1.0,
+  "extreme_total_decay": {
+    "domestic": {"6": 1.0, "7": 1.0, "8": 1.0},
+    "international": {"6": 1.0, "7": 1.0, "8": 1.0}
+  },
+  "stakes_multipliers": {
+    "normal": {"home": 1.0, "away": 1.0},
+    "must_win": {"home": 1.09, "away": 1.06},
+    "already_qualified": {"home": 0.88, "away": 0.88},
+    "already_out": {"home": 0.89, "away": 0.89},
+    "dead_rubber": {"home": 0.86, "away": 0.86},
+    "cup_lead": {"home": 0.91, "away": 0.93},
+    "cup_trail": {"home": 1.08, "away": 1.11},
+    "weakened": {"home": 0.92, "away": 0.92}
+  },
+  "stakes_supported": [
+    "normal",
+    "must_win",
+    "already_qualified",
+    "already_out",
+    "dead_rubber",
+    "cup_lead",
+    "cup_trail",
+    "weakened"
+  ],
+  "league_draw_boost": {},
+  "notes": [
+    "Draw corrections from v0.9.8 (league_draw_boost, the fixed 0.24 Elo draw, draw_protect, upset_floor, common-score prior) are not applied.",
+    "lambda_blend_market_weight in this file is only the fallback. Each league in the Dixon-Coles params file carries the weight chosen on its trailing validation slice.",
+    "Select this file with model.settings_file in config/config.yaml or with FOOTBALL_MODEL_SETTINGS. The shipped default remains v0.9.8: on the 2026-12-07 walk-forward the blend did not beat v0.9.8 on Brier and RPS.",
+    "Team rates and rho come from configs/dc_params_2026-12-07.json. A missing file leaves the market lambdas in place and does not invent strengths."
+  ]
+}

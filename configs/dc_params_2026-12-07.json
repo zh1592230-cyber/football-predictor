@@ -1,0 +1,1208 @@
+{
+  "model": "dixon-coles",
+  "per_league": true,
+  "constraint": "sum(attack)=0 within each league",
+  "time_decay": "exp(-xi * days before the newest match in the fitting sample)",
+  "leagues": {
+    "BL1": {
+      "xi": 0.001,
+      "rho": -0.085962,
+      "home_advantage": 0.234982,
+      "teams": {
+        "Augsburg": {
+          "attack": -0.002847,
+          "defence": 0.298292
+        },
+        "Bayern Munich": {
+          "attack": 0.739416,
+          "defence": -0.105952
+        },
+        "Bochum": {
+          "attack": -0.26409,
+          "defence": 0.465032
+        },
+        "Darmstadt": {
+          "attack": -0.521779,
+          "defence": 0.668141
+        },
+        "Dortmund": {
+          "attack": 0.337059,
+          "defence": -0.087816
+        },
+        "Ein Frankfurt": {
+          "attack": 0.201349,
+          "defence": 0.276248
+        },
+        "Elversberg": {
+          "attack": 0.119104,
+          "defence": 0.523886
+        },
+        "FC Koln": {
+          "attack": -0.096852,
+          "defence": 0.283067
+        },
+        "Freiburg": {
+          "attack": 0.067871,
+          "defence": 0.176832
+        },
+        "Hamburg": {
+          "attack": -0.218956,
+          "defence": 0.287731
+        },
+        "Heidenheim": {
+          "attack": -0.143012,
+          "defence": 0.397231
+        },
+        "Hertha": {
+          "attack": -0.14932,
+          "defence": 0.476897
+        },
+        "Hoffenheim": {
+          "attack": 0.145721,
+          "defence": 0.358539
+        },
+        "Holstein Kiel": {
+          "attack": 0.022311,
+          "defence": 0.595267
+        },
+        "Leverkusen": {
+          "attack": 0.3925,
+          "defence": 0.026264
+        },
+        "M'gladbach": {
+          "attack": 0.018422,
+          "defence": 0.353705
+        },
+        "Mainz": {
+          "attack": 0.02135,
+          "defence": 0.208326
+        },
+        "Paderborn": {
+          "attack": 0.035879,
+          "defence": 0.179484
+        },
+        "RB Leipzig": {
+          "attack": 0.35334,
+          "defence": 0.077498
+        },
+        "Schalke 04": {
+          "attack": -0.579757,
+          "defence": 0.385507
+        },
+        "St Pauli": {
+          "attack": -0.537963,
+          "defence": 0.163389
+        },
+        "Stuttgart": {
+          "attack": 0.283913,
+          "defence": 0.137277
+        },
+        "Union Berlin": {
+          "attack": -0.227814,
+          "defence": 0.27372
+        },
+        "Werder Bremen": {
+          "attack": 0.014906,
+          "defence": 0.285576
+        },
+        "Wolfsburg": {
+          "attack": -0.010751,
+          "defence": 0.312091
+        }
+      },
+      "n_matches": 1323,
+      "n_teams": 25,
+      "log_likelihood": -1998.122,
+      "xi_selection": {
+        "method": "holdout_log_likelihood",
+        "xi": 0.001,
+        "holdout_matches": 243,
+        "train_matches": 1058,
+        "scores": {
+          "0.0000": -3.088772,
+          "0.0010": -3.088036,
+          "0.0020": -3.090186,
+          "0.0040": -3.101111,
+          "0.0080": -3.134188
+        }
+      },
+      "date_start": "2022-08-05",
+      "date_end": "2026-11-29",
+      "lambda_blend_market_weight": 0.75,
+      "lambda_blend_validation_end": "2026-11-29",
+      "lambda_blend_validation_days": 90
+    },
+    "DED": {
+      "xi": 0.002,
+      "rho": -0.06917,
+      "home_advantage": 0.142731,
+      "teams": {
+        "AZ Alkmaar": {
+          "attack": 0.230123,
+          "defence": 0.084283
+        },
+        "Ajax": {
+          "attack": 0.360858,
+          "defence": -0.018178
+        },
+        "Almere City": {
+          "attack": -0.611873,
+          "defence": 0.385221
+        },
+        "Cambuur": {
+          "attack": 0.304215,
+          "defence": 0.574582
+        },
+        "Den Haag": {
+          "attack": -0.025733,
+          "defence": 0.537348
+        },
+        "Excelsior": {
+          "attack": -0.070979,
+          "defence": 0.426302
+        },
+        "FC Emmen": {
+          "attack": -0.353154,
+          "defence": 0.422388
+        },
+        "Feyenoord": {
+          "attack": 0.464886,
+          "defence": 0.038349
+        },
+        "For Sittard": {
+          "attack": -0.074735,
+          "defence": 0.307364
+        },
+        "Go Ahead Eagles": {
+          "attack": 0.078522,
+          "defence": 0.355369
+        },
+        "Groningen": {
+          "attack": 0.0975,
+          "defence": 0.351768
+        },
+        "Heerenveen": {
+          "attack": 0.154557,
+          "defence": 0.230743
+        },
+        "Heracles": {
+          "attack": -0.273634,
+          "defence": 0.612194
+        },
+        "NAC Breda": {
+          "attack": -0.355633,
+          "defence": 0.330588
+        },
+        "Nijmegen": {
+          "attack": 0.213382,
+          "defence": 0.253758
+        },
+        "PSV Eindhoven": {
+          "attack": 0.745096,
+          "defence": 0.003651
+        },
+        "Sparta Rotterdam": {
+          "attack": -0.04824,
+          "defence": 0.40692
+        },
+        "Telstar": {
+          "attack": -0.000803,
+          "defence": 0.380932
+        },
+        "Twente": {
+          "attack": 0.286228,
+          "defence": -0.064016
+        },
+        "Utrecht": {
+          "attack": 0.17141,
+          "defence": 0.338188
+        },
+        "Vitesse": {
+          "attack": -0.304236,
+          "defence": 0.449443
+        },
+        "Volendam": {
+          "attack": -0.338065,
+          "defence": 0.383011
+        },
+        "Waalwijk": {
+          "attack": -0.104633,
+          "defence": 0.497479
+        },
+        "Willem II": {
+          "attack": -0.416473,
+          "defence": 0.672467
+        },
+        "Zwolle": {
+          "attack": -0.128586,
+          "defence": 0.428021
+        }
+      },
+      "n_matches": 1350,
+      "n_teams": 25,
+      "log_likelihood": -1232.2561,
+      "xi_selection": {
+        "method": "holdout_log_likelihood",
+        "xi": 0.002,
+        "holdout_matches": 256,
+        "train_matches": 1080,
+        "scores": {
+          "0.0000": -3.243367,
+          "0.0010": -3.230553,
+          "0.0020": -3.224323,
+          "0.0040": -3.226038,
+          "0.0080": -3.249433
+        }
+      },
+      "date_start": "2022-08-05",
+      "date_end": "2026-11-29",
+      "lambda_blend_market_weight": 1.0,
+      "lambda_blend_validation_end": "2026-11-29",
+      "lambda_blend_validation_days": 90
+    },
+    "ELC": {
+      "xi": 0.0,
+      "rho": -0.00705,
+      "home_advantage": 0.224437,
+      "teams": {
+        "Birmingham": {
+          "attack": -0.061395,
+          "defence": 0.098275
+        },
+        "Blackburn": {
+          "attack": -0.087545,
+          "defence": 0.102262
+        },
+        "Blackpool": {
+          "attack": -0.190761,
+          "defence": 0.358425
+        },
+        "Bolton": {
+          "attack": 0.128507,
+          "defence": 0.500114
+        },
+        "Bristol City": {
+          "attack": -0.047087,
+          "defence": 0.071038
+        },
+        "Burnley": {
+          "attack": 0.252842,
+          "defence": -0.347568
+        },
+        "Cardiff": {
+          "attack": -0.140879,
+          "defence": 0.279361
+        },
+        "Charlton": {
+          "attack": -0.264972,
+          "defence": 0.101921
+        },
+        "Coventry": {
+          "attack": 0.216364,
+          "defence": -0.000108
+        },
+        "Derby": {
+          "attack": -0.06073,
+          "defence": 0.151965
+        },
+        "Huddersfield": {
+          "attack": -0.203521,
+          "defence": 0.282656
+        },
+        "Hull": {
+          "attack": 0.006406,
+          "defence": 0.136826
+        },
+        "Ipswich": {
+          "attack": 0.389114,
+          "defence": -0.015433
+        },
+        "Leeds": {
+          "attack": 0.4043,
+          "defence": -0.357359
+        },
+        "Leicester": {
+          "attack": 0.232716,
+          "defence": 0.022117
+        },
+        "Lincoln": {
+          "attack": -0.40291,
+          "defence": 0.346717
+        },
+        "Luton": {
+          "attack": -0.129231,
+          "defence": 0.046862
+        },
+        "Middlesbrough": {
+          "attack": 0.241793,
+          "defence": 0.061126
+        },
+        "Millwall": {
+          "attack": -0.078342,
+          "defence": 0.00569
+        },
+        "Norwich": {
+          "attack": 0.185744,
+          "defence": 0.161203
+        },
+        "Oxford": {
+          "attack": -0.194788,
+          "defence": 0.146702
+        },
+        "Plymouth": {
+          "attack": -0.035203,
+          "defence": 0.391974
+        },
+        "Portsmouth": {
+          "attack": -0.060512,
+          "defence": 0.188777
+        },
+        "Preston": {
+          "attack": -0.130197,
+          "defence": 0.182194
+        },
+        "QPR": {
+          "attack": -0.090249,
+          "defence": 0.203465
+        },
+        "Reading": {
+          "attack": -0.236895,
+          "defence": 0.29966
+        },
+        "Rotherham": {
+          "attack": -0.298718,
+          "defence": 0.349244
+        },
+        "Sheffield United": {
+          "attack": 0.142575,
+          "defence": -0.078486
+        },
+        "Sheffield Weds": {
+          "attack": -0.252037,
+          "defence": 0.334045
+        },
+        "Southampton": {
+          "attack": 0.372957,
+          "defence": 0.062724
+        },
+        "Stoke": {
+          "attack": -0.116964,
+          "defence": 0.077927
+        },
+        "Sunderland": {
+          "attack": 0.015109,
+          "defence": -0.021987
+        },
+        "Swansea": {
+          "attack": 0.034481,
+          "defence": 0.139379
+        },
+        "Watford": {
+          "attack": -0.072522,
+          "defence": 0.141078
+        },
+        "West Brom": {
+          "attack": 0.027846,
+          "defence": -0.041004
+        },
+        "West Ham": {
+          "attack": 0.525453,
+          "defence": 0.210884
+        },
+        "Wigan": {
+          "attack": -0.430127,
+          "defence": 0.248562
+        },
+        "Wolves": {
+          "attack": 0.284612,
+          "defence": -0.096341
+        },
+        "Wrexham": {
+          "attack": 0.124765,
+          "defence": 0.137577
+        }
+      },
+      "n_matches": 2424,
+      "n_teams": 39,
+      "log_likelihood": -6817.0034,
+      "xi_selection": {
+        "method": "holdout_log_likelihood",
+        "xi": 0.0,
+        "holdout_matches": 419,
+        "train_matches": 1939,
+        "scores": {
+          "0.0000": -2.904437,
+          "0.0010": -2.907078,
+          "0.0020": -2.912475,
+          "0.0040": -2.925783,
+          "0.0080": -2.946012
+        }
+      },
+      "date_start": "2022-07-29",
+      "date_end": "2026-11-29",
+      "lambda_blend_market_weight": 1.0,
+      "lambda_blend_validation_end": "2026-11-29",
+      "lambda_blend_validation_days": 90
+    },
+    "FL1": {
+      "xi": 0.0,
+      "rho": -0.054105,
+      "home_advantage": 0.170563,
+      "teams": {
+        "Ajaccio": {
+          "attack": -0.765557,
+          "defence": 0.490015
+        },
+        "Angers": {
+          "attack": -0.368838,
+          "defence": 0.383026
+        },
+        "Auxerre": {
+          "attack": -0.153371,
+          "defence": 0.261327
+        },
+        "Brest": {
+          "attack": 0.075441,
+          "defence": 0.165427
+        },
+        "Clermont": {
+          "attack": -0.272464,
+          "defence": 0.233912
+        },
+        "Le Havre": {
+          "attack": -0.222409,
+          "defence": 0.299248
+        },
+        "Le Mans": {
+          "attack": 0.134172,
+          "defence": 0.343155
+        },
+        "Lens": {
+          "attack": 0.196544,
+          "defence": -0.134385
+        },
+        "Lille": {
+          "attack": 0.165953,
+          "defence": -0.119424
+        },
+        "Lorient": {
+          "attack": 0.005594,
+          "defence": 0.247621
+        },
+        "Lyon": {
+          "attack": 0.236622,
+          "defence": 0.101858
+        },
+        "Marseille": {
+          "attack": 0.346861,
+          "defence": 0.059384
+        },
+        "Metz": {
+          "attack": -0.238757,
+          "defence": 0.472791
+        },
+        "Monaco": {
+          "attack": 0.347506,
+          "defence": 0.147162
+        },
+        "Montpellier": {
+          "attack": -0.038196,
+          "defence": 0.402077
+        },
+        "Nantes": {
+          "attack": -0.290142,
+          "defence": 0.2319
+        },
+        "Nice": {
+          "attack": 0.062846,
+          "defence": 0.008941
+        },
+        "Paris FC": {
+          "attack": 0.135864,
+          "defence": 0.096833
+        },
+        "Paris SG": {
+          "attack": 0.594856,
+          "defence": -0.166618
+        },
+        "Reims": {
+          "attack": -0.141597,
+          "defence": 0.090908
+        },
+        "Rennes": {
+          "attack": 0.262106,
+          "defence": 0.153072
+        },
+        "St Etienne": {
+          "attack": -0.099916,
+          "defence": 0.622102
+        },
+        "Strasbourg": {
+          "attack": 0.134417,
+          "defence": 0.209684
+        },
+        "Toulouse": {
+          "attack": 0.027204,
+          "defence": 0.13692
+        },
+        "Troyes": {
+          "attack": -0.134742,
+          "defence": 0.55597
+        }
+      },
+      "n_matches": 1406,
+      "n_teams": 25,
+      "log_likelihood": -4107.3886,
+      "xi_selection": {
+        "method": "holdout_log_likelihood",
+        "xi": 0.0,
+        "holdout_matches": 270,
+        "train_matches": 1124,
+        "scores": {
+          "0.0000": -3.049147,
+          "0.0010": -3.05238,
+          "0.0020": -3.061431,
+          "0.0040": -3.085405,
+          "0.0080": -3.125227
+        }
+      },
+      "date_start": "2022-08-05",
+      "date_end": "2026-11-29",
+      "lambda_blend_market_weight": 0.75,
+      "lambda_blend_validation_end": "2026-11-29",
+      "lambda_blend_validation_days": 90
+    },
+    "PD": {
+      "xi": 0.001,
+      "rho": -0.018779,
+      "home_advantage": 0.261394,
+      "teams": {
+        "Alaves": {
+          "attack": -0.053495,
+          "defence": 0.027145
+        },
+        "Almeria": {
+          "attack": 0.02765,
+          "defence": 0.368399
+        },
+        "Ath Bilbao": {
+          "attack": 0.103471,
+          "defence": -0.09504
+        },
+        "Ath Madrid": {
+          "attack": 0.398518,
+          "defence": -0.243286
+        },
+        "Barcelona": {
+          "attack": 0.776256,
+          "defence": -0.230287
+        },
+        "Betis": {
+          "attack": 0.194143,
+          "defence": -0.031193
+        },
+        "Cadiz": {
+          "attack": -0.502932,
+          "defence": 0.084304
+        },
+        "Celta": {
+          "attack": 0.068623,
+          "defence": 0.03692
+        },
+        "Elche": {
+          "attack": 0.002128,
+          "defence": 0.18862
+        },
+        "Espanol": {
+          "attack": -0.073464,
+          "defence": 0.064707
+        },
+        "Getafe": {
+          "attack": -0.346151,
+          "defence": -0.113331
+        },
+        "Girona": {
+          "attack": 0.138811,
+          "defence": 0.107485
+        },
+        "Granada": {
+          "attack": -0.179472,
+          "defence": 0.475248
+        },
+        "La Coruna": {
+          "attack": -0.018514,
+          "defence": 0.211513
+        },
+        "Las Palmas": {
+          "attack": -0.212012,
+          "defence": 0.123634
+        },
+        "Leganes": {
+          "attack": -0.124716,
+          "defence": 0.131787
+        },
+        "Levante": {
+          "attack": 0.04529,
+          "defence": 0.233483
+        },
+        "Malaga": {
+          "attack": -0.362535,
+          "defence": 0.415845
+        },
+        "Mallorca": {
+          "attack": -0.128577,
+          "defence": -0.005725
+        },
+        "Osasuna": {
+          "attack": -0.049562,
+          "defence": 0.088665
+        },
+        "Oviedo": {
+          "attack": -0.515902,
+          "defence": 0.175133
+        },
+        "Real Madrid": {
+          "attack": 0.567418,
+          "defence": -0.343567
+        },
+        "Santander": {
+          "attack": 0.307107,
+          "defence": 0.603757
+        },
+        "Sevilla": {
+          "attack": 0.06477,
+          "defence": 0.148249
+        },
+        "Sociedad": {
+          "attack": 0.138317,
+          "defence": 0.110179
+        },
+        "Valencia": {
+          "attack": -0.094375,
+          "defence": 0.046253
+        },
+        "Valladolid": {
+          "attack": -0.437549,
+          "defence": 0.503171
+        },
+        "Vallecano": {
+          "attack": -0.122778,
+          "defence": -0.016089
+        },
+        "Villarreal": {
+          "attack": 0.389532,
+          "defence": 0.034952
+        }
+      },
+      "n_matches": 1661,
+      "n_teams": 29,
+      "log_likelihood": -2287.7223,
+      "xi_selection": {
+        "method": "holdout_log_likelihood",
+        "xi": 0.001,
+        "holdout_matches": 293,
+        "train_matches": 1328,
+        "scores": {
+          "0.0000": -2.915549,
+          "0.0010": -2.910827,
+          "0.0020": -2.912248,
+          "0.0040": -2.921996,
+          "0.0080": -2.947216
+        }
+      },
+      "date_start": "2022-08-12",
+      "date_end": "2026-12-02",
+      "lambda_blend_market_weight": 0.0,
+      "lambda_blend_validation_end": "2026-12-02",
+      "lambda_blend_validation_days": 90
+    },
+    "PL": {
+      "xi": 0.002,
+      "rho": -0.081319,
+      "home_advantage": 0.195688,
+      "teams": {
+        "Arsenal": {
+          "attack": 0.34137,
+          "defence": -0.432879
+        },
+        "Aston Villa": {
+          "attack": 0.17227,
+          "defence": 0.14434
+        },
+        "Bournemouth": {
+          "attack": 0.140256,
+          "defence": 0.098462
+        },
+        "Brentford": {
+          "attack": 0.240668,
+          "defence": 0.074581
+        },
+        "Brighton": {
+          "attack": 0.214969,
+          "defence": -0.005286
+        },
+        "Burnley": {
+          "attack": -0.231411,
+          "defence": 0.477991
+        },
+        "Chelsea": {
+          "attack": 0.236625,
+          "defence": 0.21634
+        },
+        "Coventry": {
+          "attack": -0.066467,
+          "defence": 0.445672
+        },
+        "Crystal Palace": {
+          "attack": -0.056329,
+          "defence": 0.308396
+        },
+        "Everton": {
+          "attack": -0.133619,
+          "defence": 0.050182
+        },
+        "Fulham": {
+          "attack": -0.064905,
+          "defence": 0.090607
+        },
+        "Hull": {
+          "attack": -0.009449,
+          "defence": -0.100831
+        },
+        "Ipswich": {
+          "attack": -0.129933,
+          "defence": 0.552051
+        },
+        "Leeds": {
+          "attack": 0.024899,
+          "defence": 0.028666
+        },
+        "Leicester": {
+          "attack": -0.362166,
+          "defence": 0.510214
+        },
+        "Liverpool": {
+          "attack": 0.350913,
+          "defence": -0.000117
+        },
+        "Luton": {
+          "attack": 0.034707,
+          "defence": 0.628601
+        },
+        "Man City": {
+          "attack": 0.437628,
+          "defence": -0.145569
+        },
+        "Man United": {
+          "attack": 0.140459,
+          "defence": 0.248455
+        },
+        "Newcastle": {
+          "attack": 0.201736,
+          "defence": 0.156071
+        },
+        "Nott'm Forest": {
+          "attack": -0.018855,
+          "defence": 0.111806
+        },
+        "Sheffield United": {
+          "attack": -0.352244,
+          "defence": 0.804933
+        },
+        "Southampton": {
+          "attack": -0.574863,
+          "defence": 0.591522
+        },
+        "Sunderland": {
+          "attack": -0.271146,
+          "defence": 0.108757
+        },
+        "Tottenham": {
+          "attack": 0.042471,
+          "defence": 0.189905
+        },
+        "West Ham": {
+          "attack": -0.026179,
+          "defence": 0.319269
+        },
+        "Wolves": {
+          "attack": -0.281405,
+          "defence": 0.348108
+        }
+      },
+      "n_matches": 1650,
+      "n_teams": 27,
+      "log_likelihood": -1389.1093,
+      "xi_selection": {
+        "method": "holdout_log_likelihood",
+        "xi": 0.002,
+        "holdout_matches": 305,
+        "train_matches": 1320,
+        "scores": {
+          "0.0000": -2.954526,
+          "0.0010": -2.945804,
+          "0.0020": -2.941841,
+          "0.0040": -2.94648,
+          "0.0080": -2.970481
+        }
+      },
+      "date_start": "2022-08-05",
+      "date_end": "2026-12-03",
+      "lambda_blend_market_weight": 0.75,
+      "lambda_blend_validation_end": "2026-12-03",
+      "lambda_blend_validation_days": 90
+    },
+    "PPL": {
+      "xi": 0.0,
+      "rho": 0.089499,
+      "home_advantage": 0.203291,
+      "teams": {
+        "AVS": {
+          "attack": -0.395444,
+          "defence": 0.36734
+        },
+        "Academico Viseu": {
+          "attack": 0.170341,
+          "defence": -0.057189
+        },
+        "Alverca": {
+          "attack": -0.005791,
+          "defence": 0.12768
+        },
+        "Arouca": {
+          "attack": 0.069169,
+          "defence": 0.111887
+        },
+        "Benfica": {
+          "attack": 0.684632,
+          "defence": -0.462787
+        },
+        "Boavista": {
+          "attack": -0.110911,
+          "defence": 0.296161
+        },
+        "Casa Pia": {
+          "attack": -0.163408,
+          "defence": 0.106338
+        },
+        "Chaves": {
+          "attack": -0.191695,
+          "defence": 0.255217
+        },
+        "Estoril": {
+          "attack": 0.122868,
+          "defence": 0.255644
+        },
+        "Estrela": {
+          "attack": -0.136561,
+          "defence": 0.213518
+        },
+        "Famalicao": {
+          "attack": 0.011925,
+          "defence": -0.082301
+        },
+        "Farense": {
+          "attack": -0.098311,
+          "defence": 0.10366
+        },
+        "Gil Vicente": {
+          "attack": -0.023088,
+          "defence": -0.008448
+        },
+        "Guimaraes": {
+          "attack": 0.057099,
+          "defence": -0.053787
+        },
+        "Maritimo": {
+          "attack": -0.202761,
+          "defence": 0.425109
+        },
+        "Moreirense": {
+          "attack": -0.025763,
+          "defence": 0.052192
+        },
+        "Nacional": {
+          "attack": -0.106518,
+          "defence": 0.124218
+        },
+        "Pacos Ferreira": {
+          "attack": -0.425955,
+          "defence": 0.361897
+        },
+        "Portimonense": {
+          "attack": -0.205753,
+          "defence": 0.329336
+        },
+        "Porto": {
+          "attack": 0.512919,
+          "defence": -0.571058
+        },
+        "Rio Ave": {
+          "attack": -0.08687,
+          "defence": 0.159581
+        },
+        "Santa Clara": {
+          "attack": -0.172039,
+          "defence": -0.035115
+        },
+        "Sp Braga": {
+          "attack": 0.47175,
+          "defence": -0.129871
+        },
+        "Sp Lisbon": {
+          "attack": 0.739906,
+          "defence": -0.345233
+        },
+        "Tondela": {
+          "attack": -0.353267,
+          "defence": 0.228165
+        },
+        "Vizela": {
+          "attack": -0.136472,
+          "defence": 0.184188
+        }
+      },
+      "n_matches": 1331,
+      "n_teams": 26,
+      "log_likelihood": -3672.3434,
+      "xi_selection": {
+        "method": "holdout_log_likelihood",
+        "xi": 0.0,
+        "holdout_matches": 255,
+        "train_matches": 1064,
+        "scores": {
+          "0.0000": -2.825708,
+          "0.0010": -2.829193,
+          "0.0020": -2.838986,
+          "0.0040": -2.865457,
+          "0.0080": -2.912461
+        }
+      },
+      "date_start": "2022-08-05",
+      "date_end": "2026-11-30",
+      "lambda_blend_market_weight": 0.0,
+      "lambda_blend_validation_end": "2026-11-30",
+      "lambda_blend_validation_days": 90
+    },
+    "SA": {
+      "xi": 0.001,
+      "rho": -0.026102,
+      "home_advantage": 0.137903,
+      "teams": {
+        "Atalanta": {
+          "attack": 0.388089,
+          "defence": -0.027459
+        },
+        "Bologna": {
+          "attack": 0.175967,
+          "defence": -0.038266
+        },
+        "Cagliari": {
+          "attack": -0.097903,
+          "defence": 0.172919
+        },
+        "Como": {
+          "attack": 0.33419,
+          "defence": -0.23781
+        },
+        "Cremonese": {
+          "attack": -0.274845,
+          "defence": 0.271952
+        },
+        "Empoli": {
+          "attack": -0.282435,
+          "defence": 0.171982
+        },
+        "Fiorentina": {
+          "attack": 0.171665,
+          "defence": 0.102336
+        },
+        "Frosinone": {
+          "attack": 0.348404,
+          "defence": 0.342808
+        },
+        "Genoa": {
+          "attack": -0.061166,
+          "defence": 0.06218
+        },
+        "Inter": {
+          "attack": 0.678868,
+          "defence": -0.217924
+        },
+        "Juventus": {
+          "attack": 0.264068,
+          "defence": -0.251766
+        },
+        "Lazio": {
+          "attack": 0.237959,
+          "defence": -0.137965
+        },
+        "Lecce": {
+          "attack": -0.350742,
+          "defence": 0.181193
+        },
+        "Milan": {
+          "attack": 0.381668,
+          "defence": -0.096701
+        },
+        "Monza": {
+          "attack": -0.048015,
+          "defence": 0.34103
+        },
+        "Napoli": {
+          "attack": 0.294257,
+          "defence": -0.254998
+        },
+        "Parma": {
+          "attack": -0.238181,
+          "defence": 0.147907
+        },
+        "Pisa": {
+          "attack": -0.493297,
+          "defence": 0.430169
+        },
+        "Roma": {
+          "attack": 0.42185,
+          "defence": -0.245687
+        },
+        "Salernitana": {
+          "attack": -0.128565,
+          "defence": 0.457461
+        },
+        "Sampdoria": {
+          "attack": -0.603784,
+          "defence": 0.459034
+        },
+        "Sassuolo": {
+          "attack": 0.057354,
+          "defence": 0.325764
+        },
+        "Spezia": {
+          "attack": -0.391263,
+          "defence": 0.316819
+        },
+        "Torino": {
+          "attack": -0.041424,
+          "defence": 0.095227
+        },
+        "Udinese": {
+          "attack": -0.025955,
+          "defence": 0.164788
+        },
+        "Venezia": {
+          "attack": -0.368819,
+          "defence": 0.243517
+        },
+        "Verona": {
+          "attack": -0.347943,
+          "defence": 0.241009
+        }
+      },
+      "n_matches": 1650,
+      "n_teams": 27,
+      "log_likelihood": -2258.6143,
+      "xi_selection": {
+        "method": "holdout_log_likelihood",
+        "xi": 0.001,
+        "holdout_matches": 330,
+        "train_matches": 1320,
+        "scores": {
+          "0.0000": -2.91106,
+          "0.0010": -2.908592,
+          "0.0020": -2.91015,
+          "0.0040": -2.920932,
+          "0.0080": -2.951955
+        }
+      },
+      "date_start": "2022-08-13",
+      "date_end": "2026-11-30",
+      "lambda_blend_market_weight": 0.75,
+      "lambda_blend_validation_end": "2026-11-30",
+      "lambda_blend_validation_days": 90
+    }
+  },
+  "skipped": [],
+  "metadata": {
+    "data_start": "2022-07-29",
+    "data_end": "2026-12-03",
+    "n_matches": 12795,
+    "n_matches_input": 12795,
+    "leagues": [
+      "BL1",
+      "DED",
+      "ELC",
+      "FL1",
+      "PD",
+      "PL",
+      "PPL",
+      "SA"
+    ],
+    "min_matches": 80,
+    "xi_grid": [
+      0.0,
+      0.001,
+      0.002,
+      0.004,
+      0.008
+    ],
+    "source": "football-data.co.uk",
+    "fitted_at": "2026-12-07",
+    "seasons": [
+      "2223",
+      "2324",
+      "2425",
+      "2526",
+      "2627"
+    ],
+    "requested_seasons": [
+      "2223",
+      "2324",
+      "2425",
+      "2526",
+      "2627"
+    ],
+    "download_errors": [],
+    "leagues_downloaded": [
+      "PL:2223",
+      "PL:2324",
+      "PL:2425",
+      "PL:2526",
+      "PL:2627",
+      "ELC:2223",
+      "ELC:2324",
+      "ELC:2425",
+      "ELC:2526",
+      "ELC:2627",
+      "PD:2223",
+      "PD:2324",
+      "PD:2425",
+      "PD:2526",
+      "PD:2627",
+      "SA:2223",
+      "SA:2324",
+      "SA:2425",
+      "SA:2526",
+      "SA:2627",
+      "BL1:2223",
+      "BL1:2324",
+      "BL1:2425",
+      "BL1:2526",
+      "BL1:2627",
+      "FL1:2223",
+      "FL1:2324",
+      "FL1:2425",
+      "FL1:2526",
+      "FL1:2627",
+      "DED:2223",
+      "DED:2324",
+      "DED:2425",
+      "DED:2526",
+      "DED:2627",
+      "PPL:2223",
+      "PPL:2324",
+      "PPL:2425",
+      "PPL:2526",
+      "PPL:2627"
+    ]
+  }
+}
