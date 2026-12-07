@@ -1,4 +1,11 @@
-"""Project configuration with validated, user-overridable defaults."""
+"""Validated parameter defaults for the schedule adapter and settlement helper.
+
+The daily pipeline does not load these parameters. It uses
+``configs/MODEL_settings_v0.9.8.json``. ``load_params()`` with no path reads
+``configs/params_v0941.json`` when that file is present, and otherwise returns
+``DEFAULT_PARAMS``. The committed copy of that file was removed because it
+duplicated these defaults.
+"""
 
 from __future__ import annotations
 

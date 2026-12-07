@@ -308,7 +308,11 @@ def final_results(date_str: str) -> list[dict[str, Any]]:
 
 
 def to_settlement_results(date_str: str) -> list[dict[str, Any]]:
-    """Rows the v0.9.41 settler can consume. Finals without match_id are omitted."""
+    """Rows ``settle_predictions`` can consume. Finals without match_id are omitted.
+
+    The daily backtest does not call this. ``src.backtest.runner`` scores the
+    results store on its own.
+    """
     rows: list[dict[str, Any]] = []
     for item in final_results(date_str):
         match_id = item.get("match_id")
