@@ -29,14 +29,15 @@ def _markdown(report: dict[str, Any]) -> str:
         "",
         "## Forecast metrics",
         "",
-        "| Forecast | Count | Multiclass Brier (lower is better) | Log loss (lower is better) | Hit rate |",
-        "|---|---:|---:|---:|---:|",
+        "| Forecast | Count | Multiclass Brier (lower is better) | Log loss (lower is better) | RPS (lower is better) | Hit rate |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
     for label, key in (("Model", "model"), ("Final forecast", "final_forecast"), ("Market baseline", "market_baseline")):
         item = metrics[key]
         lines.append(
             f"| {label} | {item['count']} | {_format_score(item['brier'])} | "
-            f"{_format_score(item['log_loss'])} | {_format_score(item['hit_rate'])} |"
+            f"{_format_score(item['log_loss'])} | {_format_score(item.get('rps'))} | "
+            f"{_format_score(item['hit_rate'])} |"
         )
     paired = metrics["model_vs_market_on_same_matches"]
     lines.extend(["", "## Paired model vs market comparison", ""])
@@ -47,6 +48,7 @@ def _markdown(report: dict[str, Any]) -> str:
             f"Compared on the same {paired['count']} matches.",
             f"- Model minus market Brier: {_format_score(paired['model_minus_market_brier'])}",
             f"- Model minus market log loss: {_format_score(paired['model_minus_market_log_loss'])}",
+            f"- Model minus market RPS: {_format_score(paired.get('model_minus_market_rps'))}",
             "- Negative differences favor the model on this sample; this is not evidence of future advantage.",
         ])
     lines.extend(["", "## One-vs-rest calibration by outcome", ""])

@@ -23,6 +23,8 @@ _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__f
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
+from src.backtest.metrics import aggregate_scores, coerce_1x2, unit_probabilities
+from src.backtest.settle import score_probabilities
 from src.data.results_collector import (
     collect_results,
     final_results,
@@ -71,17 +73,77 @@ def load_report(date_str: str) -> dict[str, Any] | None:
     return payload
 
 
-def evaluate_prediction(pred_item: dict[str, Any], actual: dict[str, Any]) -> dict[str, Any]:
+def _actual_side(actual: dict[str, Any]) -> str | None:
+    mapping = {"HOME_TEAM": "home", "AWAY_TEAM": "away", "DRAW": "draw"}
+    side = mapping.get(str(actual.get("winner") or "").upper())
+    if side:
+        return side
+    score = actual.get("score") or ""
+    if isinstance(score, str) and "-" in score:
+        left, right = score.split("-", 1)
+        if left.strip().isdigit() and right.strip().isdigit():
+            home_goals = int(left.strip())
+            away_goals = int(right.strip())
+            if home_goals > away_goals:
+                return "home"
+            if home_goals < away_goals:
+                return "away"
+            return "draw"
+    return None
+
+
+def _model_version(report: dict[str, Any] | None, pred_item: dict[str, Any]) -> str | None:
+    if report:
+        version = report.get("model_version")
+        if isinstance(version, str) and version.strip():
+            return version.strip()
+    predicted = pred_item.get("prediction") or {}
+    version = predicted.get("version")
+    if isinstance(version, str) and version.strip():
+        return version.strip()
+    return None
+
+
+def market_baseline(pred_item: dict[str, Any]) -> dict[str, float] | None:
+    """De-vigged 1X2 from odds stored on the report row, when those odds exist."""
+    for key in ("avg_odds", "odds", "market_odds"):
+        parsed = coerce_1x2(pred_item.get(key))
+        if parsed is not None:
+            return parsed
+    predicted = pred_item.get("prediction") or {}
+    for key in ("avg_odds", "odds", "market_odds"):
+        parsed = coerce_1x2(predicted.get(key))
+        if parsed is not None:
+            return parsed
+    return coerce_1x2(pred_item.get("market_probs"))
+
+
+def _rounded_scores(probabilities: dict[str, float] | None, actual_side: str | None) -> dict[str, float] | None:
+    if not probabilities or not actual_side:
+        return None
+    scores = score_probabilities(probabilities, actual_side)
+    return {name: round(scores[name], 6) for name in ("brier", "log_loss", "rps")}
+
+
+def evaluate_prediction(
+    pred_item: dict[str, Any],
+    actual: dict[str, Any],
+    *,
+    model_version: str | None = None,
+) -> dict[str, Any]:
     """Compare one stored pre-match distribution with the final score."""
     outcomes = pred_item.get("prediction", {}).get("outcomes", {})
     best = max(outcomes, key=outcomes.get) if outcomes else None
-    mapping = {"HOME_TEAM": "home", "AWAY_TEAM": "away", "DRAW": "draw"}
-    actual_side = mapping.get(str(actual.get("winner") or ""))
+    actual_side = _actual_side(actual)
     hit_1x2 = (best == actual_side) if best and actual_side else False
     top_scores = pred_item.get("prediction", {}).get("top_scores", [])
     actual_score = actual.get("score")
     hit_score = any(item[0] == actual_score for item in top_scores[:3]) if top_scores else False
-    return {
+    model_probabilities = unit_probabilities(outcomes)
+    model_scores = _rounded_scores(model_probabilities, actual_side)
+    market_probabilities = market_baseline(pred_item)
+    market_scores = _rounded_scores(market_probabilities, actual_side)
+    row = {
         "match": pred_item.get("match"),
         "predicted_best": best,
         "predicted_prob": outcomes.get(best) if best else None,
@@ -92,7 +154,40 @@ def evaluate_prediction(pred_item: dict[str, Any], actual: dict[str, Any]) -> di
         "stakes": pred_item.get("stakes"),
         "confidence": pred_item.get("prediction", {}).get("confidence"),
         "result_source": actual.get("source"),
+        "model_version": model_version,
+        "brier": None if model_scores is None else model_scores["brier"],
+        "log_loss": None if model_scores is None else model_scores["log_loss"],
+        "rps": None if model_scores is None else model_scores["rps"],
+        "market_brier": None if market_scores is None else market_scores["brier"],
+        "market_log_loss": None if market_scores is None else market_scores["log_loss"],
+        "market_rps": None if market_scores is None else market_scores["rps"],
     }
+    if market_probabilities is not None:
+        row["market_probabilities"] = {
+            key: round(market_probabilities[key], 6) for key in ("home", "draw", "away")
+        }
+    return row
+
+
+def proper_score_summary(evaluations: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate model and market proper scores. Non-final rows are omitted."""
+    model_rows = [
+        {"brier": item["brier"], "log_loss": item["log_loss"], "rps": item["rps"]}
+        for item in evaluations
+        if item.get("brier") is not None and item.get("log_loss") is not None and item.get("rps") is not None
+    ]
+    market_rows = [
+        {
+            "brier": item["market_brier"],
+            "log_loss": item["market_log_loss"],
+            "rps": item["market_rps"],
+        }
+        for item in evaluations
+        if item.get("market_brier") is not None
+        and item.get("market_log_loss") is not None
+        and item.get("market_rps") is not None
+    ]
+    return {"model": aggregate_scores(model_rows), "market": aggregate_scores(market_rows)}
 
 
 def run_backtest_for_date(date_str: str) -> dict[str, Any]:
@@ -100,6 +195,7 @@ def run_backtest_for_date(date_str: str) -> dict[str, Any]:
     date_str = validate_date(date_str)
     report = load_report(date_str)
     if report is None:
+        empty_scores = {"count": 0, "brier": None, "log_loss": None, "rps": None}
         return {
             "date": date_str,
             "status": "no_report",
@@ -107,6 +203,8 @@ def run_backtest_for_date(date_str: str) -> dict[str, Any]:
             "evaluated": 0,
             "hit_1x2": 0,
             "hit_rate": 0,
+            "model_scores": empty_scores,
+            "market_scores": dict(empty_scores),
             "evaluations": [],
         }
 
@@ -121,21 +219,32 @@ def run_backtest_for_date(date_str: str) -> dict[str, Any]:
                     "match": match_name,
                     "status": "not_final" if actual else "no_result_yet",
                     "result_status": None if actual is None else actual.get("status"),
+                    "model_version": _model_version(report, prediction),
                 }
             )
             continue
-        evaluations.append(evaluate_prediction(prediction, actual))
+        evaluations.append(
+            evaluate_prediction(
+                prediction,
+                actual,
+                model_version=_model_version(report, prediction),
+            )
+        )
 
     hits = [item for item in evaluations if item.get("hit_1x2") is True]
     evaluated = [item for item in evaluations if "hit_1x2" in item]
+    scores = proper_score_summary(evaluations)
     summary = {
         "date": date_str,
         "status": "completed",
+        "model_version": report.get("model_version"),
         "total_predictions": len(report.get("predictions", [])),
         "evaluated": len(evaluated),
         "hit_1x2": len(hits),
         "hit_score_top3": sum(1 for item in evaluated if item.get("hit_score_top3")),
         "hit_rate": round(len(hits) / len(evaluated), 3) if evaluated else 0,
+        "model_scores": scores["model"],
+        "market_scores": scores["market"],
         "results_file": f"data/results/{date_str}.json",
         "final_results": len(final_results(date_str)),
         "evaluations": evaluations,
@@ -156,6 +265,25 @@ def _prob_text(value: Any) -> str:
     return f"{value:.1%}"
 
 
+def _metric_text(value: Any) -> str:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return "n/a"
+    return f"{value:.4f}"
+
+
+def _score_block_lines(prefix: str, block: dict[str, Any] | None) -> list[str]:
+    if not block or not block.get("count"):
+        return [f"{prefix}: 无"]
+    return [
+        (
+            f"{prefix}: n={block['count']} | "
+            f"Brier {_metric_text(block.get('brier'))} | "
+            f"log-loss {_metric_text(block.get('log_loss'))} | "
+            f"RPS {_metric_text(block.get('rps'))}"
+        )
+    ]
+
+
 def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
     """Aggregate one ISO week from the same daily backtest function."""
     if week_id is None:
@@ -173,6 +301,9 @@ def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
     hits = sum(item["hit_1x2"] for item in days)
     top3 = sum(item.get("hit_score_top3", 0) for item in days)
     rate = hits / evaluated if evaluated else 0
+    week_scores = proper_score_summary(
+        [row for summary in days for row in summary.get("evaluations", [])]
+    )
     week_dates = dates_in_iso_week(week_id)
     path = ensure_dir(get_data_dir("reports")) / f"weekly_summary_{week_id}.md"
     lines = [
@@ -183,9 +314,12 @@ def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
         f"终场样本: n={evaluated}",
         f"最高概率结果与终场 1X2 一致: {hits}/{evaluated} ({rate:.1%})",
         f"比分前三覆盖: {top3}/{evaluated}",
+        *_score_block_lines("模型概率评分", week_scores["model"]),
+        *_score_block_lines("市场概率评分", week_scores["market"]),
         "",
         "分日数字来自 `data/results/` 与当日 `report_*.json`，并写入 `backtest_YYYY-MM-DD.json`。",
         "未完赛、延期、取消的场次不计入终场样本。",
+        "市场概率评分只计入报告里带有赔率的终场。",
         "",
         "## 分日",
         "",
@@ -195,6 +329,9 @@ def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
             lines.append(
                 f"### {summary['date']}  ({summary['hit_1x2']}/{summary['evaluated']} = {summary['hit_rate']:.1%})"
             )
+            lines.append("")
+            lines.extend(_score_block_lines("模型", summary.get("model_scores")))
+            lines.extend(_score_block_lines("市场", summary.get("market_scores")))
             lines.append("")
             lines.append("| 比赛 | 最高概率结果 | 概率 | 实际比分 | 1X2一致 | 比分前三 |")
             lines.append("| --- | --- | --- | --- | --- | --- |")
@@ -234,6 +371,8 @@ def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
         "hit_1x2": hits,
         "hit_score_top3": top3,
         "hit_rate": round(rate, 3) if evaluated else 0,
+        "model_scores": week_scores["model"],
+        "market_scores": week_scores["market"],
         "days": days,
     }
 
@@ -327,6 +466,8 @@ def _public_sync(payload: dict[str, Any]) -> dict[str, Any]:
                 "evaluated": item["evaluated"],
                 "hit_1x2": item["hit_1x2"],
                 "hit_rate": item["hit_rate"],
+                "model_scores": item.get("model_scores"),
+                "market_scores": item.get("market_scores"),
             }
             for item in payload["backtests"]
         ],
@@ -335,6 +476,8 @@ def _public_sync(payload: dict[str, Any]) -> dict[str, Any]:
                 "week_id": item["week_id"],
                 "evaluated": item["evaluated"],
                 "hit_1x2": item["hit_1x2"],
+                "model_scores": item.get("model_scores"),
+                "market_scores": item.get("market_scores"),
                 "path": item["path"],
             }
             for item in payload["weeks"]

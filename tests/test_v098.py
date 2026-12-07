@@ -79,7 +79,10 @@ class ModelSettingsTests(unittest.TestCase):
         weakened = predict(1.6, 1.1, context="PL", stakes="weakened", settings_override=settings)
         self.assertEqual(result["version"], "0.9.8")
         self.assertAlmostEqual(sum(result["outcomes"].values()), 1.0, places=3)
-        self.assertLess(weakened["lambda"]["home"], result["lambda"]["home"])
+        self.assertEqual(settings["stakes_multipliers"]["weakened"], {"home": 0.92, "away": 0.92})
+        self.assertEqual(weakened["stakes"], "weakened")
+        self.assertEqual(weakened["lambda"], result["lambda"])
+        self.assertEqual(result["elo_blend"], "skipped")
         self.assertTrue(result["top_scores"])
 
 
@@ -166,6 +169,12 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(report["predictions_count"], 1)
             item = report["predictions"][0]
             self.assertEqual(item["stakes"], "weakened")
+            self.assertEqual(item["prediction"]["lambda"], item["lambda"])
+            self.assertEqual(item["elo"]["blend"], "skipped")
+            self.assertEqual(item["elo"]["reason"], "missing_elo")
+            self.assertEqual(item["prediction"]["elo_blend"], "skipped")
+            self.assertEqual(report["skipped_fixtures"], [])
+            self.assertIsNone(report["max_fixtures"])
             self.assertEqual(item["prediction"]["version"], "0.9.8")
             self.assertAlmostEqual(sum(item["prediction"]["outcomes"].values()), 1.0, places=3)
             stored = json.loads((root / "reports" / "report_2026-12-06.json").read_text(encoding="utf-8"))

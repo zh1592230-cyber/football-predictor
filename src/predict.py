@@ -197,6 +197,10 @@ def reweight_common_scores(
 
 
 def apply_stakes(lam_home: float, lam_away: float, stakes: str, settings: Dict) -> Tuple[float, float]:
+    # Injury totals are already reduced on the affected side in the pipeline.
+    # The weakened label must not scale both lambdas again.
+    if stakes == "weakened":
+        return lam_home, lam_away
     mults = settings.get("stakes_multipliers", {})
     m = mults.get(stakes, {"home": 1.0, "away": 1.0})
     return lam_home * m.get("home", 1.0), lam_away * m.get("away", 1.0)
@@ -207,8 +211,8 @@ def predict(
     lam_away: float,
     context: str = "domestic",
     market_probs: Optional[Dict] = None,
-    elo_home: float = 1500,
-    elo_away: float = 1500,
+    elo_home: Optional[float] = None,
+    elo_away: Optional[float] = None,
     stakes: str = "normal",
     market_totals: Optional[Dict] = None,
     is_deep_favorite: bool = False,
@@ -247,13 +251,15 @@ def predict(
     outcomes = outcomes_from_matrix(matrix)
     outcomes = apply_context(outcomes, context, settings)
 
-    # Elo blend
-    elo_diff = (elo_home - elo_away) / 400.0
-    elo_home_p = 1 / (1 + 10 ** (-elo_diff))
-    elo_draw_p = 0.24
-    elo_away_p = max(0.0, 1 - elo_home_p - elo_draw_p)
-    elo_out = {"home": elo_home_p, "draw": elo_draw_p, "away": elo_away_p}
-    outcomes = blend_with_market(outcomes, elo_out, settings.get("elo_blend_weight", 0.14))
+    # Elo blend only when both ratings were supplied. A missing rating is not 1500.
+    elo_applied = elo_home is not None and elo_away is not None
+    if elo_applied:
+        elo_diff = (float(elo_home) - float(elo_away)) / 400.0
+        elo_home_p = 1 / (1 + 10 ** (-elo_diff))
+        elo_draw_p = 0.24
+        elo_away_p = max(0.0, 1 - elo_home_p - elo_draw_p)
+        elo_out = {"home": elo_home_p, "draw": elo_draw_p, "away": elo_away_p}
+        outcomes = blend_with_market(outcomes, elo_out, settings.get("elo_blend_weight", 0.14))
 
     # Market blend
     if market_probs:
@@ -289,6 +295,7 @@ def predict(
         "stakes": stakes,
         "version": settings.get("version", "0.9.2"),
         "lambda": {"home": round(lam_home, 3), "away": round(lam_away, 3)},
+        "elo_blend": "applied" if elo_applied else "skipped",
     }
 
     if return_intermediate:
