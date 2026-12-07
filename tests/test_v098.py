@@ -272,7 +272,43 @@ class ConfigAndWorkflowTests(unittest.TestCase):
         self.assertIn("python -m src.backtest.runner --sync-recent", workflow)
         self.assertNotIn("FOOTBALL_SCHEDULE_URL", workflow)
         self.assertNotIn("--recommend", workflow)
+        self.assertNotIn("run_today", workflow)
         self.assertEqual(workflow.count("secrets."), 5)
+
+    def test_operator_surface_has_one_daily_entry(self) -> None:
+        example = (ROOT / ".env.example").read_text(encoding="utf-8")
+        self.assertIn("THE_ODDS_API_KEY=", example)
+        self.assertIn("FOOTBALL_DATA_API_KEY=", example)
+        for name in ("FOOTBALL_SCHEDULE_URL", "FOOTBALL_ODDS_URL", "FOOTBALL_API_TOKEN"):
+            self.assertNotIn(name, example)
+        retired = (
+            "scripts/run_today.py",
+            "scripts/fetch_live.py",
+            "scripts/scan_params.py",
+            "scripts/run_backtest.py",
+            "scripts/run_backtest_report.py",
+            "configs/params_v0941.json",
+        )
+        for relative in retired:
+            self.assertFalse((ROOT / relative).exists(), relative)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        automation = (ROOT / "AUTOMATION.md").read_text(encoding="utf-8")
+        for text in (readme, automation):
+            self.assertIn("python -m src.pipeline", text)
+            self.assertNotIn("scripts/run_today.py", text)
+            self.assertNotIn("scripts/run_backtest.py", text)
+            self.assertNotIn("scripts/fetch_live.py", text)
+            self.assertNotIn("scripts/scan_params.py", text)
+            self.assertNotIn("params_v0941.json", text)
+        for name in ("FOOTBALL_SCHEDULE_URL", "FOOTBALL_ODDS_URL", "FOOTBALL_API_TOKEN"):
+            self.assertNotIn(name, readme)
+        daily = (ROOT / "run_daily.sh").read_text(encoding="utf-8")
+        self.assertIn("python -m src.pipeline", daily)
+        self.assertIn(
+            "Skipping live pipeline: THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset.",
+            daily,
+        )
+        self.assertIn("python -m src.backtest.runner", daily)
 
     def test_tree_has_no_embedded_credential_assignments(self) -> None:
         forbidden = ("super-" + "secret-value", "sk_" + "live_", "AK" + "IA", "api" + "Key=")

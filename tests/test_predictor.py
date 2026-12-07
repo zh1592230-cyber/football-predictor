@@ -2,17 +2,12 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timedelta, timezone
-from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import run_today
-from scripts import run_backtest_report
 from src.backtest.scanner import scan_model_weight
 from src.backtest.metrics import calculate_metrics
 from src.backtest.report import write_backtest_report
@@ -474,40 +469,6 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(snapshot["matches"][0]["match_id"], "fresh")
         request.assert_called_once()
 
-    def test_test_schedule_empty_result_exits_nonzero(self) -> None:
-        snapshot = {
-            "matches": [], "source": "provider",
-            "fetched_at": datetime.now(timezone.utc).isoformat(),
-            "freshness": "fresh", "age_seconds": 0.0,
-        }
-        output = StringIO()
-        with patch.object(sys, "argv", ["run_today.py", "--test-schedule"]), \
-                patch.object(run_today, "fetch_jingcai_schedule", return_value=snapshot), \
-                redirect_stdout(output):
-            exit_code = run_today.main()
-        self.assertEqual(exit_code, 1)
-        self.assertEqual(json.loads(output.getvalue())["status"], "empty")
-
-    def test_test_schedule_demo_fixture_is_not_reported_as_live_success(self) -> None:
-        snapshot = {
-            "matches": [{
-                "match_id": "demo-1", "home_team": "A", "away_team": "B",
-                "status": "scheduled",
-            }],
-            "source": "demo_fixture",
-            "fetched_at": datetime.now(timezone.utc).isoformat(),
-            "freshness": "demo", "age_seconds": 0.0,
-        }
-        output = StringIO()
-        with patch.object(sys, "argv", ["run_today.py", "--test-schedule"]), \
-                patch.object(run_today, "fetch_jingcai_schedule", return_value=snapshot), \
-                redirect_stdout(output):
-            exit_code = run_today.main()
-        report = json.loads(output.getvalue())
-        self.assertEqual(exit_code, 1)
-        self.assertEqual(report["status"], "demo")
-        self.assertEqual(report["source"], "demo_fixture")
-
     def test_run_daily_saves_live_match_as_skipped_without_model_or_odds(self) -> None:
         snapshot = {
             "matches": [{
@@ -731,21 +692,11 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(entries, [report_dir])
         self.assertEqual(prediction["match_id"], "report-m1")
 
-    def test_report_cli_rejects_non_array_json_inputs(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            predictions_path = Path(directory) / "predictions.json"
-            results_path = Path(directory) / "results.json"
-            predictions_path.write_text("{}", encoding="utf-8")
-            results_path.write_text("[]", encoding="utf-8")
-            stderr = StringIO()
-            with patch.object(sys, "argv", [
-                "run_backtest_report.py",
-                "--predictions", str(predictions_path),
-                "--results", str(results_path),
-            ]), redirect_stderr(stderr):
-                exit_code = run_backtest_report.main()
-        self.assertEqual(exit_code, 2)
-        self.assertIn("Predictions input must be a JSON array", stderr.getvalue())
+    def test_report_rejects_non_array_inputs(self) -> None:
+        with self.assertRaisesRegex(ValueError, "Predictions input must be a JSON array"):
+            write_backtest_report({}, [])
+        with self.assertRaisesRegex(ValueError, "Results input must be a JSON array"):
+            write_backtest_report([], {})
 
     def test_daily_run_saves_all_predictions_but_filters_display(self) -> None:
         snapshot = {

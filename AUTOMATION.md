@@ -66,7 +66,7 @@ Artifact `jingcai-results-<date>` 仍可下载，方便看这一次的文件。�
 | `TELEGRAM_CHAT_ID` | 预留 |
 | `FEISHU_WEBHOOK_URL` | 预留 |
 
-v0.9.41 适配器仍认识 `FOOTBALL_SCHEDULE_URL`、`FOOTBALL_ODDS_URL`、`FOOTBALL_API_TOKEN`。每日工作流不再读取它们。
+`.env.example` 只列出上表这些名称。
 
 ### 定时任务为什么曾经每天失败
 
@@ -133,5 +133,3 @@ python -m src.pipeline --date 2026-12-06
 python -m src.pipeline --date 2026-12-06 --offline
 python -m unittest discover -s tests -v
 ```
-
-v0.9.41 赛程检查仍是 `python scripts/run_today.py --test-schedule`，它依赖 `FOOTBALL_SCHEDULE_URL`，不属于每日工作流。`scripts/run_backtest.py` 仍结算调用方给出的预测文件和结果文件。
