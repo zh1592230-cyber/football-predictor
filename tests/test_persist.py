@@ -40,8 +40,10 @@ class PersistTests(unittest.TestCase):
         self._previous_root = os.environ.get("FOOTBALL_DATA_ROOT")
         self._previous_key = os.environ.get(FOOTBALL_DATA_KEY_ENV)
         self._previous_event = os.environ.get("GITHUB_EVENT_NAME")
+        self._previous_source = os.environ.get("DATA_SOURCE")
         os.environ.pop(FOOTBALL_DATA_KEY_ENV, None)
         os.environ.pop("GITHUB_EVENT_NAME", None)
+        os.environ["DATA_SOURCE"] = "keys"
         self._git("init", "-b", "main")
         self._git("config", "user.email", "test@example.com")
         self._git("config", "user.name", "Test")
@@ -60,6 +62,10 @@ class PersistTests(unittest.TestCase):
             os.environ.pop("GITHUB_EVENT_NAME", None)
         else:
             os.environ["GITHUB_EVENT_NAME"] = self._previous_event
+        if self._previous_source is None:
+            os.environ.pop("DATA_SOURCE", None)
+        else:
+            os.environ["DATA_SOURCE"] = self._previous_source
         self._tmp.cleanup()
 
     def test_allowlist_is_only_result_report_and_backtest_files(self) -> None:

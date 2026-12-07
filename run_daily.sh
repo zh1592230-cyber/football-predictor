@@ -40,11 +40,20 @@ done
 DAY="${DAY:-$(TZ=Asia/Shanghai date +%F)}"
 mkdir -p data/logs
 
+SOURCE_MODE="${DATA_SOURCE:-auto}"
 if [ "$OFFLINE" -eq 1 ]; then
   echo "==== $(date -Is) pipeline offline date=$DAY ===="
   python -m src.pipeline --date "$DAY" --offline 2>&1 | tee "data/logs/pipeline_${DAY}.log"
-elif [ -z "${THE_ODDS_API_KEY:-}" ] || [ -z "${FOOTBALL_DATA_API_KEY:-}" ]; then
+elif [ "$SOURCE_MODE" = "keys" ] && { [ -z "${THE_ODDS_API_KEY:-}" ] || [ -z "${FOOTBALL_DATA_API_KEY:-}" ]; }; then
   echo "Skipping live pipeline: THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset."
+elif [ "$SOURCE_MODE" = "public" ] || { [ "$SOURCE_MODE" = "auto" ] && { [ -z "${THE_ODDS_API_KEY:-}" ] || [ -z "${FOOTBALL_DATA_API_KEY:-}" ]; }; }; then
+  echo "==== $(date -Is) pipeline public date=$DAY ===="
+  if [ -z "${THE_ODDS_API_KEY:-}" ] || [ -z "${FOOTBALL_DATA_API_KEY:-}" ]; then
+    echo "THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset; using public sources."
+  else
+    echo "DATA_SOURCE=public; using public sources."
+  fi
+  DATA_SOURCE=public python -m src.pipeline --date "$DAY" 2>&1 | tee "data/logs/pipeline_${DAY}.log"
 else
   echo "==== $(date -Is) pipeline date=$DAY ===="
   python -m src.pipeline --date "$DAY" 2>&1 | tee "data/logs/pipeline_${DAY}.log"

@@ -23,14 +23,34 @@
 
 | 变量 | 用途 |
 | --- | --- |
-| `THE_ODDS_API_KEY` | The Odds API，实时赔率。实时流水线必填 |
-| `FOOTBALL_DATA_API_KEY` | football-data.org，请求头 `X-Auth-Token`。实时流水线必填 |
+| `DATA_SOURCE` | `auto`（默认）、`keys` 或 `public`。环境变量优先于 `config/config.yaml` 的 `data_source` |
+| `THE_ODDS_API_KEY` | The Odds API，实时赔率。`keys` 或 `auto` 且两项密钥都在时使用 |
+| `FOOTBALL_DATA_API_KEY` | football-data.org，请求头 `X-Auth-Token`。赛程在两项密钥都在时使用；赛果在该密钥存在且来源不是 `public` 时使用 |
 | `TELEGRAM_BOT_TOKEN` | 预留。当前构建不发送远程消息 |
 | `TELEGRAM_CHAT_ID` | 预留 |
 | `FEISHU_WEBHOOK_URL` | 预留 |
 | `FOOTBALL_DATA_ROOT` | 测试或隔离运行时改写 `data/` 位置 |
 
 `config/config.yaml` 里的 `api.*.key` 会被忽略。
+
+## 无密钥公开来源
+
+`DATA_SOURCE=auto` 时，两项密钥都在就保持原来的 The Odds API 与 football-data.org 路径。缺任何一项时，赛前赛程和胜平负 SP 改读中国体育彩票竞彩网公开给浏览器的 JSON（`webapi.sporttery.cn` 的在售计算器）。历史赛果和收盘赔率改读 football-data.co.uk 的免费 CSV，供 Elo 和 Dixon–Coles 的 rho 估计。日终比分在没有 `FOOTBALL_DATA_API_KEY` 时改读竞彩网已公布赛果。
+
+`DATA_SOURCE=keys` 只走原来的密钥路径。密钥缺失时不访问公开页，流水线会像以前一样因缺少密钥而停下来。`DATA_SOURCE=public` 即使密钥存在也只用公开页。
+
+公开页读不到时会写明来源并干净跳过：不编造赛程、SP 或比分，工作流以退出码 0 结束。已经有概率的当日报告不会被一份空报告覆盖。每份报告的 `data_source` 和 `sources` 记录实际来源。
+
+限制：
+
+- 这些 JSON 地址不是带版本号的开放平台接口，页面改版后可能变化。
+- 数据中心 IP 可能被站点安全策略拦截（本环境曾收到 HTTP 567）。拦截时不会重试刷接口。
+- 在售计算器通常只覆盖正在销售的场次，不是完整赛历。没有胜平负 SP 的场次不会用让球 SP 补上，模型会跳过该场。
+- 竞彩没有单独的 2.5 大小球价格。只有总进球 SP 八档都在时，才把去水后的 3 球及以上概率写入 `totals.over_implied`，否则该字段为缺失。
+- 队名是竞彩中文简称。Elo 只在能对上 football-data.co.uk 队名时填入，对不上就记为缺失，模型用自己的默认 Elo，不另造评分。
+- Dixon–Coles 的 rho 估计只写在报告里，不改 `configs/MODEL_settings_v0.9.8.json`。
+- football-data.co.uk 覆盖模型里的英超、英冠、西甲、意甲、德甲、法甲、荷甲、葡超。日职和韩职没有对应 CSV。
+- 请求使用浏览器 User-Agent、12 秒超时、失败最多再试一次（仅超时和 429/5xx），联赛 CSV 之间间隔 0.5 秒。赛程和赛果按日期缓存在 `data/cache/public/`，CSV 缓存 12 小时。该目录已在 `.gitignore` 中。
 
 ## 本地运行
 
@@ -53,7 +73,7 @@ python -m src.backtest.runner --weekly
 python -m unittest discover -s tests -v
 ```
 
-`--offline` 只读取 `data/raw/<date>/fixtures.json` 和 `odds.json`，不访问外部 API。仓库里带有 2026-12-01 至 2026-12-06 的原始快照和当时的报告。缺少任一实时采集密钥时，`./run_daily.sh` 跳过现场采集，仍会把已有赛果写入结果库并刷新回测，退出码为 0。
+`--offline` 只读取 `data/raw/<date>/fixtures.json` 和 `odds.json`，不访问外部 API。仓库里带有 2026-12-01 至 2026-12-06 的原始快照和当时的报告。`DATA_SOURCE=auto` 且缺少任一实时采集密钥时，`./run_daily.sh` 改用公开来源；公开来源不可达时退出码仍为 0。`DATA_SOURCE=keys` 且密钥缺失时，脚本跳过现场采集，仍会把已有赛果写入结果库并刷新回测，退出码为 0。
 
 伤停覆盖文件：`data/raw/<date>/injury_override_<Home>_vs_<Away>.json`。手工赛果：`data/raw/<date>/results_override.json`，由结果采集写入 `data/results/<date>.json`。
 
@@ -61,14 +81,14 @@ python -m unittest discover -s tests -v
 
 终场比分只从 `data/results/YYYY-MM-DD.json` 进入回测。采集步骤会：
 
-1. 读入手工 `results_override.json`（延期、取消、没有比分的记录会留下，但不算终场样本）。
-2. 若环境里有 `FOOTBALL_DATA_API_KEY`，再请求 football-data.org 的 `FINISHED` 比赛。官方终场比分优先于手工记录。没有这个变量时不发请求，已保存的比分保留。
+1. 读入手工 `results_override.json`（延期、取消、没有比分的记录会留下，但不算终场样本）。手工记录优先于竞彩网赛果。
+2. 若来源是密钥路径且环境里有 `FOOTBALL_DATA_API_KEY`，再请求 football-data.org 的 `FINISHED` 比赛。该官方终场比分优先于手工记录。`DATA_SOURCE=keys` 且没有这个变量时不发请求。`auto` 或 `public` 在没有这个变量时改读竞彩网已公布赛果；延期、取消和没有全场比分的场次不记为终场。公开页不可达时保留已保存的比分。
 3. 用同一份结果库重算 `data/reports/backtest_YYYY-MM-DD.json`，并按 ISO 周重写 `weekly_summary_YYYY-Www.md`。
 
 因此日回测和周回测的场次数、命中数一致。2026-12-01 至 2026-12-06 属于 ISO 周 `2026-W49`。早先用 `%W` 写成的 `weekly_summary_2026-W48.md` 停在 12 月 4 日的部分样本上，不能当作这几天的汇总。
 
 ## 自动化
 
-定时与手动步骤见 [AUTOMATION.md](AUTOMATION.md)。GitHub Actions 的 `daily-jingcai` 先调用 `python -m src.pipeline`，再调用 `python -m src.backtest.runner`，与 `./run_daily.sh` 的顺序一致。定时触发在 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 缺失时跳过采集并成功结束；赛果刷新仍会执行。手动运行可以选择 offline，或在密钥缺失且未选 offline 时失败。
+定时与手动步骤见 [AUTOMATION.md](AUTOMATION.md)。GitHub Actions 的 `daily-jingcai` 先调用 `python -m src.pipeline`，再调用 `python -m src.backtest.runner`，与 `./run_daily.sh` 的顺序一致。定时触发在 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 缺失时改用公开来源并成功结束；公开来源不可达时同样以退出码 0 结束。赛果刷新仍会执行。手动运行可以选择 offline。手动把 source 设为 `keys` 且密钥缺失时，分析步骤失败，便于确认密钥。
 
 分析作业若写出了新的 `report_<date>`，同一次运行的赛果作业会先拿到这些报告再回测。随后有实质变化的 `data/results/`、赛前报告、`backtest_*.json` 和 `weekly_summary_*.md` 会提交回当前分支，下一次定时任务才能读到它们。仅有生成时间变化时不提交。日志、原始采集文件和 `.env` 不会进入这次提交。

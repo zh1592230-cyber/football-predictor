@@ -7,6 +7,10 @@ project:
   timezone: "Asia/Shanghai"
   daily_run_hour: 18   # 每日下午6点触发
 
+# auto | keys | public. 环境变量 DATA_SOURCE 优先于这里。
+# auto: 两项密钥都在时走原采集；赛果只看 FOOTBALL_DATA_API_KEY。缺密钥则用公开页。
+data_source: auto
+
 api:
   # Credentials are not stored here. Collectors read:
   #   THE_ODDS_API_KEY

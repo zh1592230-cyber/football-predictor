@@ -28,7 +28,9 @@ from src.data.fixture_collector import FixtureCollector
 from src.data.form_collector import FormCollector
 from src.data.injury_collector import InjuryCollector
 from src.data.odds_collector import OddsCollector
+from src.data.public_http import PublicSourceError
 from src.data.sentiment_collector import SentimentCollector
+from src.data.source_select import resolve_pipeline_source
 from src.notify.pusher import ReportPusher
 from src.predict import load_settings, predict
 from src.runtime_config import PIPELINE_VERSION, load_project_config
@@ -123,6 +125,94 @@ def _empty_form() -> Dict[str, Any]:
     return {"home": {"form_string": ""}, "away": {"form_string": ""}}
 
 
+def _lookup_pair(home_name: str, home_short: str, away_name: str, away_short: str, table: Dict[str, Any]):
+    if not table:
+        return None, None
+    from src.data.public_history import lookup_elo
+
+    home = lookup_elo(home_name, table)
+    if home is None:
+        home = lookup_elo(home_short, table)
+    away = lookup_elo(away_name, table)
+    if away is None:
+        away = lookup_elo(away_short, table)
+    return home, away
+
+
+def _collect_public(target_date: str, project_config: Dict[str, Any] | None):
+    """Read sporttery.cn once, then football-data.co.uk history. Fail soft."""
+    from src.data.public_history import elo_ratings, estimate_rho, load_historical_matches
+    from src.data.public_sporttery import collect_slate
+
+    history_meta: Dict[str, Any] = {"source": "missing", "match_count": 0, "rho": None, "applied": False}
+    elo_table: Dict[str, Any] = {}
+    try:
+        slate = collect_slate(target_date)
+    except PublicSourceError as exc:
+        print(f"  → 公开赛程不可达，已跳过: {exc}")
+        empty_fixtures = {
+            "target_date": target_date,
+            "count": 0,
+            "source": "sporttery.cn",
+            "matches": [],
+        }
+        empty_odds = {"source": "sporttery.cn", "matches": []}
+        return empty_fixtures, empty_odds, str(exc), None, history_meta, elo_table
+
+    fixtures = slate["fixtures"]
+    odds_data = slate["odds"]
+    fixture_col = FixtureCollector(project_config)
+    odds_col = OddsCollector(project_config)
+    fixture_path = fixture_col.save(fixtures, target_date)
+    odds_path = odds_col.save(odds_data, target_date)
+    snap_path = odds_col.record_snapshot(odds_data, target_date, tag="prematch")
+    print(f"  → {fixtures['count']} 场, 已保存 {fixture_path}")
+    print(f"  → 公开 SP 已保存 {odds_path}")
+    print(f"  → 赔率快照已记录: {snap_path}")
+    try:
+        history = load_historical_matches()
+        elo_table = elo_ratings(history["matches"])
+        fit = estimate_rho(history["matches"])
+        history_meta = {
+            "source": history["source"],
+            "match_count": history["match_count"],
+            "leagues": history["leagues"],
+            "errors": history["errors"],
+            "rho": fit.get("rho"),
+            "applied": False,
+        }
+        if history["errors"]:
+            print(f"  → 部分历史文件未读到: {len(history['errors'])} 个")
+        print(f"  → football-data.co.uk 历史场次 {history['match_count']}")
+    except PublicSourceError as exc:
+        print(f"  → football-data.co.uk 不可用，Elo 记为缺失: {exc}")
+    except Exception as exc:
+        print(f"  → football-data.co.uk 不可用，Elo 记为缺失: {exc.__class__.__name__}")
+    return fixtures, odds_data, None, slate.get("freshness"), history_meta, elo_table
+
+
+def _source_block(pipeline_source: str, history_meta: Dict[str, Any], public_freshness: str | None) -> Dict[str, Any]:
+    if pipeline_source == "offline":
+        return {"schedule": "offline", "odds": "offline", "form": "offline", "history": "not_used"}
+    if pipeline_source == "keys":
+        return {
+            "schedule": "football-data.org",
+            "odds": "the-odds-api",
+            "form": "football-data.org",
+            "history": "not_used",
+        }
+    return {
+        "schedule": "sporttery.cn",
+        "odds": "sporttery.cn",
+        "form": "missing",
+        "history": history_meta.get("source") or "missing",
+        "history_matches": history_meta.get("match_count", 0),
+        "freshness": public_freshness,
+        "dixon_coles_rho_estimate": history_meta.get("rho"),
+        "dixon_coles_rho_applied": False,
+    }
+
+
 def run_pipeline(
     target_date: str | None = None,
     save_report: bool = True,
@@ -138,6 +228,13 @@ def run_pipeline(
     settings = load_settings()
     print(f"模型版本: {settings.get('version')}")
     project_config = None if offline else load_project_config()
+    pipeline_source = "offline" if offline else resolve_pipeline_source(project_config)
+    print(f"数据来源: {pipeline_source}")
+
+    public_error = None
+    public_freshness = None
+    history_meta: Dict[str, Any] = {"source": "not_used", "match_count": 0, "rho": None, "applied": False}
+    elo_table: Dict[str, Any] = {}
 
     print("\n[1/5] 采集赛程...")
     if offline:
@@ -147,11 +244,15 @@ def run_pipeline(
                 f"Offline mode needs data/raw/{target_date}/fixtures.json"
             )
         print(f"  → offline fixtures: {fixtures.get('count', len(fixtures.get('matches', [])))} 场")
-    else:
+    elif pipeline_source == "keys":
         fixture_col = FixtureCollector(project_config)
         fixtures = fixture_col.collect_today(target_date)
         fixture_path = fixture_col.save(fixtures, target_date)
         print(f"  → {fixtures['count']} 场, 已保存 {fixture_path}")
+    else:
+        fixtures, odds_data, public_error, public_freshness, history_meta, elo_table = _collect_public(
+            target_date, project_config
+        )
 
     print("\n[2/5] 采集赔率...")
     if offline:
@@ -161,22 +262,30 @@ def run_pipeline(
                 f"Offline mode needs data/raw/{target_date}/odds.json"
             )
         print(f"  → offline odds: {len(odds_data.get('matches', []))} 场")
-    else:
+    elif pipeline_source == "keys":
         odds_col = OddsCollector(project_config)
         odds_data = odds_col.collect_today_major()
         odds_path = odds_col.save(odds_data, target_date)
         print(f"  → {len(odds_data['matches'])} 场赔率, 已保存 {odds_path}")
         snap_path = odds_col.record_snapshot(odds_data, target_date, tag="prematch")
         print(f"  → 赔率快照已记录: {snap_path}")
+    elif public_error:
+        print(f"  → 公开赔率未采集: {public_error}")
+    else:
+        print(f"  → {len(odds_data.get('matches', []))} 场公开 SP, freshness={public_freshness}")
 
     print("\n[3/5] 战绩 + 伤停采集 + 模型预测...")
-    form_col = None if offline else FormCollector(project_config)
+    form_col = FormCollector(project_config) if pipeline_source == "keys" else None
     injury_col = InjuryCollector()
     sentiment_col = SentimentCollector()
     predictions = []
     odds_matches = odds_data.get("matches", [])
+    scheduled = [
+        fx for fx in fixtures.get("matches", [])
+        if fx.get("status") in (None, "TIMED", "SCHEDULED")
+    ]
 
-    for fx in fixtures.get("matches", [])[:15]:
+    for fx in ([] if public_error else scheduled[:15]):
         home_name = fx["homeTeam"]["name"]
         away_name = fx["awayTeam"]["name"]
         home_short = fx["homeTeam"].get("shortName") or home_name
@@ -198,8 +307,11 @@ def run_pipeline(
             form_data = _read_json(get_data_dir("raw", target_date, f"form_{form_key}.json"))
             if form_data is None:
                 form_data = _empty_form()
+        elif form_col is None:
+            form_data = _empty_form()
+            form_data["status"] = "missing"
+            form_data["source"] = None
         else:
-            assert form_col is not None
             form_data = form_col.collect_for_match(home_id, away_id, competition_code=comp_code)
             form_col.save(form_data, form_key, target_date)
 
@@ -235,6 +347,15 @@ def run_pipeline(
             market_totals = {"over_2.5": matched_odds["totals"]["over_implied"]}
 
         context = comp_code if comp_code else "domestic"
+        elo_home, elo_away = _lookup_pair(home_name, home_short, away_name, away_short, elo_table)
+        elo_record = {"home": elo_home, "away": elo_away, "source": "missing"}
+        predict_kwargs: Dict[str, Any] = {}
+        if elo_home is not None and elo_away is not None:
+            predict_kwargs["elo_home"] = elo_home
+            predict_kwargs["elo_away"] = elo_away
+            elo_record["source"] = "football-data.co.uk"
+        elif pipeline_source != "public":
+            elo_record["source"] = "model_default"
         pred = predict(
             lam_h, lam_a,
             context=context,
@@ -242,6 +363,7 @@ def run_pipeline(
             market_totals=market_totals,
             stakes=stakes,
             settings_override=settings,
+            **predict_kwargs,
         )
 
         item = {
@@ -268,6 +390,10 @@ def run_pipeline(
                 "sentiment": sentiment_data.get("sentiment"),
             },
             "stakes": stakes,
+            "elo": elo_record,
+            "odds_source": matched_odds.get("source") or (
+                "the-odds-api" if pipeline_source == "keys" else "offline" if offline else "sporttery.cn"
+            ),
             "prediction": pred,
         }
         predictions.append(item)
@@ -285,10 +411,23 @@ def run_pipeline(
         "model_version": settings.get("version"),
         "pipeline_version": PIPELINE_VERSION,
         "offline": offline,
+        "data_source": pipeline_source,
+        "sources": _source_block(pipeline_source, history_meta, public_freshness),
+        "status": "skipped_public_unavailable" if public_error else "completed",
         "fixtures_count": fixtures.get("count", len(fixtures.get("matches", []))),
         "predictions_count": len(predictions),
         "predictions": predictions,
     }
+    if public_error:
+        report["public_error"] = public_error
+
+    if save_report and public_error:
+        existing_path = get_data_dir("reports", f"report_{target_date}.json")
+        existing = _read_json(existing_path) if existing_path.is_file() else None
+        if existing and existing.get("predictions"):
+            print("  → 公开来源不可达，保留已有报告，不覆盖")
+            print("\n=== 流水线完成 ===")
+            return existing
 
     if save_report:
         report_dir = ensure_dir(get_data_dir("reports"))
@@ -301,7 +440,18 @@ def run_pipeline(
         with md_path.open("w", encoding="utf-8") as handle:
             handle.write(f"# 赛前概率报告 {target_date}\n\n")
             handle.write(f"模型版本: **{settings.get('version')}** | 流水线: **v{PIPELINE_VERSION}**  \n")
+            handle.write(f"数据来源: `{report['data_source']}`  \n")
             handle.write(f"生成时间: {report['generated_at']}\n\n")
+            sources = report.get("sources") or {}
+            handle.write(
+                "采集: "
+                f"赛程 `{sources.get('schedule')}` / "
+                f"赔率 `{sources.get('odds')}` / "
+                f"战绩 `{sources.get('form')}` / "
+                f"历史 `{sources.get('history')}`\n\n"
+            )
+            if public_error:
+                handle.write("公开来源未读到，本份报告没有新的概率。\n\n")
             handle.write(f"共分析 **{len(predictions)}** 场\n\n")
             handle.write("本报告只记录赛前概率，供研究复盘。\n\n")
             handle.write("---\n\n")

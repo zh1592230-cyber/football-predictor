@@ -30,7 +30,9 @@ class ResultsLoopTests(unittest.TestCase):
         self.root = Path(self._tmp.name)
         self._previous_root = os.environ.get("FOOTBALL_DATA_ROOT")
         self._previous_key = os.environ.get(FOOTBALL_DATA_KEY_ENV)
+        self._previous_source = os.environ.get("DATA_SOURCE")
         os.environ["FOOTBALL_DATA_ROOT"] = str(self.root)
+        os.environ["DATA_SOURCE"] = "keys"
         os.environ.pop(FOOTBALL_DATA_KEY_ENV, None)
 
     def tearDown(self) -> None:
@@ -42,6 +44,10 @@ class ResultsLoopTests(unittest.TestCase):
             os.environ.pop(FOOTBALL_DATA_KEY_ENV, None)
         else:
             os.environ[FOOTBALL_DATA_KEY_ENV] = self._previous_key
+        if self._previous_source is None:
+            os.environ.pop("DATA_SOURCE", None)
+        else:
+            os.environ["DATA_SOURCE"] = self._previous_source
         self._tmp.cleanup()
 
     def _copy_december_inputs(self) -> None:

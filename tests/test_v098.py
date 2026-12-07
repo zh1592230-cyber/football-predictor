@@ -192,6 +192,8 @@ class PipelineTests(unittest.TestCase):
 
     def test_live_pipeline_does_not_call_network_without_credentials(self) -> None:
         saved = self._cleared_api_env()
+        previous_source = os.environ.get("DATA_SOURCE")
+        os.environ["DATA_SOURCE"] = "keys"
         try:
             with patch("urllib.request.urlopen") as urlopen:
                 with self.assertRaises(MissingApiCredentials):
@@ -199,6 +201,10 @@ class PipelineTests(unittest.TestCase):
                 urlopen.assert_not_called()
         finally:
             self._restore_api_env(saved)
+            if previous_source is None:
+                os.environ.pop("DATA_SOURCE", None)
+            else:
+                os.environ["DATA_SOURCE"] = previous_source
 
     def test_collectors_reject_empty_credentials_before_http(self) -> None:
         saved = self._cleared_api_env()
