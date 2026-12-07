@@ -1,0 +1,107 @@
+{
+  "home": {
+    "team_id": 5,
+    "recent": [
+      {
+        "date": "2026-11-03",
+        "home": "Atleti",
+        "away": "Bayern",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-07",
+        "home": "Mainz",
+        "away": "Bayern",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-20",
+        "home": "Bayern",
+        "away": "1. FC Köln",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-25",
+        "home": "Lille",
+        "away": "Bayern",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-28",
+        "home": "HSV",
+        "away": "Bayern",
+        "score": "0-0",
+        "result": "D",
+        "is_home": false
+      }
+    ],
+    "form_string": "WWDLD",
+    "standing": {
+      "position": 2,
+      "points": 23,
+      "played": 11,
+      "gd": 20
+    }
+  },
+  "away": {
+    "team_id": 29,
+    "recent": [
+      {
+        "date": "2026-10-24",
+        "home": "SC Paderborn",
+        "away": "HSV",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-10-31",
+        "home": "M'gladbach",
+        "away": "SC Paderborn",
+        "score": "0-0",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-07",
+        "home": "SC Paderborn",
+        "away": "Frankfurt",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Leverkusen",
+        "away": "SC Paderborn",
+        "score": "4-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-28",
+        "home": "SC Paderborn",
+        "away": "Schalke",
+        "score": "8-1",
+        "result": "W",
+        "is_home": true
+      }
+    ],
+    "form_string": "WDDLW",
+    "standing": {
+      "position": 11,
+      "points": 13,
+      "played": 11,
+      "gd": 0
+    }
+  },
+  "collected_at": "2026-12-04T10:11:54.321576+00:00"
+}

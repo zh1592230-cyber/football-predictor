@@ -1,0 +1,15 @@
+📊 竞彩赛前报告 2026-12-06
+模型: 0.9.8 | 流水线: 0.9.8
+共预测 12 场
+
+• Heerenveen vs Cambuur (DED) → home 61% [medium] in_form
+• Genoa vs Torino (SA) → home 47% [medium] normal
+• Osasuna vs Elche (PD) → home 50% [medium] normal
+• Go Ahead vs Twente (DED) → away 51% [medium] normal
+• Ajax vs Utrecht (DED) → home 67% [medium] normal
+• Newcastle vs Sunderland (PL) → home 53% [medium] weakened
+  伤停: Sunderland missing key attackers (Le Fee, Meunier suspended,...
+• Troyes vs Olympique Lyon (FL1) → away 37% [medium] normal
+• Lazio vs Atalanta (SA) → home 50% [medium] normal
+
+生成于 2026-12-06T10:12:42.451923+00:00

@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-06",
+  "status": "completed",
+  "total_predictions": 12,
+  "evaluated": 11,
+  "hit_1x2": 5,
+  "hit_score_top3": 5,
+  "hit_rate": 0.455,
+  "results_file": "data/results/2026-12-06.json",
+  "final_results": 11,
+  "evaluations": [
+    {
+      "match": "Heerenveen vs Cambuur",
+      "predicted_best": "home",
+      "predicted_prob": 0.6066,
+      "actual_score": "2-1",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": true,
+      "stakes": "in_form",
+      "confidence": "medium",
+      "result_source": "override"
+    },
+    {
+      "match": "Genoa vs Torino",
+      "predicted_best": "home",
+      "predicted_prob": 0.4662,
+      "actual_score": "2-2",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "confidence": "medium",
+      "result_source": "override"
+    },
+    {
+      "match": "Osasuna vs Elche",
+      "predicted_best": "home",
+      "predicted_prob": 0.5042,
+      "actual_score": "2-0",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "confidence": "medium",
+      "result_source": "override"
+    },
+    {
+      "match": "Go Ahead vs Twente",
+      "predicted_best": "away",
+      "predicted_prob": 0.5063,
+      "actual_score": "3-2",
+      "actual_side": "home",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "confidence": "medium",
+      "result_source": "override"
+    },
+    {
+      "match": "Ajax vs Utrecht",
+      "predicted_best": "home",
+      "predicted_prob": 0.6668,
+      "actual_score": "4-0",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "confidence": "medium",
+      "result_source": "override"
+    },
+    {
+      "match": "Newcastle vs Sunderland",
+      "predicted_best": "home",
+      "predicted_prob": 0.5332,
+      "actual_score": "0-1",
+      "actual_side": "away",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "weakened",
+      "confidence": "medium",
+      "result_source": "override"
+    },
+    {
+      "match": "Troyes vs Olympique Lyon",
+      "predicted_best": "away",
+      "predicted_prob": 0.3706,
+      "actual_score": "1-2",
+      "actual_side": "away",
+      "hit_1x2": true,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "confidence": "medium",
+      "result_source": "override"
+    },
+    {
+      "match": "Lazio vs Atalanta",
+      "predicted_best": "home",
+      "predicted_prob": 0.4952,
+      "actual_score": "2-2",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "confidence": "medium",
+      "result_source": "override"
+    },
+    {
+      "match": "Everton vs Fulham",
+      "predicted_best": "home",
+      "predicted_prob": 0.4087,
+      "actual_score": "2-2",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "weakened",
+      "confidence": "medium",
+      "result_source": "override"
+    },
+    {
+      "match": "Schalke vs Dortmund",
+      "predicted_best": "away",
+      "predicted_prob": 0.444,
+      "actual_score": "0-1",
+      "actual_side": "away",
+      "hit_1x2": true,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "confidence": "medium",
+      "result_source": "override"
+    },
+    {
+      "match": "Athletic vs Real Madrid",
+      "predicted_best": "away",
+      "predicted_prob": 0.4696,
+      "actual_score": "1-1",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "confidence": "medium",
+      "result_source": "override"
+    },
+    {
+      "match": "Den Haag vs Excelsior",
+      "status": "not_final",
+      "result_status": "POSTPONED"
+    }
+  ],
+  "generated_at": "2026-12-07T04:49:13.335831+00:00"
+}

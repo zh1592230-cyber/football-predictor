@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02",
+  "matches": [
+    {"match": "Real Sociedad vs Real Madrid", "home": "Real Sociedad", "away": "Real Madrid", "score": "0-4", "winner": "AWAY_TEAM", "competition": "PD"},
+    {"match": "Man City vs Leeds United", "home": "Man City", "away": "Leeds United", "score": "2-0", "winner": "HOME_TEAM", "competition": "PL"},
+    {"match": "Hull City vs Nottingham", "home": "Hull City", "away": "Nottingham", "score": "1-1", "winner": "DRAW", "competition": "PL"},
+    {"match": "Liverpool vs Sunderland", "home": "Liverpool", "away": "Sunderland", "score": "2-1", "winner": "HOME_TEAM", "competition": "PL"},
+    {"match": "Chelsea vs Crystal Palace", "home": "Chelsea", "away": "Crystal Palace", "score": "2-1", "winner": "HOME_TEAM", "competition": "PL"},
+    {"match": "Aston Villa vs Everton", "home": "Aston Villa", "away": "Everton", "score": "2-1", "winner": "HOME_TEAM", "competition": "PL"},
+    {"match": "Brentford vs Arsenal", "home": "Brentford", "away": "Arsenal", "score": "1-1", "winner": "DRAW", "competition": "PL"},
+    {"match": "Newcastle vs Man United", "home": "Newcastle", "away": "Man United", "score": "2-1", "winner": "HOME_TEAM", "competition": "PL"}
+  ]
+}

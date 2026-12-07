@@ -1,0 +1,107 @@
+{
+  "home": {
+    "team_id": 103,
+    "recent": [
+      {
+        "date": "2026-10-28",
+        "home": "Milan",
+        "away": "Bologna",
+        "score": "2-4",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Bologna",
+        "away": "Monza",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-07",
+        "home": "Parma",
+        "away": "Bologna",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-22",
+        "home": "Bologna",
+        "away": "Udinese",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-27",
+        "home": "Venezia FC",
+        "away": "Bologna",
+        "score": "0-0",
+        "result": "D",
+        "is_home": false
+      }
+    ],
+    "form_string": "WWWDD",
+    "standing": {
+      "position": 9,
+      "points": 19,
+      "played": 13,
+      "gd": 2
+    }
+  },
+  "away": {
+    "team_id": 100,
+    "recent": [
+      {
+        "date": "2026-11-03",
+        "home": "Man United",
+        "away": "Roma",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-07",
+        "home": "Roma",
+        "away": "Sassuolo",
+        "score": "3-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Parma",
+        "away": "Roma",
+        "score": "1-5",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-25",
+        "home": "PSG",
+        "away": "Roma",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Roma",
+        "away": "Monza",
+        "score": "4-0",
+        "result": "W",
+        "is_home": true
+      }
+    ],
+    "form_string": "LWWDW",
+    "standing": {
+      "position": 2,
+      "points": 33,
+      "played": 13,
+      "gd": 29
+    }
+  },
+  "collected_at": "2026-12-04T10:11:55.512459+00:00"
+}

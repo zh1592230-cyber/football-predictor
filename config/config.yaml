@@ -1,0 +1,68 @@
+# 竞彩赛前自动化项目配置 v0.9.8
+# 整改后统一配置入口
+
+project:
+  name: zu-qiu-saishi-fen-xi
+  version: "0.9.8"
+  timezone: "Asia/Shanghai"
+  daily_run_hour: 18   # 每日下午6点触发
+
+api:
+  # Credentials are not stored here. Collectors read:
+  #   THE_ODDS_API_KEY
+  #   FOOTBALL_DATA_API_KEY
+  the_odds_api:
+    base_url: "https://api.the-odds-api.com/v4"
+    regions: "eu,uk"
+    markets: "h2h,totals"
+    odds_format: "decimal"
+  football_data:
+    base_url: "https://api.football-data.org/v4"
+
+# 重点关注联赛（竞彩常见）
+leagues:
+  priority:
+    - PL      # 英超
+    - PD      # 西甲
+    - SA      # 意甲
+    - BL1     # 德甲
+    - FL1     # 法甲
+    - DED     # 荷甲
+    - PPL     # 葡超
+    - ELC     # 英冠
+  secondary:
+    - BSA     # 巴甲
+    - CL      # 欧冠等（按需）
+
+# 数据采集开关
+collectors:
+  odds: true
+  fixtures: true
+  form: true
+  injuries: true      # 当前半自动，优先解析公开源
+  sentiment: true     # X 舆情
+  odds_movement: true # 记录开盘到即时变化
+
+# 模型相关
+model:
+  settings_file: "configs/MODEL_settings_v0.9.8.json"
+  default_context: "domestic"
+  auto_lambda: true   # 是否自动估算 λ
+  recent_form_weight: 0.18
+  common_score_strength: 0.27  # 提升 top-3 比分命中（v0.9.8 上调）
+
+# 输出
+output:
+  raw_dir: "data/raw"
+  report_dir: "data/reports"
+  log_dir: "logs"
+  formats: ["markdown", "json"]
+  push:
+    enabled: false
+    # 后续可接飞书/钉钉/Telegram
+
+# 回测与监控
+backtest:
+  enabled: true
+  min_samples_for_tune: 30
+  record_predictions: true

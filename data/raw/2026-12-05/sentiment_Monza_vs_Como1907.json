@@ -1,0 +1,16 @@
+{
+  "home_team": "Monza",
+  "away_team": "Como 1907",
+  "total_posts": 0,
+  "heat_score": 0,
+  "sentiment": {
+    "positive": 0.0,
+    "neutral": 0.0,
+    "negative": 0.0
+  },
+  "top_opinions": [],
+  "status": "need_x_posts",
+  "note": "请先用 x_keyword_search 获取帖子，再传入 posts 参数或调用 aggregate()",
+  "suggested_query": "(\"Monza\" OR \"Como 1907\") (preview OR prediction OR lineup OR injury) lang:en OR lang:zh",
+  "collected_at": "2026-12-05T11:15:18.487847+00:00"
+}

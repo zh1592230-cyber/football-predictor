@@ -1,0 +1,395 @@
+{
+  "date": "2026-12-04",
+  "generated_at": "2026-12-04T10:11:59.607699+00:00",
+  "model_version": "0.9.6",
+  "pipeline_version": "0.9.7",
+  "fixtures_count": 7,
+  "predictions_count": 5,
+  "predictions": [
+    {
+      "match": "Telstar vs Groningen",
+      "competition": "DED",
+      "utcDate": "2026-12-04T19:00:00Z",
+      "lambda": {
+        "home": 1.193,
+        "away": 1.208
+      },
+      "market_probs": {
+        "home": 0.3115,
+        "draw": 0.2529,
+        "away": 0.4356
+      },
+      "form": {
+        "home": "LWDLL",
+        "away": "DLLLD"
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.3301,
+          "draw": 0.3291,
+          "away": 0.3408
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.143
+          ],
+          [
+            "0-0",
+            0.1034
+          ],
+          [
+            "0-1",
+            0.0949
+          ],
+          [
+            "1-0",
+            0.0935
+          ],
+          [
+            "1-2",
+            0.0832
+          ],
+          [
+            "2-1",
+            0.0821
+          ]
+        ],
+        "confidence": "medium",
+        "context": "DED",
+        "stakes": "normal",
+        "version": "0.9.6",
+        "lambda": {
+          "home": 1.193,
+          "away": 1.208
+        }
+      }
+    },
+    {
+      "match": "Bayern vs SC Paderborn",
+      "competition": "BL1",
+      "utcDate": "2026-12-04T19:30:00Z",
+      "lambda": {
+        "home": 2.601,
+        "away": 0.4
+      },
+      "market_probs": {
+        "home": 0.8315,
+        "draw": 0.1035,
+        "away": 0.065
+      },
+      "form": {
+        "home": "WWDLD",
+        "away": "WDDLW"
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.6995,
+          "draw": 0.1661,
+          "away": 0.1344
+        },
+        "top_scores": [
+          [
+            "2-0",
+            0.1799
+          ],
+          [
+            "3-0",
+            0.1495
+          ],
+          [
+            "1-0",
+            0.1325
+          ],
+          [
+            "4-0",
+            0.0972
+          ],
+          [
+            "2-1",
+            0.069
+          ],
+          [
+            "1-1",
+            0.0611
+          ]
+        ],
+        "confidence": "medium",
+        "context": "BL1",
+        "stakes": "normal",
+        "version": "0.9.6",
+        "lambda": {
+          "home": 2.601,
+          "away": 0.4
+        }
+      }
+    },
+    {
+      "match": "Bologna vs Roma",
+      "competition": "SA",
+      "utcDate": "2026-12-04T19:45:00Z",
+      "lambda": {
+        "home": 1.175,
+        "away": 1.754
+      },
+      "market_probs": {
+        "home": 0.2119,
+        "draw": 0.2544,
+        "away": 0.5337
+      },
+      "form": {
+        "home": "WWWDD",
+        "away": "LWWDW"
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "in_form",
+      "prediction": {
+        "outcomes": {
+          "home": 0.2444,
+          "draw": 0.3152,
+          "away": 0.4404
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1261
+          ],
+          [
+            "1-2",
+            0.1008
+          ],
+          [
+            "0-2",
+            0.0852
+          ],
+          [
+            "0-1",
+            0.0851
+          ],
+          [
+            "2-1",
+            0.0675
+          ],
+          [
+            "0-0",
+            0.0674
+          ]
+        ],
+        "confidence": "medium",
+        "context": "SA",
+        "stakes": "in_form",
+        "version": "0.9.6",
+        "lambda": {
+          "home": 1.175,
+          "away": 1.754
+        }
+      }
+    },
+    {
+      "match": "Toulouse vs PSG",
+      "competition": "FL1",
+      "utcDate": "2026-12-04T19:45:00Z",
+      "lambda": {
+        "home": 0.82,
+        "away": 2.107
+      },
+      "market_probs": {
+        "home": 0.1466,
+        "draw": 0.1852,
+        "away": 0.6682
+      },
+      "form": {
+        "home": "DLWDW",
+        "away": "WWWDW"
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "in_form",
+      "prediction": {
+        "outcomes": {
+          "home": 0.1621,
+          "draw": 0.2758,
+          "away": 0.5621
+        },
+        "top_scores": [
+          [
+            "0-2",
+            0.1247
+          ],
+          [
+            "0-1",
+            0.1082
+          ],
+          [
+            "1-1",
+            0.1073
+          ],
+          [
+            "1-2",
+            0.1006
+          ],
+          [
+            "0-3",
+            0.0862
+          ],
+          [
+            "1-3",
+            0.0707
+          ]
+        ],
+        "confidence": "medium",
+        "context": "FL1",
+        "stakes": "in_form",
+        "version": "0.9.6",
+        "lambda": {
+          "home": 0.82,
+          "away": 2.107
+        }
+      }
+    },
+    {
+      "match": "Alavés vs Espanyol",
+      "competition": "PD",
+      "utcDate": "2026-12-04T20:00:00Z",
+      "lambda": {
+        "home": 1.855,
+        "away": 0.835
+      },
+      "market_probs": {
+        "home": 0.491,
+        "draw": 0.2782,
+        "away": 0.2309
+      },
+      "form": {
+        "home": "DLDWW",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.5101,
+          "draw": 0.3173,
+          "away": 0.1726
+        },
+        "top_scores": [
+          [
+            "2-0",
+            0.121
+          ],
+          [
+            "1-1",
+            0.1203
+          ],
+          [
+            "1-0",
+            0.119
+          ],
+          [
+            "2-1",
+            0.0995
+          ],
+          [
+            "0-0",
+            0.0817
+          ],
+          [
+            "3-0",
+            0.0737
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PD",
+        "stakes": "normal",
+        "version": "0.9.6",
+        "lambda": {
+          "home": 1.855,
+          "away": 0.835
+        }
+      }
+    }
+  ]
+}

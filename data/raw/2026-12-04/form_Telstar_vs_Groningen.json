@@ -1,0 +1,107 @@
+{
+  "home": {
+    "team_id": 1912,
+    "recent": [
+      {
+        "date": "2026-10-23",
+        "home": "Go Ahead",
+        "away": "Telstar",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-01",
+        "home": "Telstar",
+        "away": "Utrecht",
+        "score": "4-2",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-07",
+        "home": "Sittard",
+        "away": "Telstar",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Telstar",
+        "away": "Zwolle",
+        "score": "1-3",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Excelsior",
+        "away": "Telstar",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      }
+    ],
+    "form_string": "LWDLL",
+    "standing": {
+      "position": 16,
+      "points": 10,
+      "played": 14,
+      "gd": -10
+    }
+  },
+  "away": {
+    "team_id": 677,
+    "recent": [
+      {
+        "date": "2026-10-25",
+        "home": "NEC",
+        "away": "Groningen",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-01",
+        "home": "Groningen",
+        "away": "Sparta",
+        "score": "2-3",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-08",
+        "home": "AZ",
+        "away": "Groningen",
+        "score": "4-3",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Groningen",
+        "away": "Heerenveen",
+        "score": "1-3",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-27",
+        "home": "Groningen",
+        "away": "Willem II",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      }
+    ],
+    "form_string": "DLLLD",
+    "standing": {
+      "position": 11,
+      "points": 16,
+      "played": 14,
+      "gd": -1
+    }
+  },
+  "collected_at": "2026-12-04T10:11:52.695186+00:00"
+}

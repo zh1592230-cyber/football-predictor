@@ -1,0 +1,54 @@
+{
+  "home": {
+    "team_id": 718,
+    "recent": [
+      {
+        "date": "2026-10-23",
+        "home": "Go Ahead",
+        "away": "Telstar",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Cambuur",
+        "away": "Go Ahead",
+        "score": "4-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-07",
+        "home": "Excelsior",
+        "away": "Go Ahead",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-22",
+        "home": "Go Ahead",
+        "away": "Sittard",
+        "score": "0-1",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-28",
+        "home": "PSV",
+        "away": "Go Ahead",
+        "score": "4-0",
+        "result": "L",
+        "is_home": false
+      }
+    ],
+    "form_string": "WLWLL"
+  },
+  "away": {
+    "team_id": 666,
+    "recent": [],
+    "form_string": ""
+  },
+  "collected_at": "2026-12-06T10:12:32.833549+00:00"
+}

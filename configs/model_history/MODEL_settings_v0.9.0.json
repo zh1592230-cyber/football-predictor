@@ -1,0 +1,57 @@
+{
+  "version": "0.9.1",
+  "parent": "0.9.0",
+  "released": "2026-11-16",
+  "updated": "2026-11-16",
+  "summary": "TOP 比分校准强化：极端总进球衰减 + 大小球市场 reweight + 战意标签",
+  "upset_floor": 0.165,
+  "draw_protect": 1.20,
+  "base_rho": -0.12,
+  "international_variance_multiplier": 1.35,
+  "deep_favorite_odds": 1.25,
+  "deep_favorite_floor_extra": 0.025,
+  "deep_handicap_penalty": 0.05,
+  "confidence_high_threshold": 0.76,
+  "market_blend_weight": 0.25,
+  "elo_blend_weight": 0.15,
+  "totals_blend_weight": 0.30,
+  "extreme_total_decay": {
+    "domestic": {"6": 0.55, "7": 0.38, "8": 0.22},
+    "international": {"6": 0.42, "7": 0.28, "8": 0.15}
+  },
+  "deep_extreme_extra": 0.85,
+  "stakes_supported": [
+    "normal",
+    "must_win",
+    "already_qualified",
+    "already_out",
+    "dead_rubber",
+    "cup_lead",
+    "cup_trail"
+  ],
+  "league_draw_boost": {
+    "UNL": 1.25,
+    "FRIENDLY": 1.22,
+    "INT": 1.20,
+    "domestic": 1.0,
+    "continental": 1.05
+  },
+  "main_push_threshold": {
+    "domestic": 0.70,
+    "continental": 0.71,
+    "international": 0.73,
+    "UNL": 0.74,
+    "FRIENDLY": 0.74
+  },
+  "score_refinement": {
+    "high_score_decay": 0.85,
+    "extreme_score_decay": 0.70,
+    "low_score_boost": 1.10,
+    "extreme_total_enabled": true
+  },
+  "notes": [
+    "1. 极端总进球（≥6/7/8）额外衰减，国际赛更强，深盘再乘 0.85",
+    "2. market_totals={over_2.5, over_3.5} 以 0.30 权重 soft reweight score matrix",
+    "3. stakes 标签调整 λ 与 refinement：must_win 抬进攻，already_qualified/dead_rubber 压高比分"
+  ]
+}

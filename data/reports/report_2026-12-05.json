@@ -1,0 +1,703 @@
+{
+  "date": "2026-12-05",
+  "generated_at": "2026-12-05T11:15:25.589699+00:00",
+  "model_version": "0.9.7",
+  "pipeline_version": "0.9.7",
+  "fixtures_count": 42,
+  "predictions_count": 9,
+  "predictions": [
+    {
+      "match": "Chelsea vs Liverpool",
+      "competition": "PL",
+      "utcDate": "2026-12-05T12:30:00Z",
+      "lambda": {
+        "home": 1.176,
+        "away": 1.65
+      },
+      "market_probs": {
+        "home": 0.2839,
+        "draw": 0.2549,
+        "away": 0.4612
+      },
+      "form": {
+        "home": "WLLLW",
+        "away": "WWWDW"
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "in_form",
+      "prediction": {
+        "outcomes": {
+          "home": 0.2632,
+          "draw": 0.3482,
+          "away": 0.3886
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1403
+          ],
+          [
+            "1-2",
+            0.0974
+          ],
+          [
+            "0-1",
+            0.0921
+          ],
+          [
+            "0-2",
+            0.0849
+          ],
+          [
+            "0-0",
+            0.0763
+          ],
+          [
+            "2-1",
+            0.0701
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PL",
+        "stakes": "in_form",
+        "version": "0.9.7",
+        "lambda": {
+          "home": 1.176,
+          "away": 1.65
+        }
+      }
+    },
+    {
+      "match": "Santander vs Deportivo",
+      "competition": "PD",
+      "utcDate": "2026-12-05T13:00:00Z",
+      "lambda": {
+        "home": 1.815,
+        "away": 0.969
+      },
+      "market_probs": {
+        "home": 0.4163,
+        "draw": 0.2571,
+        "away": 0.3266
+      },
+      "form": {
+        "home": "WLWWW",
+        "away": "LWDLL"
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.464,
+          "draw": 0.3202,
+          "away": 0.2157
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1307
+          ],
+          [
+            "1-0",
+            0.1081
+          ],
+          [
+            "2-0",
+            0.1069
+          ],
+          [
+            "2-1",
+            0.1031
+          ],
+          [
+            "0-0",
+            0.0772
+          ],
+          [
+            "3-0",
+            0.061
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PD",
+        "stakes": "normal",
+        "version": "0.9.7",
+        "lambda": {
+          "home": 1.815,
+          "away": 0.969
+        }
+      }
+    },
+    {
+      "match": "Monza vs Como 1907",
+      "competition": "SA",
+      "utcDate": "2026-12-05T14:00:00Z",
+      "lambda": {
+        "home": 0.705,
+        "away": 2.109
+      },
+      "market_probs": {
+        "home": 0.1428,
+        "draw": 0.1994,
+        "away": 0.6578
+      },
+      "form": {
+        "home": "LLLWL",
+        "away": "WLWWW"
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.1516,
+          "draw": 0.2685,
+          "away": 0.5799
+        },
+        "top_scores": [
+          [
+            "0-2",
+            0.1397
+          ],
+          [
+            "0-1",
+            0.1253
+          ],
+          [
+            "1-1",
+            0.1083
+          ],
+          [
+            "1-2",
+            0.0982
+          ],
+          [
+            "0-3",
+            0.0932
+          ],
+          [
+            "0-0",
+            0.0739
+          ]
+        ],
+        "confidence": "medium",
+        "context": "SA",
+        "stakes": "normal",
+        "version": "0.9.7",
+        "lambda": {
+          "home": 0.705,
+          "away": 2.109
+        }
+      }
+    },
+    {
+      "match": "Freiburg vs Hoffenheim",
+      "competition": "BL1",
+      "utcDate": "2026-12-05T14:30:00Z",
+      "lambda": {
+        "home": 1.973,
+        "away": 0.795
+      },
+      "market_probs": {
+        "home": 0.5275,
+        "draw": 0.2365,
+        "away": 0.236
+      },
+      "form": {
+        "home": "LWWWD",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.5382,
+          "draw": 0.2984,
+          "away": 0.1635
+        },
+        "top_scores": [
+          [
+            "2-0",
+            0.1279
+          ],
+          [
+            "1-0",
+            0.1214
+          ],
+          [
+            "1-1",
+            0.118
+          ],
+          [
+            "2-1",
+            0.102
+          ],
+          [
+            "3-0",
+            0.0801
+          ],
+          [
+            "0-0",
+            0.0769
+          ]
+        ],
+        "confidence": "medium",
+        "context": "BL1",
+        "stakes": "normal",
+        "version": "0.9.7",
+        "lambda": {
+          "home": 1.973,
+          "away": 0.795
+        }
+      }
+    },
+    {
+      "match": "Union Berlin vs HSV",
+      "competition": "BL1",
+      "utcDate": "2026-12-05T14:30:00Z",
+      "lambda": {
+        "home": 1.518,
+        "away": 1.104
+      },
+      "market_probs": {
+        "home": 0.3854,
+        "draw": 0.2789,
+        "away": 0.3357
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.3999,
+          "draw": 0.3425,
+          "away": 0.2576
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1377
+          ],
+          [
+            "2-1",
+            0.1011
+          ],
+          [
+            "1-0",
+            0.0984
+          ],
+          [
+            "0-0",
+            0.0848
+          ],
+          [
+            "2-0",
+            0.0827
+          ],
+          [
+            "1-2",
+            0.0728
+          ]
+        ],
+        "confidence": "medium",
+        "context": "BL1",
+        "stakes": "normal",
+        "version": "0.9.7",
+        "lambda": {
+          "home": 1.518,
+          "away": 1.104
+        }
+      }
+    },
+    {
+      "match": "RB Leipzig vs Mainz",
+      "competition": "BL1",
+      "utcDate": "2026-12-05T14:30:00Z",
+      "lambda": {
+        "home": 2.005,
+        "away": 0.617
+      },
+      "market_probs": {
+        "home": 0.6147,
+        "draw": 0.2021,
+        "away": 0.1833
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.5896,
+          "draw": 0.2676,
+          "away": 0.1428
+        },
+        "top_scores": [
+          [
+            "2-0",
+            0.1451
+          ],
+          [
+            "1-0",
+            0.1382
+          ],
+          [
+            "1-1",
+            0.1022
+          ],
+          [
+            "3-0",
+            0.1016
+          ],
+          [
+            "2-1",
+            0.0989
+          ],
+          [
+            "0-0",
+            0.0819
+          ]
+        ],
+        "confidence": "medium",
+        "context": "BL1",
+        "stakes": "normal",
+        "version": "0.9.7",
+        "lambda": {
+          "home": 2.005,
+          "away": 0.617
+        }
+      }
+    },
+    {
+      "match": "Augsburg vs 1. FC Köln",
+      "competition": "BL1",
+      "utcDate": "2026-12-05T14:30:00Z",
+      "lambda": {
+        "home": 1.707,
+        "away": 0.915
+      },
+      "market_probs": {
+        "home": 0.4797,
+        "draw": 0.2384,
+        "away": 0.2819
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.4761,
+          "draw": 0.3191,
+          "away": 0.2048
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1305
+          ],
+          [
+            "1-0",
+            0.115
+          ],
+          [
+            "2-0",
+            0.1064
+          ],
+          [
+            "2-1",
+            0.1042
+          ],
+          [
+            "0-0",
+            0.0853
+          ],
+          [
+            "3-0",
+            0.0615
+          ]
+        ],
+        "confidence": "medium",
+        "context": "BL1",
+        "stakes": "normal",
+        "version": "0.9.7",
+        "lambda": {
+          "home": 1.707,
+          "away": 0.915
+        }
+      }
+    },
+    {
+      "match": "Bournemouth vs Hull City",
+      "competition": "PL",
+      "utcDate": "2026-12-05T15:00:00Z",
+      "lambda": {
+        "home": 2.196,
+        "away": 0.426
+      },
+      "market_probs": {
+        "home": 0.6962,
+        "draw": 0.1885,
+        "away": 0.1153
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.6289,
+          "draw": 0.2339,
+          "away": 0.1371
+        },
+        "top_scores": [
+          [
+            "2-0",
+            0.1717
+          ],
+          [
+            "1-0",
+            0.1525
+          ],
+          [
+            "3-0",
+            0.1365
+          ],
+          [
+            "2-1",
+            0.0838
+          ],
+          [
+            "0-0",
+            0.0785
+          ],
+          [
+            "1-1",
+            0.0763
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PL",
+        "stakes": "normal",
+        "version": "0.9.7",
+        "lambda": {
+          "home": 2.196,
+          "away": 0.426
+        }
+      }
+    },
+    {
+      "match": "Man United vs Coventry City",
+      "competition": "PL",
+      "utcDate": "2026-12-05T15:00:00Z",
+      "lambda": {
+        "home": 1.998,
+        "away": 0.624
+      },
+      "market_probs": {
+        "home": 0.608,
+        "draw": 0.2097,
+        "away": 0.1823
+      },
+      "form": {
+        "home": "",
+        "away": ""
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": []
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "prediction": {
+        "outcomes": {
+          "home": 0.5708,
+          "draw": 0.2865,
+          "away": 0.1427
+        },
+        "top_scores": [
+          [
+            "2-0",
+            0.1478
+          ],
+          [
+            "1-0",
+            0.1412
+          ],
+          [
+            "1-1",
+            0.1057
+          ],
+          [
+            "3-0",
+            0.0977
+          ],
+          [
+            "2-1",
+            0.0966
+          ],
+          [
+            "0-0",
+            0.0841
+          ]
+        ],
+        "confidence": "medium",
+        "context": "PL",
+        "stakes": "normal",
+        "version": "0.9.7",
+        "lambda": {
+          "home": 1.998,
+          "away": 0.624
+        }
+      }
+    }
+  ]
+}

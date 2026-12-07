@@ -1,56 +1,88 @@
-# Football Predictor v0.9.41
+# Football Predictor v0.9.8
 
-每日竞彩足球赛前分析工具。当前仓库提供可配置的数据适配器和明确标注的基线模型；**不内置赛程或 NowGoal 数据，也不代表已接入任何真实供应商**。未配置数据源时，实时入口会报出配置错误，不会把固定样例伪装成当日数据。
+赛前足球分析工具。当前版本用 Dixon–Coles 得分矩阵、Elo、市场融合和常见比分先验，输出 1X2 与比分概率。仓库同时保留 v0.9.41 的赛程适配器、结算和参数扫描，供已有脚本和测试继续使用。
 
-## 能力与边界
+这是研究与赛前复盘软件。报告记录概率和回测命中。
 
-- 通过 `FOOTBALL_SCHEDULE_URL` 拉取 JSON 赛程；可按日期缓存并报告数据来源、更新时间和缓存状态。
-- 通过 `FOOTBALL_ODDS_URL` 拉取 JSON 赔率；接口是通用适配器，并非 NowGoal 官方 API。请仅接入有权使用的稳定数据源。
-- 基于输入 xG（缺失时显式使用配置中的未校准基线；提供 xG 时按 `lambda_shrink` 向该基线收缩）计算 Poisson + Dixon–Coles 得分矩阵。
-- 可在 1X2 概率层融合去水市场概率；不从 1X2 赔率反推进球均值。
-- 结算预测与最终比分，计算 1X2 Brier 分数和 log loss；有足够的带标签样本时，可按时间切分扫描概率融合权重。
-- 不支持滚球条件预测。标记为 `live` 的比赛会跳过，避免将赛前模型误用于比赛进行中。
+## v0.9.8 模型
 
-提供方应返回赛程 JSON 数组，或 `{"matches": [...]}`。每场至少包含稳定 `match_id`、`home_team`、`away_team`、`status` 和带时区的 ISO-8601 `kickoff`；`status` 应为 `scheduled`、`live`、`finished`、`postponed` 或 `cancelled`，常见 `not_started`、`in_play`、`inplay`、`ft` 别名会归一化。空赛程、重复 ID、无效时间或只给一方 xG 都会报错，不解释成“确认无赛事”。可选联赛字段为 `league`。xG 的规范输入是嵌套对象 `prematch_xg: {"home": 1.4, "away": 0.9, "type": "prematch", "source": "licensed-provider-id", "generated_at": "2026-11-03T08:00:00Z"}`；扁平 `home_xg`/`away_xg` 仅作尚未核验来源的兼容输入，不能触发推荐。provider xG 仅在 `source` 位于配置 `xg_allowed_sources`、生成时间早于预测时间和开赛时间、且未超过 `xg_ttl_seconds` 时被视为可验证赛前数据。赛后实际 xG (`xg_type: postmatch_actual_xg`) 不可进入预测输入。赔率 JSON 对象应包含大于 1 的 `home`、`draw`、`away` 十进制赔率，以及带时区的 ISO-8601 `updated_at` 时间戳。需要认证时，可设置 `FOOTBALL_API_TOKEN` 环境变量；适配器会将其作为 HTTP Authorization 请求头发送。请勿提交密钥。
+生产参数：`configs/MODEL_settings_v0.9.8.json`。历史参数在 `configs/model_history/`。
 
-Dixon–Coles 使用此处的 rho 符号约定：`tau00=1-lambda_home*lambda_away*rho`、`tau01=1+lambda_home*rho`、`tau10=1+lambda_away*rho`、`tau11=1-rho`，仅校正 0-0、0-1、1-0、1-1。非法负校正会报错。得分矩阵仅计算 0 至 `max_goals`，并在该截断矩阵内归一化；`truncated_score_mass` 报告独立 Poisson 截断前的遗漏尾部质量。
+相对 v0.9.7 的主要参数变化：
 
-## 快速开始
+| 参数 | v0.9.7 | v0.9.8 |
+| --- | --- | --- |
+| `common_score_strength` | 0.22 | 0.27 |
+| `extreme_total_decay.domestic.6` | 0.58 | 0.62 |
 
-Python 3.10+，无必需的第三方运行依赖：
+同一份设置还把 `score_refinement.low_score_boost` 调到 1.12、`high_score_decay` 调到 0.85，并增加 `stakes=weakened`。核心引擎是 `src/predict.py`，流水线 `src/pipeline.py` 使用这份 v0.9.8 设置。
 
-```powershell
+## 环境变量
+
+密钥只从环境变量或 GitHub Actions secrets 读取。不要把密钥写进 `config/config.yaml`、`.env` 以外的文件，或提交记录。`.env.example` 只列出名称。
+
+| 变量 | 用途 |
+| --- | --- |
+| `THE_ODDS_API_KEY` | The Odds API，实时赔率。实时流水线必填 |
+| `FOOTBALL_DATA_API_KEY` | football-data.org，请求头 `X-Auth-Token`。实时流水线必填 |
+| `TELEGRAM_BOT_TOKEN` | 预留。当前构建不发送远程消息 |
+| `TELEGRAM_CHAT_ID` | 预留 |
+| `FEISHU_WEBHOOK_URL` | 预留 |
+| `FOOTBALL_SCHEDULE_URL` | 仅 v0.9.41 适配器 `scripts/run_today.py` |
+| `FOOTBALL_ODDS_URL` | 仅 v0.9.41 适配器，可选 |
+| `FOOTBALL_API_TOKEN` | 仅 v0.9.41 适配器的 Authorization 头，可选 |
+| `FOOTBALL_DATA_ROOT` | 测试或隔离运行时改写 `data/` 位置 |
+
+`config/config.yaml` 里的 `api.*.key` 会被忽略。
+
+## 本地运行
+
+Python 3.10+，运行时只用标准库。
+
+```bash
 pip install -r requirements.txt
+cp .env.example .env
+# 在 .env 中填写 THE_ODDS_API_KEY 与 FOOTBALL_DATA_API_KEY
+
+python -m src.pipeline
+python -m src.pipeline --date 2026-12-06
+python -m src.pipeline --date 2026-12-06 --offline
+python -m src.backtest.runner --sync --date 2026-12-06
+python -m src.backtest.runner --sync-recent
+python -m src.backtest.runner --weekly
+
+./run_daily.sh
+./run_daily.sh 2026-12-06 --offline
 ```
 
-配置环境变量 `FOOTBALL_SCHEDULE_URL` 后运行：
+`--offline` 只读取 `data/raw/<date>/fixtures.json` 和 `odds.json`，不访问外部 API。仓库里带有 2026-12-01 至 2026-12-06 的原始快照和当时的报告。缺少任一实时采集密钥时，`./run_daily.sh` 跳过现场采集，仍会把已有赛果写入结果库并刷新回测，退出码为 0。
 
-```powershell
-python scripts/run_today.py
-python scripts/run_today.py --recommend
-python scripts/run_today.py --date 2026-11-01 --leagues PL,PD
+伤停覆盖文件：`data/raw/<date>/injury_override_<Home>_vs_<Away>.json`。手工赛果：`data/raw/<date>/results_override.json`，由结果采集写入 `data/results/<date>.json`。
+
+## 赛果与回测
+
+终场比分只从 `data/results/YYYY-MM-DD.json` 进入回测。采集步骤会：
+
+1. 读入手工 `results_override.json`（延期、取消、没有比分的记录会留下，但不算终场样本）。
+2. 若环境里有 `FOOTBALL_DATA_API_KEY`，再请求 football-data.org 的 `FINISHED` 比赛。官方终场比分优先于手工记录。没有这个变量时不发请求，已保存的比分保留。
+3. 用同一份结果库重算 `data/reports/backtest_YYYY-MM-DD.json`，并按 ISO 周重写 `weekly_summary_YYYY-Www.md`。
+
+因此日回测和周回测的场次数、命中数一致。2026-12-01 至 2026-12-06 属于 ISO 周 `2026-W49`。早先用 `%W` 写成的 `weekly_summary_2026-W48.md` 停在 12 月 4 日的部分样本上，不能当作这几天的汇总。
+
+v0.9.41 的 `scripts/run_backtest.py` 仍结算调用方提供的预测文件和结果文件。结果库里带 `match_id` 的终场记录可以经 `to_settlement_results()` 转成它要的 `match_id` / `home_goals` / `away_goals`。
+
+## v0.9.41 适配器
+
+`scripts/run_today.py`、`scripts/run_backtest.py`、`scripts/run_backtest_report.py` 和 `scripts/scan_params.py` 仍对应 `configs/params_v0941.json` 与 `src/model/`。未设置 `FOOTBALL_SCHEDULE_URL` 时，今日入口会报配置错误，不会把样例伪装成当日赛程。`FOOTBALL_PREDICTOR_DEMO=1` 只读取本地 `data/samples/`，样例结果标记为 `demo`。
+
+```bash
+python scripts/run_today.py --date 2026-11-08
 python scripts/run_today.py --test-schedule
-python scripts/run_today.py --test-schedule --no-cache
+python -m unittest discover -s tests -v
 ```
 
-若 URL 含 `{date}`，请求时会替换为 `YYYY-MM-DD`；否则适配器会添加 `date` 查询参数。赔率 URL 可含 `{match_id}`，或由适配器添加 `match_id` 查询参数。两种 URL 都可用 `FOOTBALL_PREDICTOR_DEMO=1` 启用本地 `data/samples/schedule_YYYY-MM-DD.json` 样例模式；该模式不请求供应商，且没有内置样例数据。样例结果会标记为 `demo`，不得用于实时决策。
+Dixon–Coles 在 v0.9.41 模块中的符号约定不变：`tau00=1-lambda_home*lambda_away*rho`、`tau01=1+lambda_home*rho`、`tau10=1+lambda_away*rho`、`tau11=1-rho`。标记为 `live` 的比赛会跳过。
 
-`--no-cache` 跳过赛程缓存读取并请求配置的数据源（成功后仍更新缓存）。`--test-schedule` 只检查赛程并打印来源、更新时间、新鲜度和场次数；获取错误返回退出码 2，过期缓存、demo fixture 或零场返回非零退出码。Demo fixture 会明确报告 `source=demo_fixture` / `freshness=demo`，不是实时源连通性证明。未配置 `FOOTBALL_SCHEDULE_URL` 且无可用缓存时，今日预测和赛程检查均明确失败，不会伪称成功。没有 `FOOTBALL_ODDS_URL` 时预测会标记赔率未配置并仅输出模型概率，不含赔率融合。
+## 自动化
 
-常用配置位于 `configs/params_v0941.json`。其中 0.9.41 参数和联赛 `home_boost` 是用户提供的初始参考值，未声称经过本项目回测验证；当前模型仅使用明确说明的 Poisson/DC 参数、基线 xG、最大进球范围和融合权重。`lambda_shrink` 是 match xG 向配置基线的收缩权重，联赛 `home_boost` 只调整该主场基线，不代表模型已校准。预测结果会在 `xg_source` 和 `expected_goals.metadata` 标记来源、时间和新鲜度。推荐只对配置允许且新鲜、开赛前生成的 provider xG 开启，并仍需达到置信度阈值；基线/未验证 xG 不产生推荐，`allow_baseline_recommend` 不会绕过这一数据来源门槛。用户提供的演示赛程/比分样例仅用于契约测试，未写入真实赛程数据，也未用于训练或参数扫描。历史结果只用于结算；生成历史赛前预测时，特征必须在该场 kickoff 前可用，不能把赛后比分或实际 xG 输入预测模型。
-
-## 回测与权重扫描
-
-结算输入 JSON 格式为 `[{"match_id":"...","home_goals":1,"away_goals":0}]`。预测文件应是每日脚本生成的 JSON 数组。结算报告保留模型/市场概率，可在有足够样本及赔率记录时直接用于权重扫描：
-
-```powershell
-python scripts/run_backtest.py --predictions data/daily/predictions_2026-11-01.json --results data/samples/results.json
-python scripts/run_backtest_report.py --predictions data/daily/predictions_2026-11-01.json --results data/samples/results.json
-python scripts/scan_params.py --input data/samples/labeled_predictions.json
-```
-
-`run_backtest_report.py` writes a new timestamped folder under `data/reports/` with JSON and Markdown outputs; it does not overwrite input predictions/results and never updates parameters. It requires a one-to-one `match_id` match and each prediction must include timezone-aware `kickoff` and `generated_at` with generation strictly before kickoff; score fields in a prediction are rejected as target leakage. Brier/log loss and calibration are descriptive. Calibration bins are one-vs-rest and separated by outcome. Model-vs-market deltas use only matches with both forecasts. Small samples are prominently warned and must not be interpreted as reliable performance.
-
-扫描文件中的每条历史记录必须包含 `match_id`、`date`、`model_probabilities`、`market_probabilities` 和 `actual_outcome`（`home`、`draw` 或 `away`）；可以是该记录数组，也可以是结算报告的 `matches` 数组。扫描按日期排序，使用前 70% 选择融合权重、后 30% 验证；训练或验证样本不足时明确报错，不修改参数文件。得分适用于所提供的带标签样本，不等同于前瞻性能保证。
-
-`src/data/schedule.py` 和 `src/data/nowgoal.py` 说明了供应商响应契约；没有凭据或稳定供应商时请勿将适配器名称理解为官方集成。当前不抓取网站、不绕过访问控制，也不提供滚球比分、分钟或红牌条件模型。
+定时与手动步骤见 [AUTOMATION.md](AUTOMATION.md)。GitHub Actions 的 `daily-jingcai` 调用 `python -m src.pipeline`。定时触发在 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 缺失时跳过并成功结束；手动运行可以选择 offline，或在密钥缺失且未选 offline 时失败。

@@ -219,12 +219,12 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Local data and generated predictions; keep curated samples/results trackable.
+# Local data and generated predictions. Bundled data/raw and data/reports stay tracked.
 /data/cache/*
 !/data/cache/.gitkeep
 /data/daily/*
 !/data/daily/.gitkeep
-/data/reports/*
-!/data/reports/.gitkeep
+/data/logs/
+/logs/
 .env.*
 !.env.example

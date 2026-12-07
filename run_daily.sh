@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 本地每日竞彩（与 GitHub Actions 对齐）
+# Local daily pre-match run. Aligns with .github/workflows/daily_jingcai.yml.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
@@ -15,9 +15,46 @@ if [ -f .env ]; then
   set +a
 fi
 
-DAY="${1:-$(TZ=Asia/Shanghai date +%F)}"
-mkdir -p data/daily data/logs data/reports
+OFFLINE=0
+EXPLICIT_DAY=0
+DAY=""
+for arg in "$@"; do
+  case "$arg" in
+    --offline)
+      OFFLINE=1
+      ;;
+    *)
+      if [ -n "$DAY" ]; then
+        echo "Unexpected argument: $arg" >&2
+        exit 2
+      fi
+      DAY="$arg"
+      EXPLICIT_DAY=1
+      ;;
+  esac
+done
 
-echo "==== $(date -Is) run_today date=$DAY ===="
-python scripts/run_today.py --date "$DAY" --no-cache "$@" 2>&1 | tee "data/logs/run_today_${DAY}.log"
+DAY="${DAY:-$(TZ=Asia/Shanghai date +%F)}"
+mkdir -p data/logs
+
+if [ "$OFFLINE" -eq 1 ]; then
+  echo "==== $(date -Is) pipeline offline date=$DAY ===="
+  python -m src.pipeline --date "$DAY" --offline 2>&1 | tee "data/logs/pipeline_${DAY}.log"
+elif [ -z "${THE_ODDS_API_KEY:-}" ] || [ -z "${FOOTBALL_DATA_API_KEY:-}" ]; then
+  echo "Skipping live pipeline: THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset."
+else
+  echo "==== $(date -Is) pipeline date=$DAY ===="
+  python -m src.pipeline --date "$DAY" 2>&1 | tee "data/logs/pipeline_${DAY}.log"
+fi
+
+if [ "$EXPLICIT_DAY" -eq 1 ]; then
+  SYNC_ARGS=(--sync --date "$DAY")
+else
+  SYNC_ARGS=(--sync-recent)
+fi
+if [ "$OFFLINE" -eq 1 ]; then
+  SYNC_ARGS+=(--no-network)
+fi
+echo "==== $(date -Is) results sync ===="
+python -m src.backtest.runner "${SYNC_ARGS[@]}"
 echo "==== done ===="

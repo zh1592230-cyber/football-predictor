@@ -1,0 +1,22 @@
+{
+  "home": {
+    "out": [],
+    "doubtful": [],
+    "predicted_xi": [],
+    "key_absences": [],
+    "note": "暂无自动伤停源，请使用 injury_override_*.json 手动补充或后续接入 Sofascore"
+  },
+  "away": {
+    "out": [],
+    "doubtful": [],
+    "predicted_xi": [],
+    "key_absences": [],
+    "note": "暂无自动伤停源，请使用 injury_override_*.json 手动补充或后续接入 Sofascore"
+  },
+  "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+  "source": "placeholder_v0.9.7",
+  "collected_at": "2026-12-06T10:12:34.320865+00:00",
+  "status": "placeholder",
+  "match": "Ajax vs Utrecht",
+  "competition": "DED"
+}

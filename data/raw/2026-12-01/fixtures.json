@@ -1,0 +1,30 @@
+{
+  "target_date": "2026-12-01",
+  "collected_at": "2026-12-01T04:49:32.568721+00:00",
+  "count": 1,
+  "matches": [
+    {
+      "id": 560668,
+      "utcDate": "2026-12-01T20:00:00Z",
+      "status": "TIMED",
+      "matchday": 13,
+      "competition": {
+        "id": 2021,
+        "name": "Premier League",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 1076,
+        "name": "Coventry City FC",
+        "shortName": "Coventry City",
+        "tla": "COV"
+      },
+      "awayTeam": {
+        "id": 349,
+        "name": "Ipswich Town FC",
+        "shortName": "Ipswich Town",
+        "tla": "IPS"
+      }
+    }
+  ]
+}

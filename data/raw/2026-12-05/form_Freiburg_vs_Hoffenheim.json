@@ -1,0 +1,54 @@
+{
+  "home": {
+    "team_id": 17,
+    "recent": [
+      {
+        "date": "2026-10-25",
+        "home": "Freiburg",
+        "away": "Bayern",
+        "score": "1-3",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Augsburg",
+        "away": "Freiburg",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-08",
+        "home": "Freiburg",
+        "away": "Union Berlin",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Elversberg",
+        "away": "Freiburg",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Freiburg",
+        "away": "RB Leipzig",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      }
+    ],
+    "form_string": "LWWWD"
+  },
+  "away": {
+    "team_id": 2,
+    "recent": [],
+    "form_string": ""
+  },
+  "collected_at": "2026-12-05T11:15:19.522400+00:00"
+}

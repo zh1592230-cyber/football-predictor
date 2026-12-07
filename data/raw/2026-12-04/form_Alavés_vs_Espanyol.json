@@ -1,0 +1,66 @@
+{
+  "home": {
+    "team_id": 263,
+    "recent": [
+      {
+        "date": "2026-10-23",
+        "home": "Alavés",
+        "away": "Málaga",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Barça",
+        "away": "Alavés",
+        "score": "6-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-06",
+        "home": "Sevilla FC",
+        "away": "Alavés",
+        "score": "0-0",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Alavés",
+        "away": "Deportivo",
+        "score": "3-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Real Madrid",
+        "away": "Alavés",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      }
+    ],
+    "form_string": "DLDWW",
+    "standing": {
+      "position": 9,
+      "points": 19,
+      "played": 14,
+      "gd": 1
+    }
+  },
+  "away": {
+    "team_id": 80,
+    "recent": [],
+    "form_string": "",
+    "standing": {
+      "position": 11,
+      "points": 16,
+      "played": 14,
+      "gd": 0
+    }
+  },
+  "collected_at": "2026-12-04T10:11:57.826533+00:00"
+}

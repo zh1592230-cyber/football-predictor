@@ -1,0 +1,11 @@
+📊 竞彩赛前报告 2026-12-04
+模型: 0.9.6 | 流水线: 0.9.7
+共预测 5 场
+
+• Telstar vs Groningen (DED) → away 34% [medium] normal
+• Bayern vs SC Paderborn (BL1) → home 70% [medium] normal
+• Bologna vs Roma (SA) → away 44% [medium] in_form
+• Toulouse vs PSG (FL1) → away 56% [medium] in_form
+• Alavés vs Espanyol (PD) → home 51% [medium] normal
+
+生成于 2026-12-04T10:11:59.607699+00:00

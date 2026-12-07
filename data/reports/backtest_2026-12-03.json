@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "status": "completed",
+  "total_predictions": 0,
+  "evaluated": 0,
+  "hit_1x2": 0,
+  "hit_score_top3": 0,
+  "hit_rate": 0,
+  "results_file": "data/results/2026-12-03.json",
+  "final_results": 0,
+  "evaluations": [],
+  "generated_at": "2026-12-07T04:49:13.018211+00:00"
+}

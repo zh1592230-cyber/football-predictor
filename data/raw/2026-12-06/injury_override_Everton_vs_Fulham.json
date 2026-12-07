@@ -1,0 +1,33 @@
+{
+  "home": {
+    "out": [
+      "James Tarkowski",
+      "Christian Norgaard"
+    ],
+    "doubtful": [],
+    "key_absences": [
+      "James Tarkowski"
+    ],
+    "note": "Manual override from web sources (Sports Mole / Stats Zone / Flashscore) 2026-12-06"
+  },
+  "away": {
+    "out": [
+      "Joachim Andersen",
+      "Emile Smith Rowe",
+      "Oscar Bobb",
+      "Benjamin Lecomte"
+    ],
+    "doubtful": [],
+    "key_absences": [
+      "Joachim Andersen",
+      "Emile Smith Rowe"
+    ],
+    "note": "Manual override from web sources 2026-12-06"
+  },
+  "impact_summary": "Everton missing captain Tarkowski (suspension) and Norgaard; Fulham missing Andersen and Smith Rowe. Both sides weakened.",
+  "source": "manual_override_web",
+  "status": "override",
+  "match": "Everton vs vs vs Fulham",
+  "collected_at": "2026-12-06T07:51:55.014350+00:00",
+  "stakes_hint": "weakened"
+}

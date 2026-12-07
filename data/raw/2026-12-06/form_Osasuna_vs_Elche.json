@@ -1,0 +1,107 @@
+{
+  "home": {
+    "team_id": 79,
+    "recent": [
+      {
+        "date": "2026-10-26",
+        "home": "Sevilla FC",
+        "away": "Osasuna",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-02",
+        "home": "Deportivo",
+        "away": "Osasuna",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-07",
+        "home": "Osasuna",
+        "away": "Athletic",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-22",
+        "home": "Osasuna",
+        "away": "Málaga",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Valencia",
+        "away": "Osasuna",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      }
+    ],
+    "form_string": "LLDWD",
+    "standing": {
+      "position": 14,
+      "points": 16,
+      "played": 14,
+      "gd": -10
+    }
+  },
+  "away": {
+    "team_id": 285,
+    "recent": [
+      {
+        "date": "2026-10-24",
+        "home": "Rayo Vallecano",
+        "away": "Elche",
+        "score": "0-3",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-01",
+        "home": "Elche",
+        "away": "Valencia",
+        "score": "0-1",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-08",
+        "home": "Elche",
+        "away": "Real Betis",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-23",
+        "home": "Levante",
+        "away": "Elche",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Elche",
+        "away": "Atleti",
+        "score": "2-3",
+        "result": "L",
+        "is_home": true
+      }
+    ],
+    "form_string": "WLLDL",
+    "standing": {
+      "position": 19,
+      "points": 11,
+      "played": 14,
+      "gd": -7
+    }
+  },
+  "collected_at": "2026-12-06T10:12:31.382137+00:00"
+}

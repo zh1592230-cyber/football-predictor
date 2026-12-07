@@ -1,0 +1,172 @@
+"""Non-secret project configuration for the v0.9.8 pipeline.
+
+API credentials are read only from environment variables. Values under
+``api.*.key`` in ``config/config.yaml`` are ignored so a key cannot be
+picked up from the repository.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+from src.config import BASE_DIR
+
+CONFIG_PATH = BASE_DIR / "config" / "config.yaml"
+PRODUCTION_SETTINGS_PATH = BASE_DIR / "configs" / "MODEL_settings_v0.9.8.json"
+
+ODDS_API_KEY_ENV = "THE_ODDS_API_KEY"
+FOOTBALL_DATA_KEY_ENV = "FOOTBALL_DATA_API_KEY"
+TELEGRAM_BOT_TOKEN_ENV = "TELEGRAM_BOT_TOKEN"
+TELEGRAM_CHAT_ID_ENV = "TELEGRAM_CHAT_ID"
+FEISHU_WEBHOOK_ENV = "FEISHU_WEBHOOK_URL"
+
+PIPELINE_VERSION = "0.9.8"
+MODEL_VERSION = "0.9.8"
+
+
+class MissingApiCredentials(RuntimeError):
+    """A live collector was called without its required environment variable."""
+
+
+def _strip_comment(value: str) -> str:
+    in_single = False
+    in_double = False
+    for index, char in enumerate(value):
+        if char == "'" and not in_double:
+            in_single = not in_single
+        elif char == '"' and not in_single:
+            in_double = not in_double
+        elif char == "#" and not in_single and not in_double:
+            return value[:index].strip()
+    return value.strip()
+
+
+def _scalar(value: str) -> Any:
+    value = _strip_comment(value)
+    if not value:
+        return ""
+    if (value.startswith('"') and value.endswith('"')) or (
+        value.startswith("'") and value.endswith("'")
+    ):
+        return value[1:-1]
+    lowered = value.lower()
+    if lowered == "true":
+        return True
+    if lowered == "false":
+        return False
+    if lowered in {"null", "~"}:
+        return None
+    try:
+        if any(char in value for char in (".", "e", "E")):
+            return float(value)
+        return int(value)
+    except ValueError:
+        return value
+
+
+def _indent(line: str) -> int:
+    return len(line) - len(line.lstrip(" "))
+
+
+def _parse_list(lines: list[str], index: int, indent: int) -> tuple[list[Any], int]:
+    items: list[Any] = []
+    while index < len(lines):
+        line = lines[index]
+        if _indent(line) < indent:
+            break
+        content = line.strip()
+        if not content.startswith("- "):
+            break
+        items.append(_scalar(content[2:]))
+        index += 1
+    return items, index
+
+
+def _parse_block(lines: list[str], index: int, indent: int) -> tuple[dict[str, Any], int]:
+    mapping: dict[str, Any] = {}
+    while index < len(lines):
+        line = lines[index]
+        if _indent(line) < indent:
+            break
+        if _indent(line) > indent:
+            raise ValueError(f"Unexpected indent in config: {line.strip()}")
+        content = line.strip()
+        if content.startswith("- "):
+            break
+        key, separator, rest = content.partition(":")
+        if not separator:
+            raise ValueError(f"Invalid config line: {content}")
+        key = key.strip()
+        rest = _strip_comment(rest.strip())
+        index += 1
+        if rest == "":
+            if index < len(lines) and _indent(lines[index]) > indent:
+                child_indent = _indent(lines[index])
+                if lines[index].strip().startswith("- "):
+                    child, index = _parse_list(lines, index, child_indent)
+                else:
+                    child, index = _parse_block(lines, index, child_indent)
+                mapping[key] = child
+            else:
+                mapping[key] = ""
+        else:
+            mapping[key] = _scalar(rest)
+    return mapping, index
+
+
+def load_yaml_mapping(path: Path) -> dict[str, Any]:
+    """Parse the small nested mapping used by config/config.yaml."""
+    lines: list[str] = []
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        lines.append(raw.rstrip())
+    if not lines:
+        return {}
+    parsed, index = _parse_block(lines, 0, _indent(lines[0]))
+    if index != len(lines):
+        raise ValueError(f"Could not parse all of {path}")
+    if not isinstance(parsed, dict):
+        raise ValueError(f"{path} must contain a mapping")
+    return parsed
+
+
+def load_project_config(path: Path | None = None) -> dict[str, Any]:
+    """Return project config with API keys taken from the environment."""
+    config_path = path or CONFIG_PATH
+    raw: dict[str, Any] = load_yaml_mapping(config_path) if config_path.is_file() else {}
+    api = raw.setdefault("api", {})
+    if not isinstance(api, dict):
+        api = {}
+        raw["api"] = api
+    odds = api.setdefault("the_odds_api", {})
+    football = api.setdefault("football_data", {})
+    if not isinstance(odds, dict):
+        odds = {}
+        api["the_odds_api"] = odds
+    if not isinstance(football, dict):
+        football = {}
+        api["football_data"] = football
+    odds.pop("key", None)
+    football.pop("key", None)
+    odds["key"] = os.environ.get(ODDS_API_KEY_ENV, "")
+    football["key"] = os.environ.get(FOOTBALL_DATA_KEY_ENV, "")
+    odds.setdefault("base_url", "https://api.the-odds-api.com/v4")
+    odds.setdefault("regions", "eu,uk")
+    odds.setdefault("markets", "h2h,totals")
+    odds.setdefault("odds_format", "decimal")
+    football.setdefault("base_url", "https://api.football-data.org/v4")
+    model = raw.setdefault("model", {})
+    if isinstance(model, dict):
+        model.setdefault("settings_file", "configs/MODEL_settings_v0.9.8.json")
+    return raw
+
+
+def require_env(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise MissingApiCredentials(f"{name} is not set")
+    return value

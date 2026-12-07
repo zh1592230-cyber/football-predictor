@@ -1,0 +1,13 @@
+{
+  "home": {
+    "team_id": 67,
+    "recent": [],
+    "form_string": ""
+  },
+  "away": {
+    "team_id": 71,
+    "recent": [],
+    "form_string": ""
+  },
+  "collected_at": "2026-12-06T10:12:34.956520+00:00"
+}

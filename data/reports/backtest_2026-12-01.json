@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-01",
+  "status": "completed",
+  "total_predictions": 1,
+  "evaluated": 1,
+  "hit_1x2": 1,
+  "hit_score_top3": 0,
+  "hit_rate": 1.0,
+  "results_file": "data/results/2026-12-01.json",
+  "final_results": 1,
+  "evaluations": [
+    {
+      "match": "Coventry City vs Ipswich Town",
+      "predicted_best": "home",
+      "predicted_prob": 0.4126,
+      "actual_score": "2-0",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": false,
+      "stakes": null,
+      "confidence": "medium",
+      "result_source": "override"
+    }
+  ],
+  "generated_at": "2026-12-07T04:49:12.944851+00:00"
+}

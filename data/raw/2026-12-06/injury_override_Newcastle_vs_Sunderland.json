@@ -1,0 +1,30 @@
+{
+  "home": {
+    "out": [
+      "Ewen Jaouen"
+    ],
+    "doubtful": [],
+    "key_absences": [],
+    "note": "Manual override from web sources (Sports Mole / Stats Zone / Flashscore) 2026-12-06"
+  },
+  "away": {
+    "out": [
+      "Enzo Le Fee",
+      "Thomas Meunier",
+      "Daniel Ballard",
+      "Romaine Mundle"
+    ],
+    "doubtful": [],
+    "key_absences": [
+      "Enzo Le Fee",
+      "Thomas Meunier"
+    ],
+    "note": "Manual override from web sources 2026-12-06"
+  },
+  "impact_summary": "Sunderland missing key attackers (Le Fee, Meunier suspended, Ballard, Mundle); Newcastle nearly full strength (only young GK out). Stakes=weakened for away.",
+  "source": "manual_override_web",
+  "status": "override",
+  "match": "Newcastle vs vs vs Sunderland",
+  "collected_at": "2026-12-06T07:51:55.014155+00:00",
+  "stakes_hint": "weakened"
+}

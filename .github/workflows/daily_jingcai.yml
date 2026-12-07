@@ -1,8 +1,13 @@
-# 每日竞彩预测 — 北京时间 08:00（UTC 00:00）
-# Secrets（仓库 Settings → Secrets and variables → Actions）:
-#   FOOTBALL_SCHEDULE_URL  必填：赛程 JSON 接口（可含 {date}）
-#   FOOTBALL_ODDS_URL      可选：赔率 JSON 接口（可含 {match_id}）
-#   FOOTBALL_API_TOKEN     可选：HTTP Authorization
+# 赛前分析 — 北京时间 08:00（UTC 00:00）
+# 2026-11-09 至 2026-12-06 的定时任务全部失败：cron 不会打开手动 demo，
+# 旧赛程地址密钥又是空的，步骤以 exit 1 结束。
+# v0.9.8 改为读取 THE_ODDS_API_KEY 与 FOOTBALL_DATA_API_KEY。
+# 定时触发在任一密钥缺失时以成功状态跳过，避免每日失败邮件。
+# 手动运行仍可选择 offline，或在密钥齐全时走实时采集。
+#
+# Secrets（Settings → Secrets and variables → Actions）:
+#   THE_ODDS_API_KEY        实时赔率（The Odds API）
+#   FOOTBALL_DATA_API_KEY   赛程与战绩（football-data.org，请求头 X-Auth-Token）
 name: daily-jingcai
 
 on:
@@ -11,15 +16,11 @@ on:
   workflow_dispatch:
     inputs:
       date:
-        description: "预测日期 YYYY-MM-DD（默认北京时区今天）"
+        description: "分析日期 YYYY-MM-DD（默认北京时间今天）"
         required: false
         default: ""
-      recommend_only:
-        description: "仅输出达到置信阈值的推荐场"
-        type: boolean
-        default: false
-      demo:
-        description: "演示模式（FOOTBALL_PREDICTOR_DEMO=1，需有 data/samples）"
+      offline:
+        description: "离线模式：只读取 data/raw 下已有赛程和赔率，不访问外部 API"
         type: boolean
         default: false
 
@@ -27,7 +28,7 @@ permissions:
   contents: read
 
 jobs:
-  predict:
+  analyze:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -55,58 +56,100 @@ jobs:
           echo "day=$DAY" >> "$GITHUB_OUTPUT"
           echo "Beijing day: $DAY"
 
-      - name: Run daily prediction
+      - name: Decide whether required secrets are present
+        id: gate
         env:
-          FOOTBALL_SCHEDULE_URL: ${{ secrets.FOOTBALL_SCHEDULE_URL }}
-          FOOTBALL_ODDS_URL: ${{ secrets.FOOTBALL_ODDS_URL }}
-          FOOTBALL_API_TOKEN: ${{ secrets.FOOTBALL_API_TOKEN }}
-          FOOTBALL_PREDICTOR_DEMO: ${{ inputs.demo == true && '1' || '' }}
+          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+          FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
         run: |
+          set -euo pipefail
+          if [ "${{ inputs.offline }}" = "true" ]; then
+            echo "mode=offline" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "${THE_ODDS_API_KEY}" ] && [ -n "${FOOTBALL_DATA_API_KEY}" ]; then
+            echo "mode=live" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "Scheduled run skipped: THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset."
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::error::Set secrets THE_ODDS_API_KEY and FOOTBALL_DATA_API_KEY, or rerun with offline enabled."
+          exit 1
+
+      - name: Run v0.9.8 pipeline
+        if: steps.gate.outputs.mode != 'skip'
+        env:
+          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+          FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+        run: |
+          set -euo pipefail
           DAY="${{ steps.day.outputs.day }}"
-          mkdir -p data/daily data/logs data/reports
-
-          if [ -z "$FOOTBALL_SCHEDULE_URL" ] && [ "$FOOTBALL_PREDICTOR_DEMO" != "1" ]; then
-            echo "::error::请配置 Secret FOOTBALL_SCHEDULE_URL，或手动运行时勾选 demo"
-            exit 1
-          fi
-
+          mkdir -p data/logs
           EXTRA=""
-          if [ "${{ inputs.recommend_only }}" = "true" ]; then
-            EXTRA="--recommend"
+          if [ "${{ steps.gate.outputs.mode }}" = "offline" ]; then
+            EXTRA="--offline"
           fi
-
-          set +e
-          python scripts/run_today.py --date "$DAY" --no-cache $EXTRA \
-            2>&1 | tee "data/logs/run_today_${DAY}.log"
-          CODE=${PIPESTATUS[0]}
-          set -e
-          exit $CODE
+          python -m src.pipeline --date "$DAY" $EXTRA \
+            2>&1 | tee "data/logs/pipeline_${DAY}.log"
 
       - name: Upload artifacts
-        if: always()
+        if: steps.gate.outputs.mode != 'skip'
         uses: actions/upload-artifact@v4
         with:
           name: jingcai-${{ steps.day.outputs.day }}
           path: |
-            data/daily/**
             data/logs/**
-            data/reports/**
+            data/reports/report_${{ steps.day.outputs.day }}.*
+            data/reports/push_${{ steps.day.outputs.day }}.txt
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 14
 
       - name: Summary
         if: always()
         run: |
+          MODE="${{ steps.gate.outputs.mode }}"
           DAY="${{ steps.day.outputs.day }}"
           {
-            echo "## 竞彩日报 ${DAY}"
+            echo "## 赛前分析 ${DAY}"
             echo ""
-            echo "- 日志: \`data/logs/run_today_${DAY}.log\`"
-            echo "- 预测输出目录: \`data/daily/\`"
-            if [ -f "data/logs/run_today_${DAY}.log" ]; then
+            echo "- mode: ${MODE:-unknown}"
+            if [ "$MODE" = "skip" ]; then
+              echo "- scheduled run skipped because THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset"
+            fi
+            if [ -f "data/logs/pipeline_${DAY}.log" ]; then
               echo ""
               echo '```'
-              tail -n 60 "data/logs/run_today_${DAY}.log"
+              tail -n 40 "data/logs/pipeline_${DAY}.log"
               echo '```'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect final scores and refresh backtests
+        env:
+          FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+        run: |
+          set -euo pipefail
+          EXTRA=""
+          if [ "${{ inputs.offline }}" = "true" ]; then
+            EXTRA="--no-network"
+          fi
+          if [ -n "${{ inputs.date }}" ]; then
+            python -m src.backtest.runner --sync --date "${{ inputs.date }}" $EXTRA
+          else
+            python -m src.backtest.runner --sync-recent $EXTRA
+          fi

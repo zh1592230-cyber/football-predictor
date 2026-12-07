@@ -1,0 +1,107 @@
+{
+  "home": {
+    "team_id": 673,
+    "recent": [
+      {
+        "date": "2026-10-24",
+        "home": "Den Haag",
+        "away": "Heerenveen",
+        "score": "2-3",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Heerenveen",
+        "away": "NEC",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-08",
+        "home": "Heerenveen",
+        "away": "Feyenoord",
+        "score": "5-3",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Groningen",
+        "away": "Heerenveen",
+        "score": "1-3",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Sittard",
+        "away": "Heerenveen",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      }
+    ],
+    "form_string": "WWWWW",
+    "standing": {
+      "position": 5,
+      "points": 27,
+      "played": 14,
+      "gd": 11
+    }
+  },
+  "away": {
+    "team_id": 1909,
+    "recent": [
+      {
+        "date": "2026-10-24",
+        "home": "Willem II",
+        "away": "Cambuur",
+        "score": "1-6",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-10-31",
+        "home": "Cambuur",
+        "away": "Go Ahead",
+        "score": "4-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-08",
+        "home": "Cambuur",
+        "away": "PSV",
+        "score": "2-5",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Utrecht",
+        "away": "Cambuur",
+        "score": "2-3",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Cambuur",
+        "away": "Sparta",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      }
+    ],
+    "form_string": "WWLWD",
+    "standing": {
+      "position": 8,
+      "points": 19,
+      "played": 14,
+      "gd": -1
+    }
+  },
+  "collected_at": "2026-12-06T10:12:28.783021+00:00"
+}
