@@ -219,6 +219,10 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Machine-local project overrides. Merged over config/config.yaml when present.
+# Not on the persist allowlist. Do not put API keys here.
+/config/config.local.yaml
+
 # Local data and generated predictions. Bundled data/raw and data/reports stay tracked.
 /data/cache/*
 !/data/cache/.gitkeep

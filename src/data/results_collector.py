@@ -15,6 +15,7 @@ import os
 from datetime import datetime, timezone
 from typing import Any
 
+from src.daily_slot import current_run_started_at, keep_existing_run, parse_run_started
 from src.runtime_config import FOOTBALL_DATA_KEY_ENV
 from src.utils import get_data_dir, save_json, validate_date
 from src.utils.team_names import teams_match
@@ -168,13 +169,27 @@ def load_results(date_str: str) -> dict[str, Any]:
 
 def save_results(date_str: str, matches: list[dict[str, Any]]) -> str:
     date_str = validate_date(date_str)
+    started = current_run_started_at()
+    path = results_path(date_str)
+    if path.is_file():
+        try:
+            existing = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            existing = None
+        if isinstance(existing, dict) and keep_existing_run(
+            parse_run_started(existing.get("run_started_at")),
+            parse_run_started(started),
+        ):
+            print(f"[results] keep newer results file {path.name}")
+            return str(path)
     payload = {
         "date": date_str,
         "updated_at": datetime.now(timezone.utc).isoformat(),
+        "run_started_at": started,
         "matches": matches,
     }
-    path = save_json(payload, results_path(date_str))
-    return str(path)
+    saved = save_json(payload, path)
+    return str(saved)
 
 
 def _override_records(date_str: str) -> list[dict[str, Any]]:

@@ -1,11 +1,11 @@
 # 竞彩赛前自动化项目配置 v0.9.8
-# 整改后统一配置入口
+# 机器本地覆盖（不提交）：config/config.local.yaml
+# 定时：GitHub Actions cron "0 0 * * *" = 北京时间 08:00（UTC+8，无夏令时）
 
 project:
   name: zu-qiu-saishi-fen-xi
   version: "0.9.8"
   timezone: "Asia/Shanghai"
-  daily_run_hour: 18   # 每日下午6点触发
 
 # auto | keys | public. 环境变量 DATA_SOURCE 优先于这里。
 # auto: 两项密钥都在时走原采集；赛果只看 FOOTBALL_DATA_API_KEY。缺密钥则用公开页。

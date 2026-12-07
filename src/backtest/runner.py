@@ -24,6 +24,7 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 from src.backtest.metrics import aggregate_scores, coerce_1x2, unit_probabilities
+from src.daily_slot import current_run_started_at, keep_existing_run, parse_run_started, run_started_from_output
 from src.backtest.settle import score_probabilities
 from src.data.results_collector import (
     collect_results,
@@ -255,8 +256,21 @@ def run_backtest_for_date(date_str: str) -> dict[str, Any]:
 
 
 def write_backtest(summary: dict[str, Any]) -> str:
-    path = ensure_dir(get_data_dir("reports")) / f"backtest_{summary['date']}.json"
-    save_json(summary, path)
+    payload = dict(summary)
+    payload["run_started_at"] = current_run_started_at()
+    path = ensure_dir(get_data_dir("reports")) / f"backtest_{payload['date']}.json"
+    if path.is_file():
+        try:
+            existing = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            existing = None
+        if isinstance(existing, dict) and keep_existing_run(
+            parse_run_started(existing.get("run_started_at")),
+            parse_run_started(payload["run_started_at"]),
+        ):
+            print(f"[backtest] keep newer backtest {path.name}")
+            return str(path)
+    save_json(payload, path)
     return str(path)
 
 
@@ -307,11 +321,13 @@ def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
     )
     week_dates = dates_in_iso_week(week_id)
     path = ensure_dir(get_data_dir("reports")) / f"weekly_summary_{week_id}.md"
+    started = current_run_started_at()
     lines = [
         f"# 周度回测 {week_id}",
         "",
         f"周期: {week_dates[0]} 至 {week_dates[-1]}（ISO 周，周一至周日）",
         f"生成时间: {datetime.now(timezone.utc).isoformat()}",
+        f"run_started_at: {started}",
         "模型版本: " + ", ".join(sorted({str(item.get("model_version")) for item in days if item.get("model_version")}) or ["未记录"]),
         "DC参数文件: " + ", ".join(sorted({str(item.get("dc_params_file")) for item in days if item.get("dc_params_file")}) or ["未使用"]),
         f"终场样本: n={evaluated}",
@@ -366,6 +382,24 @@ def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
                 f"预测 {summary['total_predictions']} 场，结果库中没有终场比分。"
             )
             lines.append("")
+    if path.is_file():
+        previous = run_started_from_output(
+            f"data/reports/{path.name}",
+            path.read_text(encoding="utf-8"),
+        )
+        if keep_existing_run(previous, parse_run_started(started)):
+            print(f"[backtest] keep newer weekly summary {path.name}")
+            return {
+                "week_id": week_id,
+                "path": str(path),
+                "evaluated": evaluated,
+                "hit_1x2": hits,
+                "hit_score_top3": top3,
+                "hit_rate": round(rate, 3) if evaluated else 0,
+                "model_scores": week_scores["model"],
+                "market_scores": week_scores["market"],
+                "days": days,
+            }
     path.write_text("\n".join(lines), encoding="utf-8")
     return {
         "week_id": week_id,

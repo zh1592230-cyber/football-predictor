@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Local daily pre-match run. Aligns with .github/workflows/daily_jingcai.yml.
-# The script keeps pipeline output and the results refresh on this machine.
-# Actions uses the same order, then commits those files so the runner disk
-# is not the only copy. See AUTOMATION.md.
+# Local daily pre-match run. Same order as .github/workflows/daily_jingcai.yml:
+# pipeline, results refresh, then python -m src.persist commit.
+# The commit uses the persist allowlist and secret guard. It stays on the
+# current branch and is not pushed. Actions pushes that commit.
+# See AUTOMATION.md.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
@@ -17,6 +18,8 @@ if [ -f .env ]; then
   source .env
   set +a
 fi
+
+export DAILY_RUN_STARTED_AT="${DAILY_RUN_STARTED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 
 OFFLINE=0
 EXPLICIT_DAY=0
@@ -37,7 +40,11 @@ for arg in "$@"; do
   esac
 done
 
-DAY="${DAY:-$(TZ=Asia/Shanghai date +%F)}"
+if [ "$EXPLICIT_DAY" -eq 1 ]; then
+  DAY=$(python -m src.daily_slot --event manual --date "$DAY")
+else
+  DAY=$(python -m src.daily_slot --event "${GITHUB_EVENT_NAME:-manual}")
+fi
 mkdir -p data/logs
 
 SOURCE_MODE="${DATA_SOURCE:-auto}"
@@ -69,4 +76,6 @@ if [ "$OFFLINE" -eq 1 ]; then
 fi
 echo "==== $(date -Is) results sync ===="
 python -m src.backtest.runner "${SYNC_ARGS[@]}"
+echo "==== $(date -Is) persist allowlisted outputs ===="
+python -m src.persist commit --day "$DAY"
 echo "==== done ===="

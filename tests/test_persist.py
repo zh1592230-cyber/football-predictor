@@ -75,10 +75,18 @@ class PersistTests(unittest.TestCase):
         self.assertTrue(is_allowed_relative("data/reports/push_2026-12-06.txt"))
         self.assertTrue(is_allowed_relative("data/reports/backtest_2026-12-06.json"))
         self.assertTrue(is_allowed_relative("data/reports/weekly_summary_2026-W49.md"))
+        self.assertTrue(is_allowed_relative("data/raw/2026-12-06/results_override.json"))
+        self.assertTrue(is_allowed_relative("data/raw/2026-12-06/injury_override_Arsenal_vs_Liverpool.json"))
+        self.assertTrue(is_allowed_relative("data/raw/2026-12-06/injury_override_阿尔韦斯_vs_西班牙人.json"))
         self.assertFalse(is_allowed_relative("data/reports/report_2026-12-06_rerun.json"))
         self.assertFalse(is_allowed_relative("data/reports/backtest_summary_2026-12-06.md"))
         self.assertFalse(is_allowed_relative("data/reports/review_2026-12-06_two_month_proxy.md"))
         self.assertFalse(is_allowed_relative("data/raw/2026-12-06/odds.json"))
+        self.assertFalse(is_allowed_relative("data/raw/2026-12-06/fixtures.json"))
+        self.assertFalse(is_allowed_relative("data/raw/2026-12-06/injury_Arsenal_vs_Liverpool.json"))
+        self.assertFalse(is_allowed_relative("data/raw/2026-12-06/extra/results_override.json"))
+        self.assertFalse(is_allowed_relative("config/config.local.yaml"))
+        self.assertFalse(is_allowed_relative("config/config.yaml"))
         self.assertFalse(is_allowed_relative("data/logs/pipeline_2026-12-06.log"))
         self.assertFalse(is_allowed_relative(".env"))
         self.assertFalse(is_allowed_relative("handoff/report_2026-12-06.json"))
@@ -282,7 +290,8 @@ class PersistTests(unittest.TestCase):
         self.assertIn(f"data/results/{day}.json", result.paths)
         self.assertIn(f"data/reports/backtest_{day}.json", result.paths)
         self.assertIn(f"data/reports/weekly_summary_{week}.md", result.paths)
-        self.assertFalse(any(path.startswith("data/raw/") for path in result.paths))
+        self.assertIn(f"data/raw/{day}/results_override.json", result.paths)
+        self.assertFalse(any(path.endswith("/odds.json") or path.endswith("/fixtures.json") for path in result.paths))
         clone = Path(self._tmp.name) / "next-day"
         self._git("clone", str(bare), str(clone), cwd=Path(self._tmp.name))
         os.environ["FOOTBALL_DATA_ROOT"] = str(clone / "data")
@@ -328,7 +337,8 @@ class PersistTests(unittest.TestCase):
         self.assertIn(f"data/results/{day}.json", result.paths)
         self.assertIn(f"data/reports/backtest_{day}.json", result.paths)
         self.assertNotIn(f"data/reports/report_{day}.json", result.paths)
-        self.assertFalse(any(path.startswith("data/raw/") for path in result.paths))
+        self.assertIn(f"data/raw/{day}/results_override.json", result.paths)
+        self.assertFalse(any(path.endswith("/odds.json") for path in result.paths))
         clone = Path(self._tmp.name) / "next-day"
         self._git("clone", str(bare), str(clone), cwd=Path(self._tmp.name))
         stored = json.loads((clone / "data" / "results" / f"{day}.json").read_text(encoding="utf-8"))
@@ -400,7 +410,9 @@ class PersistTests(unittest.TestCase):
         text = (ROOT / ".github/workflows/daily_jingcai.yml").read_text(encoding="utf-8")
         self.assertNotIn("--force", text)
         self.assertIn("contents: write", text)
-        self.assertIn("cancel-in-progress: false", text)
+        self.assertIn("cancel-in-progress: true", text)
+        self.assertNotIn("cancel-in-progress: false", text)
+        self.assertIn("python -m src.daily_slot", text)
         analyze, results = text.split("\n  results:\n", 1)
         self.assertIn("needs: analyze", results)
         self.assertIn("!cancelled()", results)
@@ -417,7 +429,130 @@ class PersistTests(unittest.TestCase):
         self.assertLess(results.find("Download same-run reports"), results.find("python -m src.backtest.runner"))
         self.assertLess(results.find("python -m src.backtest.runner"), results.find("python -m src.persist commit"))
         script = (ROOT / "run_daily.sh").read_text(encoding="utf-8")
-        self.assertLess(script.find("src.pipeline"), script.find("src.backtest.runner"))
+        self.assertLess(script.find("python -m src.pipeline"), script.find("python -m src.backtest.runner"))
+        self.assertLess(
+            script.find("python -m src.backtest.runner"),
+            script.rfind("python -m src.persist commit"),
+        )
+        self.assertNotIn("--push-ref", script)
+
+    def test_overrides_commit_and_local_config_does_not(self) -> None:
+        self._write(
+            "data/raw/2026-12-08/results_override.json",
+            json.dumps({"matches": [{"home": "A", "away": "B", "score": "1-0"}]}),
+        )
+        self._write(
+            "data/raw/2026-12-08/injury_override_A_vs_B.json",
+            json.dumps({"status": "override", "home": {}, "away": {}}),
+        )
+        self._write("data/raw/2026-12-08/odds.json", "{}")
+        self._write("config/config.local.yaml", "data_source: public\n")
+        code = main(["commit", "--repo", str(self.repo), "--day", "2026-12-08"])
+        self.assertEqual(code, 0)
+        names = self._git("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD").split()
+        self.assertEqual(
+            sorted(names),
+            [
+                "data/raw/2026-12-08/injury_override_A_vs_B.json",
+                "data/raw/2026-12-08/results_override.json",
+            ],
+        )
+
+    def test_secret_in_an_override_file_is_refused(self) -> None:
+        self._write(
+            "data/raw/2026-12-08/results_override.json",
+            json.dumps({"THE_ODDS_API_KEY": SECRET_VALUE, "matches": []}),
+        )
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            code = main(["commit", "--repo", str(self.repo)])
+        self.assertEqual(code, 1)
+        self.assertNotIn(SECRET_VALUE, stderr.getvalue())
+        self.assertIn("THE_ODDS_API_KEY", stderr.getvalue())
+        self.assertEqual(self._git("rev-list", "--count", "HEAD").strip(), "1")
+
+    def test_older_pushed_run_does_not_replace_a_newer_report(self) -> None:
+        day = "2026-12-08"
+        rel = f"data/reports/report_{day}.json"
+        bare = self._bare_origin()
+        other = Path(self._tmp.name) / "older"
+        self._git("clone", str(bare), str(other), cwd=Path(self._tmp.name))
+        self._git("config", "user.email", "test@example.com", cwd=other)
+        self._git("config", "user.name", "Test", cwd=other)
+        self._write(
+            rel,
+            json.dumps(
+                {
+                    "date": day,
+                    "run_started_at": "2026-12-08T08:00:00+00:00",
+                    "marker": "newer",
+                    "predictions": [{"match": "Arsenal vs Liverpool"}],
+                }
+            ),
+        )
+        first = commit_outputs(self.repo, push_ref="main", day=day)
+        self.assertTrue(first.pushed)
+        older = other / rel
+        older.parent.mkdir(parents=True, exist_ok=True)
+        older.write_text(
+            json.dumps(
+                {
+                    "date": day,
+                    "run_started_at": "2026-12-08T07:00:00+00:00",
+                    "marker": "older",
+                    "predictions": [],
+                }
+            ),
+            encoding="utf-8",
+        )
+        second = commit_outputs(other, push_ref="main", day=day)
+        self.assertFalse(second.committed)
+        check = Path(self._tmp.name) / "after-newer"
+        self._git("clone", str(bare), str(check), cwd=Path(self._tmp.name))
+        stored = json.loads((check / rel).read_text(encoding="utf-8"))
+        self.assertEqual(stored["marker"], "newer")
+
+    def test_newer_pushed_run_still_replaces_an_older_report(self) -> None:
+        day = "2026-12-08"
+        rel = f"data/reports/report_{day}.json"
+        bare = self._bare_origin()
+        other = Path(self._tmp.name) / "newer"
+        self._git("clone", str(bare), str(other), cwd=Path(self._tmp.name))
+        self._git("config", "user.email", "test@example.com", cwd=other)
+        self._git("config", "user.name", "Test", cwd=other)
+        self._write(
+            rel,
+            json.dumps(
+                {
+                    "date": day,
+                    "run_started_at": "2026-12-08T07:00:00+00:00",
+                    "marker": "older",
+                    "predictions": [],
+                }
+            ),
+        )
+        first = commit_outputs(self.repo, push_ref="main", day=day)
+        self.assertTrue(first.pushed)
+        newer = other / rel
+        newer.parent.mkdir(parents=True, exist_ok=True)
+        newer.write_text(
+            json.dumps(
+                {
+                    "date": day,
+                    "run_started_at": "2026-12-08T08:00:00+00:00",
+                    "marker": "newer",
+                    "predictions": [{"match": "Arsenal vs Liverpool"}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        second = commit_outputs(other, push_ref="main", day=day)
+        self.assertTrue(second.pushed)
+        self.assertEqual(second.paths, (rel,))
+        check = Path(self._tmp.name) / "after-replaced"
+        self._git("clone", str(bare), str(check), cwd=Path(self._tmp.name))
+        stored = json.loads((check / rel).read_text(encoding="utf-8"))
+        self.assertEqual(stored["marker"], "newer")
 
     def _write(self, rel: str, text: str) -> None:
         path = self.repo / rel

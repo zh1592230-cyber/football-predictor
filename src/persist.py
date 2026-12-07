@@ -14,6 +14,10 @@ Allowlist:
   data/reports/push_YYYY-MM-DD.txt
   data/reports/backtest_YYYY-MM-DD.json
   data/reports/weekly_summary_YYYY-Www.md
+  data/raw/YYYY-MM-DD/results_override.json
+  data/raw/YYYY-MM-DD/injury_override_*.json
+
+``config/config.local.yaml`` stays off this list. It is gitignored.
 """
 
 from __future__ import annotations
@@ -28,6 +32,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.daily_slot import run_started_from_output
+
 MAX_BYTES = 1_000_000
 BOT_NAME = "github-actions[bot]"
 BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
@@ -40,8 +46,13 @@ _BACKTEST_NAME = re.compile(r"^backtest_\d{4}-\d{2}-\d{2}\.json$")
 _WEEKLY_NAME = re.compile(r"^weekly_summary_\d{4}-W\d{2}\.md$")
 _DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _PUSH_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,200}$")
-_TIME_LINE = re.compile(r"^(?:生成时间:\s*\S+|生成于\s+\S+)\s*$")
-_VOLATILE_KEYS = {"generated_at", "updated_at"}
+_TIME_LINE = re.compile(
+    r"^(?:生成时间:\s*\S+|生成于\s+\S+|run_started_at:\s*\S+)\s*$"
+)
+_RAW_OVERRIDE = re.compile(
+    r"^data/raw/\d{4}-\d{2}-\d{2}/(?:results_override\.json|injury_override_[^/]+\.json)$"
+)
+_VOLATILE_KEYS = {"generated_at", "updated_at", "run_started_at"}
 _SECRET_ASSIGNMENT = re.compile(
     r"(?i)\b(?P<name>THE_ODDS_API_KEY|FOOTBALL_DATA_API_KEY)\b['\"]?"
     r"\s*[:=]\s*['\"]?(?P<value>[^\s'\",}]+)"
@@ -92,7 +103,7 @@ def is_allowed_relative(rel: str) -> bool:
             or _BACKTEST_NAME.fullmatch(name)
             or _WEEKLY_NAME.fullmatch(name)
         )
-    return False
+    return bool(_RAW_OVERRIDE.fullmatch(rel))
 
 
 def secret_label(text: str) -> str | None:
@@ -175,6 +186,9 @@ def commit_outputs(
     _require_head(repo)
     label = day if day and _DAY.fullmatch(day) else ""
     ref = validate_push_ref(push_ref) if push_ref else None
+    if ref:
+        _git(repo, ["checkout", "-B", ref])
+        _sync_ref_keeping_newer_runs(repo, ref)
     changes, timestamp_only = _classify(repo)
     for rel in timestamp_only:
         _git(repo, ["checkout", "HEAD", "--", rel])
@@ -182,24 +196,32 @@ def commit_outputs(
         return PersistResult(False, False, ())
     for rel in changes:
         _assert_safe_file(repo, rel)
-    if ref:
-        _git(repo, ["checkout", "-B", ref])
-    _git(repo, ["config", "user.name", BOT_NAME])
-    _git(repo, ["config", "user.email", BOT_EMAIL])
-    _git(repo, ["config", "commit.gpgsign", "false"])
     _git(repo, ["reset", "-q"])
     _git(repo, ["add", "--", *changes])
     staged = _staged_paths(repo)
     if staged != changes:
         _git(repo, ["reset", "-q"])
-        raise PersistError("refusing to commit paths outside the result/report/backtest allowlist")
+        raise PersistError("refusing to commit paths outside the persist allowlist")
     diff = _git(repo, ["diff", "--cached", "--quiet"], check=False)
     if diff.returncode == 0:
         _git(repo, ["reset", "-q"])
         return PersistResult(False, False, ())
     if diff.returncode != 1:
         raise PersistError("git diff failed")
-    _git(repo, ["commit", "-m", _commit_message(label)])
+    _git(
+        repo,
+        [
+            "-c",
+            f"user.name={BOT_NAME}",
+            "-c",
+            f"user.email={BOT_EMAIL}",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-m",
+            _commit_message(label),
+        ],
+    )
     pushed = False
     if ref:
         _push_head(repo, ref)
@@ -278,7 +300,67 @@ def _allowlisted_files(repo: Path) -> list[str]:
             rel = f"data/reports/{path.name}"
             if path.is_file() and is_allowed_relative(rel):
                 found.append(rel)
+    raw = repo / "data" / "raw"
+    if raw.is_dir():
+        for day_dir in raw.iterdir():
+            if not day_dir.is_dir() or day_dir.name.startswith("."):
+                continue
+            for path in day_dir.iterdir():
+                rel = f"data/raw/{day_dir.name}/{path.name}"
+                if path.is_file() and is_allowed_relative(rel):
+                    found.append(rel)
     return sorted(found)
+
+
+def _local_run_wins(rel: str, local_text: str, head_text: str) -> bool:
+    """Keep the worktree copy when its run started at or after HEAD's run."""
+    local_started = run_started_from_output(rel, local_text)
+    head_started = run_started_from_output(rel, head_text)
+    if local_started and head_started:
+        return local_started >= head_started
+    return True
+
+
+def _restore_head_or_remove(repo: Path, rel: str) -> None:
+    proc = _git(repo, ["checkout", "HEAD", "--", rel], check=False)
+    if proc.returncode != 0:
+        path = repo / rel
+        if path.is_file():
+            path.unlink()
+
+
+def _write_exact(repo: Path, rel: str, text: str) -> None:
+    path = repo / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _sync_ref_keeping_newer_runs(repo: Path, ref: str) -> None:
+    """Rebase onto ``origin/ref`` without letting an older run replace a newer file.
+
+    Allowlisted bytes are held in memory, the worktree is cleaned, then the
+    branch is rebased. A saved file is written back when HEAD has no copy or
+    when this run's ``run_started_at`` is at least as new. An older stamp is
+    dropped so the push cannot roll a newer report back.
+    """
+    fetch = _git(repo, ["fetch", "origin", ref], check=False)
+    if fetch.returncode != 0:
+        raise PersistError("git fetch failed")
+    saved: dict[str, str] = {}
+    for rel in _allowlisted_files(repo):
+        saved[rel] = _read_text(repo, rel)
+    for rel in saved:
+        _restore_head_or_remove(repo, rel)
+    rebase = _git(repo, ["rebase", f"origin/{ref}"], check=False)
+    if rebase.returncode != 0:
+        _git(repo, ["rebase", "--abort"], check=False)
+        for rel, text in saved.items():
+            _write_exact(repo, rel, text)
+        raise PersistError("git rebase onto the remote branch failed")
+    for rel, text in saved.items():
+        head = _head_text(repo, rel)
+        if head is None or (text != head and _local_run_wins(rel, text, head)):
+            _write_exact(repo, rel, text)
 
 
 def _classify(repo: Path) -> tuple[list[str], list[str]]:
@@ -340,7 +422,7 @@ def _read_text(repo: Path, rel: str) -> str:
 
 def _assert_safe_file(repo: Path, rel: str) -> None:
     if not is_allowed_relative(rel):
-        raise PersistError("refusing a path outside the result/report/backtest allowlist")
+        raise PersistError("refusing a path outside the persist allowlist")
     label = secret_label(_read_text(repo, rel))
     if label:
         raise PersistError(f"refusing to commit {rel}: it contains {label}")

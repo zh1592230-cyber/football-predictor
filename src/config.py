@@ -1,10 +1,10 @@
-"""Validated parameter defaults for the schedule adapter and settlement helper.
+"""Validated parameter defaults for the legacy schedule adapter.
 
 The daily pipeline does not load these parameters. It uses
-``configs/MODEL_settings_v0.9.8.json``. ``load_params()`` with no path reads
-``configs/params_v0941.json`` when that file is present, and otherwise returns
-``DEFAULT_PARAMS``. The committed copy of that file was removed because it
-duplicated these defaults.
+``configs/MODEL_settings_v0.9.8.json``, or v0.10.0 when that file is
+selected. ``load_params()`` with no path always returns ``DEFAULT_PARAMS``.
+A leftover ``configs/params_v0941.json`` is not read and ``save_params()``
+will not recreate it, so that retired file cannot become the live model.
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import Any, Mapping
 
 BASE_DIR = Path(__file__).resolve().parents[1]
-DEFAULT_CONFIG_PATH = BASE_DIR / "configs" / "params_v0941.json"
 
 DEFAULT_PARAMS: dict[str, Any] = {
     "version": "0.9.41",
@@ -143,9 +142,14 @@ def _finite_number(value: Any, name: str) -> float:
 
 
 def load_params(path: str | os.PathLike[str] | None = None) -> dict[str, Any]:
-    config_path = Path(path) if path is not None else DEFAULT_CONFIG_PATH
-    if path is None and not config_path.exists():
+    """Return validated adapter parameters.
+
+    No path means the in-code defaults. The retired parameter file is ignored
+    even when it is present on disk.
+    """
+    if path is None:
         return validate_params(DEFAULT_PARAMS)
+    config_path = Path(path)
     try:
         with config_path.open("r", encoding="utf-8") as file:
             loaded = json.load(file)
@@ -155,8 +159,10 @@ def load_params(path: str | os.PathLike[str] | None = None) -> dict[str, Any]:
 
 
 def save_params(params: Mapping[str, Any], path: str | os.PathLike[str] | None = None) -> Path:
+    if path is None:
+        raise ValueError("save_params requires an explicit path")
     validated = validate_params(params)
-    config_path = Path(path) if path is not None else DEFAULT_CONFIG_PATH
+    config_path = Path(path)
     config_path.parent.mkdir(parents=True, exist_ok=True)
     temp_name: str | None = None
     try:

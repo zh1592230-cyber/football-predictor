@@ -1,4 +1,9 @@
 # 赛前分析 — 北京时间 08:00（UTC 00:00）
+# cron "0 0 * * *" 是 UTC 00:00。中国标准时间是 UTC+8，全年无夏令时，所以这就是北京时间 08:00。
+# GitHub 可能推迟启动。定时运行的日期取 workflow run 的 created_at 换算成北京时间日历日，
+# 而不是作业真正开始时的“今天”，避免跨过 0 点后写成下一天并覆盖另一次运行。
+# 同一分支同时只跑一次 daily-jingcai。后启动的运行会取消仍在进行的上一次。
+# persist 也不会用较旧的 run_started_at 覆盖较新的报告。
 # 2026-11-09 至 2026-12-06 的定时任务全部失败：cron 不会打开手动 demo，
 # 旧赛程地址密钥又是空的，步骤以 exit 1 结束。
 # v0.9.8 在密钥齐全时读取 THE_ODDS_API_KEY 与 FOOTBALL_DATA_API_KEY。
@@ -42,13 +47,15 @@ on:
         default: "auto"
 
 # results 需要 contents: write 才能把产出推回当前分支。
-# analyze 把权限收窄为 read。作业权限不能高于这里的上限。
+# analyze 把 contents 收窄为 read，并读取本次 run 的 created_at（actions: read）。
+# 作业权限不能高于这里的上限。
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: daily-jingcai-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   analyze:
@@ -56,10 +63,12 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+      actions: read
     outputs:
       day: ${{ steps.day.outputs.day }}
       mode: ${{ steps.gate.outputs.mode }}
       handoff: ${{ steps.stage.outputs.found }}
+      started: ${{ steps.day.outputs.started }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -77,13 +86,27 @@ jobs:
       - name: Resolve Beijing date
         id: day
         run: |
-          if [ -n "${{ inputs.date }}" ]; then
-            DAY="${{ inputs.date }}"
+          set -euo pipefail
+          EXPLICIT="${{ inputs.date }}"
+          EVENT="${{ github.event_name }}"
+          SCHEDULED=""
+          if [ "$EVENT" = "schedule" ]; then
+            SCHEDULED=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --jq .created_at || true)
+          fi
+          DAY=$(python -m src.daily_slot --event "$EVENT" --date "$EXPLICIT" --scheduled-at "$SCHEDULED")
+          if ! [[ "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::Beijing day is not YYYY-MM-DD"
+            exit 1
+          fi
+          if [ -n "$SCHEDULED" ]; then
+            STARTED="$SCHEDULED"
           else
-            DAY=$(TZ=Asia/Shanghai date +%F)
+            STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           fi
           echo "day=$DAY" >> "$GITHUB_OUTPUT"
-          echo "Beijing day: $DAY"
+          echo "started=$STARTED" >> "$GITHUB_OUTPUT"
+          echo "DAILY_RUN_STARTED_AT=$STARTED" >> "$GITHUB_ENV"
+          echo "Beijing day: $DAY event=$EVENT"
 
       - name: Decide whether required secrets are present
         id: gate
@@ -228,6 +251,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
+    env:
+      DAILY_RUN_STARTED_AT: ${{ needs.analyze.outputs.started }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
