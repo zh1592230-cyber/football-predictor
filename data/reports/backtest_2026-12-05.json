@@ -4,7 +4,10 @@
   "total_predictions": 9,
   "evaluated": 8,
   "hit_1x2": 1,
+  "hit_score_top3": 2,
   "hit_rate": 0.125,
+  "results_file": "data/results/2026-12-05.json",
+  "final_results": 8,
   "evaluations": [
     {
       "match": "Chelsea vs Liverpool",
@@ -15,7 +18,8 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "in_form",
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Santander vs Deportivo",
@@ -26,7 +30,8 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Monza vs Como 1907",
@@ -37,7 +42,8 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Freiburg vs Hoffenheim",
@@ -48,7 +54,8 @@
       "hit_1x2": false,
       "hit_score_top3": true,
       "stakes": "normal",
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Union Berlin vs HSV",
@@ -59,7 +66,8 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "RB Leipzig vs Mainz",
@@ -70,7 +78,8 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Augsburg vs 1. FC Köln",
@@ -81,7 +90,8 @@
       "hit_1x2": true,
       "hit_score_top3": true,
       "stakes": "normal",
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Bournemouth vs Hull City",
@@ -92,12 +102,14 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Man United vs Coventry City",
-      "status": "no_result_yet"
+      "status": "not_final",
+      "result_status": "NO_RESULT_YET"
     }
   ],
-  "generated_at": "2026-12-06T00:15:57.980290+00:00"
+  "generated_at": "2026-12-07T04:49:13.160321+00:00"
 }

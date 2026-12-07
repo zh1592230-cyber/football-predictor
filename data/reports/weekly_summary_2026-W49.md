@@ -1,112 +1,74 @@
-# 竞彩足球赛前预测系统 周度总结报告
-**周期**: 2026-W49（2026-12-01 ~ 2026-12-06，覆盖至 Dec 6）  
-**模型版本**: v0.9.8（common_score_strength=0.27） | 流水线 v0.9.7  
-**生成时间**: 2026-12-07 10:15 CST  
-**有效回测样本**: **n=28**（Dec 1、2、5、6 有完整赛果；Dec 3 无赛程；Dec 4 尚无 results_override）
+# 周度回测 2026-W49
 
-> 样本 n=28（20≤n<30），可做观察性微调评估，但 **1X2 仅 46.4% 远低于目标 ≥70%**，且日间方差极大。**本周仅记录观察，不改核心参数**。稳定性优先。
+周期: 2026-11-30 至 2026-12-06（ISO 周，周一至周日）
+生成时间: 2026-12-07T04:49:13.336170+00:00
+终场样本: n=28
+最高概率结果与终场 1X2 一致: 13/28 (46.4%)
+比分前三覆盖: 11/28
 
----
+分日数字来自 `data/results/` 与当日 `report_*.json`，并写入 `backtest_YYYY-MM-DD.json`。
+未完赛、延期、取消的场次不计入终场样本。
 
-## 1. 整体命中率汇总
+## 分日
 
-| 指标 | 命中 | 总数 | 命中率 | 备注 |
-|------|------|------|--------|------|
-| **1X2 主推** | 13 | 28 | **46.4%** | 早期(Dec1-2) 77.8% → Dec5 12.5% → Dec6 45.5% |
-| **TOP3 比分** | 11 | 28 | **39.3%** | 相对稳定，common_score 有一定贡献 |
-| **精确比分** | 0 | 28 | **0%** | 泊松+衰减特性，精确命中极低（正常） |
+### 2026-12-01  (1/1 = 100.0%)
 
-### 分日表现
-| 日期 | n | 1X2 | TOP3 | 说明 |
-|------|---|-----|------|------|
-| 2026-12-01 | 1 | 1/1 | 0/1 | Coventry 2-0 |
-| 2026-12-02 | 8 | 6/8 (75%) | 4/8 (50%) | 主力高质量样本 |
-| 2026-12-05 | 8 | 1/8 (12.5%) | 2/8 (25%) | 大量冷门/客胜爆冷 |
-| 2026-12-06 | 11 | 5/11 (45.5%) | 5/11 (45.5%) | 含 1 场延期剔除；平局偏多 |
-| **合计** | **28** | **13/28** | **11/28** | - |
+| 比赛 | 最高概率结果 | 概率 | 实际比分 | 1X2一致 | 比分前三 |
+| --- | --- | --- | --- | --- | --- |
+| Coventry City vs Ipswich Town | home | 41.3% | 2-0 | 是 | 否 |
 
----
+### 2026-12-02  (6/8 = 75.0%)
 
-## 2. 拆分表现
+| 比赛 | 最高概率结果 | 概率 | 实际比分 | 1X2一致 | 比分前三 |
+| --- | --- | --- | --- | --- | --- |
+| Real Sociedad vs Real Madrid | away | 59.2% | 0-4 | 是 | 否 |
+| Man City vs Leeds United | home | 56.0% | 2-0 | 是 | 是 |
+| Hull City vs Nottingham | away | 37.5% | 1-1 | 否 | 是 |
+| Liverpool vs Sunderland | home | 66.0% | 2-1 | 是 | 否 |
+| Chelsea vs Crystal Palace | home | 56.6% | 2-1 | 是 | 否 |
+| Aston Villa vs Everton | home | 48.9% | 2-1 | 是 | 否 |
+| Brentford vs Arsenal | away | 38.5% | 1-1 | 否 | 是 |
+| Newcastle vs Man United | home | 40.1% | 2-1 | 是 | 是 |
 
-### 按联赛
-| 联赛 | n | 1X2 | TOP3 | 观察 |
-|------|---|-----|------|------|
-| **PL** | 12 | 6/12 (50%) | 4/12 (33%) | 主力；Dec5/6 冷门与平局拖累 |
-| **BL1** | 5 | 2/5 (40%) | 3/5 (60%) | TOP3 相对较好 |
-| **PD** | 4 | 2/4 (50%) | 2/4 (50%) | 含 Real Madrid 极端 0-4 |
-| **DED** | 3 | 2/3 (67%) | 1/3 (33%) | 小样本尚可 |
-| **SA** | 3 | 0/3 (0%) | 0/3 (0%) | 全为平局/客胜爆冷，偏差明显 |
-| **FL1** | 1 | 1/1 | 1/1 | - |
+### 2026-12-03
 
-### 按 stakes / 伤停 override
-| stakes | n | 1X2 | TOP3 | 备注 |
-|--------|---|-----|------|------|
-| null / 早期 | 9 | 7 | 4 | 早期高质量 |
-| normal | 15 | 5 | 6 | 主力 |
-| in_form | 2 | 1 | 1 | - |
-| **weakened** | 2 | 0 | 0 | Newcastle 0-1、Everton 2-2；override 已用但方向未中 |
+预测 0 场，结果库中没有终场比分。
 
-- **injury_override 利用率**：本周仅 Dec6 有 2 场真实 weakened（Newcastle、Everton），另有 Athletic/Schalke 等 override 文件但 stakes 未完全体现。整体利用率仍低。
-- **舆情**：所有 sentiment 文件 status=`need_x_posts`，热度=0，未实际注入模型。
+### 2026-12-04
 
-### 实际比分分布与 TOP3 覆盖（重点常见比分）
-| 实际比分 | 出现次数 | TOP3 命中 | 观察 |
-|----------|----------|-----------|------|
-| **2-0** | 5 | 3/5 (60%) | 常见比分覆盖良好 |
-| **2-1** | 5 | 2/5 (40%) | 仍偏低（v0.9.8 上调后有改善但未解决） |
-| **1-1** | 4 | **4/4 (100%)** | 平局保护 + common_score 非常有效 |
-| **1-2** | 3 | 1/3 | 客胜比分覆盖一般 |
-| **2-2** | 3 | 0/3 | 高平局未进 TOP3 |
-| **0-1 / 极端** | 若干 | 低 | 0-4、3-0、4-0、1-3 等被 extreme_total_decay 压制 |
+预测 5 场，结果库中没有终场比分。
 
----
+### 2026-12-05  (1/8 = 12.5%)
 
-## 3. 深度分析
+| 比赛 | 最高概率结果 | 概率 | 实际比分 | 1X2一致 | 比分前三 |
+| --- | --- | --- | --- | --- | --- |
+| Chelsea vs Liverpool | away | 38.9% | 3-0 | 否 | 否 |
+| Santander vs Deportivo | home | 46.4% | 1-2 | 否 | 否 |
+| Monza vs Como 1907 | away | 58.0% | 2-0 | 否 | 否 |
+| Freiburg vs Hoffenheim | home | 53.8% | 1-1 | 否 | 是 |
+| Union Berlin vs HSV | home | 40.0% | 1-2 | 否 | 否 |
+| RB Leipzig vs Mainz | home | 59.0% | 1-3 | 否 | 否 |
+| Augsburg vs 1. FC Köln | home | 47.6% | 2-0 | 是 | 是 |
+| Bournemouth vs Hull City | home | 62.9% | 0-2 | 否 | 否 |
 
-- **common_score_strength=0.27**（v0.9.8）：对 **1-1（100%）** 和 **2-0（60%）** 贡献明显；**2-1 TOP3 仅 40%**，系统性偏低问题有所缓解但未消除。整体 TOP3 39.3% 较早期 44% 略降，主要受 Dec5 冷门影响。
-- **平局保护**（draw_protect=1.30、PL league_draw_boost=1.20）：1-1 全部进 TOP3，表现优秀。但主推仍极少直接选平（Dec6 实际 4 场平局，主推均未选平）。SA 联赛偏差尤为明显。
-- **extreme_total_decay（domestic.6=0.62）与 score_refinement**：极端比分（4-0、0-4、3-0）仍完全未覆盖，符合设计；2-1 空间略有释放。
-- **伤停 override 与舆情**：weakened 场次 0/2，λ 下调可能不足（尤其客队伤停或红牌场景）。舆情利用率 = 0，完全未贡献。
-- **日间方差**：Dec2 优秀 → Dec5 崩溃 → Dec6 中等。可能存在深盘冷门模式或市场融合不足，需更多样本观察，暂不归因于单一参数。
+未计入终场样本:
+- Man United vs Coventry City: NO_RESULT_YET
 
----
+### 2026-12-06  (5/11 = 45.5%)
 
-## 4. 参数建议与模型升级
+| 比赛 | 最高概率结果 | 概率 | 实际比分 | 1X2一致 | 比分前三 |
+| --- | --- | --- | --- | --- | --- |
+| Heerenveen vs Cambuur | home | 60.7% | 2-1 | 是 | 是 |
+| Genoa vs Torino | home | 46.6% | 2-2 | 否 | 否 |
+| Osasuna vs Elche | home | 50.4% | 2-0 | 是 | 是 |
+| Go Ahead vs Twente | away | 50.6% | 3-2 | 否 | 否 |
+| Ajax vs Utrecht | home | 66.7% | 4-0 | 是 | 否 |
+| Newcastle vs Sunderland | home | 53.3% | 0-1 | 否 | 否 |
+| Troyes vs Olympique Lyon | away | 37.1% | 1-2 | 是 | 是 |
+| Lazio vs Atalanta | home | 49.5% | 2-2 | 否 | 否 |
+| Everton vs Fulham | home | 40.9% | 2-2 | 否 | 否 |
+| Schalke vs Dortmund | away | 44.4% | 0-1 | 是 | 是 |
+| Athletic vs Real Madrid | away | 47.0% | 1-1 | 否 | 是 |
 
-**n=28 < 30，且 1X2 表现不稳定（46.4% << 70%），本周仅记录观察，不改核心参数。**
-
-- 维持 `common_score_strength=0.27`、draw_protect=1.30、league_draw_boost、extreme_total_decay、score_refinement 等全部不动。
-- 无 MODEL_settings 候选文件生成。不建议立即覆盖任何文件。
-- 若后续累计 n≥30 且 2-1 TOP3 持续 <40%、或 SA/PL 平局偏差持续，再考虑：
-  - 轻微上调 common_score_strength → 0.29~0.30（仅针对 2-1）
-  - 或针对 SA 增加 league_draw_boost
-  - **优先保证 1X2 回升至 ≥60% 后再动 TOP3 相关参数**
-
----
-
-## 5. 架构与自动化健康检查
-
-- **每日 pipeline**：Dec1/2/4/5/6 正常产出 report + odds_snapshot + push 文件；Dec3 fixtures_count=0。
-- **赛后回测**：Dec1/2/5/6 正常（依赖 results_override）；**Dec4 全部 5 场 status=no_result_yet**。
-- **推送**：本地文件正常生成。
-- **数据缺失**：
-  - sentiment 全部 `need_x_posts`（需在定时任务中调用 X 搜索填充）。
-  - injury 多为 placeholder，仅少数场次有真实 override。
-  - form 基本完整。
-- **待补**：Dec4 全部赛果；Den Haag vs Excelsior（延期）；持续补 results_override 扩大样本。
-
----
-
-## 6. 结论与下一步行动（最多 5 项）
-
-1. **样本 n=28，1X2 46.4%，不升级模型**。维持 v0.9.8，稳定性优先。
-2. **优先补齐 results_override**：完成 Dec4 后有效 n 可增至 ~33，进入正式调参观察区间。
-3. **伤停利用率低**：重点场次继续手动 injury_override，并验证 weakened 对 λ/stakes 的实际校正效果。
-4. **舆情自动化**：在每日 pipeline 中接入 x_keyword_search / x_semantic_search，填充 sentiment（当前利用率 0）。
-5. **关注平局与 2-1**：积累样本后评估 draw_protect / league_draw_boost（尤其 SA）与 common_score_strength 微调必要性。
-
-**模型状态**: 维持 **v0.9.8**，无参数变更。  
-**下一步**: 等待 Dec4 赛果 + 持续每日采集，下周再评估。
-
-**报告结束** | 生成于 2026-12-07
+未计入终场样本:
+- Den Haag vs Excelsior: POSTPONED

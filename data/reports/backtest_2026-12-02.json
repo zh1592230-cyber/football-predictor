@@ -4,7 +4,10 @@
   "total_predictions": 8,
   "evaluated": 8,
   "hit_1x2": 6,
+  "hit_score_top3": 4,
   "hit_rate": 0.75,
+  "results_file": "data/results/2026-12-02.json",
+  "final_results": 8,
   "evaluations": [
     {
       "match": "Real Sociedad vs Real Madrid",
@@ -15,7 +18,8 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Man City vs Leeds United",
@@ -26,7 +30,8 @@
       "hit_1x2": true,
       "hit_score_top3": true,
       "stakes": null,
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Hull City vs Nottingham",
@@ -37,7 +42,8 @@
       "hit_1x2": false,
       "hit_score_top3": true,
       "stakes": null,
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Liverpool vs Sunderland",
@@ -48,7 +54,8 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Chelsea vs Crystal Palace",
@@ -59,7 +66,8 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Aston Villa vs Everton",
@@ -70,7 +78,8 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Brentford vs Arsenal",
@@ -81,7 +90,8 @@
       "hit_1x2": false,
       "hit_score_top3": true,
       "stakes": null,
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     },
     {
       "match": "Newcastle vs Man United",
@@ -92,8 +102,9 @@
       "hit_1x2": true,
       "hit_score_top3": true,
       "stakes": null,
-      "confidence": "medium"
+      "confidence": "medium",
+      "result_source": "override"
     }
   ],
-  "generated_at": "2026-12-03T21:52:06.452100+00:00"
+  "generated_at": "2026-12-07T04:49:13.017624+00:00"
 }

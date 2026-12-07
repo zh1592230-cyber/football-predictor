@@ -16,6 +16,7 @@ if [ -f .env ]; then
 fi
 
 OFFLINE=0
+EXPLICIT_DAY=0
 DAY=""
 for arg in "$@"; do
   case "$arg" in
@@ -28,6 +29,7 @@ for arg in "$@"; do
         exit 2
       fi
       DAY="$arg"
+      EXPLICIT_DAY=1
       ;;
   esac
 done
@@ -38,16 +40,21 @@ mkdir -p data/logs
 if [ "$OFFLINE" -eq 1 ]; then
   echo "==== $(date -Is) pipeline offline date=$DAY ===="
   python -m src.pipeline --date "$DAY" --offline 2>&1 | tee "data/logs/pipeline_${DAY}.log"
-  echo "==== done ===="
-  exit 0
+elif [ -z "${THE_ODDS_API_KEY:-}" ] || [ -z "${FOOTBALL_DATA_API_KEY:-}" ]; then
+  echo "Skipping live pipeline: THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset."
+else
+  echo "==== $(date -Is) pipeline date=$DAY ===="
+  python -m src.pipeline --date "$DAY" 2>&1 | tee "data/logs/pipeline_${DAY}.log"
 fi
 
-if [ -z "${THE_ODDS_API_KEY:-}" ] || [ -z "${FOOTBALL_DATA_API_KEY:-}" ]; then
-  echo "Skipping daily run: THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset."
-  echo "Use ./run_daily.sh ${DAY} --offline to score data/raw/${DAY} without calling APIs."
-  exit 0
+if [ "$EXPLICIT_DAY" -eq 1 ]; then
+  SYNC_ARGS=(--sync --date "$DAY")
+else
+  SYNC_ARGS=(--sync-recent)
 fi
-
-echo "==== $(date -Is) pipeline date=$DAY ===="
-python -m src.pipeline --date "$DAY" 2>&1 | tee "data/logs/pipeline_${DAY}.log"
+if [ "$OFFLINE" -eq 1 ]; then
+  SYNC_ARGS+=(--no-network)
+fi
+echo "==== $(date -Is) results sync ===="
+python -m src.backtest.runner "${SYNC_ARGS[@]}"
 echo "==== done ===="

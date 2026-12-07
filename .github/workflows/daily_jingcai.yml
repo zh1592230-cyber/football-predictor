@@ -126,3 +126,30 @@ jobs:
               echo '```'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect final scores and refresh backtests
+        env:
+          FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+        run: |
+          set -euo pipefail
+          EXTRA=""
+          if [ "${{ inputs.offline }}" = "true" ]; then
+            EXTRA="--no-network"
+          fi
+          if [ -n "${{ inputs.date }}" ]; then
+            python -m src.backtest.runner --sync --date "${{ inputs.date }}" $EXTRA
+          else
+            python -m src.backtest.runner --sync-recent $EXTRA
+          fi

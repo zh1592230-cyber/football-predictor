@@ -4,28 +4,36 @@
   "total_predictions": 5,
   "evaluated": 0,
   "hit_1x2": 0,
+  "hit_score_top3": 0,
   "hit_rate": 0,
+  "results_file": "data/results/2026-12-04.json",
+  "final_results": 0,
   "evaluations": [
     {
       "match": "Telstar vs Groningen",
-      "status": "no_result_yet"
+      "status": "no_result_yet",
+      "result_status": null
     },
     {
       "match": "Bayern vs SC Paderborn",
-      "status": "no_result_yet"
+      "status": "no_result_yet",
+      "result_status": null
     },
     {
       "match": "Bologna vs Roma",
-      "status": "no_result_yet"
+      "status": "no_result_yet",
+      "result_status": null
     },
     {
       "match": "Toulouse vs PSG",
-      "status": "no_result_yet"
+      "status": "no_result_yet",
+      "result_status": null
     },
     {
       "match": "Alavés vs Espanyol",
-      "status": "no_result_yet"
+      "status": "no_result_yet",
+      "result_status": null
     }
   ],
-  "generated_at": "2026-12-04T21:22:39.338671+00:00"
+  "generated_at": "2026-12-07T04:49:13.018759+00:00"
 }

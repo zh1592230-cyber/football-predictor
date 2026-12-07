@@ -269,9 +269,10 @@ class ConfigAndWorkflowTests(unittest.TestCase):
         self.assertIn("THE_ODDS_API_KEY", workflow)
         self.assertIn("FOOTBALL_DATA_API_KEY", workflow)
         self.assertIn("--offline", workflow)
+        self.assertIn("python -m src.backtest.runner --sync-recent", workflow)
         self.assertNotIn("FOOTBALL_SCHEDULE_URL", workflow)
         self.assertNotIn("--recommend", workflow)
-        self.assertEqual(workflow.count("secrets."), 4)
+        self.assertEqual(workflow.count("secrets."), 5)
 
     def test_tree_has_no_embedded_credential_assignments(self) -> None:
         forbidden = ("super-" + "secret-value", "sk_" + "live_", "AK" + "IA", "api" + "Key=")
