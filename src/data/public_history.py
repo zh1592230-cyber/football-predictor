@@ -37,6 +37,11 @@ _CLOSING_SETS = (
     ("B365C", ("B365CH", "B365CD", "B365CA")),
     ("PSC", ("PSCH", "PSCD", "PSCA")),
 )
+_TOTALS_SETS = (
+    ("AvgC", ("AvgC>2.5", "AvgC<2.5")),
+    ("MaxC", ("MaxC>2.5", "MaxC<2.5")),
+    ("B365C", ("B365C>2.5", "B365C<2.5")),
+)
 
 # Jingcai short names to the spelling used in the CSVs. Unlisted names stay unmatched.
 CN_TEAM_NAMES = {
@@ -145,6 +150,19 @@ def _closing(row: dict[str, str]) -> tuple[dict[str, float] | None, str | None]:
     return None, None
 
 
+def _closing_totals(row: dict[str, str]) -> tuple[dict[str, float] | None, str | None]:
+    """Closing over/under 2.5 prices. Missing prices stay missing."""
+    for label, columns in _TOTALS_SETS:
+        if not all(column in row for column in columns):
+            continue
+        over = _price(row.get(columns[0]))
+        under = _price(row.get(columns[1]))
+        if over is None or under is None:
+            continue
+        return {"over": over, "under": under}, label
+    return None, None
+
+
 def parse_csv(text: str, *, league: str, division: str) -> list[dict[str, Any]]:
     """Parse one season file. Rows without a date or a full-time score are omitted."""
     reader = csv.DictReader(io.StringIO(text.lstrip("\ufeff")))
@@ -162,6 +180,7 @@ def parse_csv(text: str, *, league: str, division: str) -> list[dict[str, Any]]:
         if played is None or not home or not away or home_goals is None or away_goals is None:
             continue
         closing, book = _closing(row)
+        totals, totals_book = _closing_totals(row)
         missing = [] if closing else ["closing_odds"]
         matches.append(
             {
@@ -174,6 +193,8 @@ def parse_csv(text: str, *, league: str, division: str) -> list[dict[str, Any]]:
                 "away_goals": away_goals,
                 "closing_odds": closing,
                 "closing_odds_source": book,
+                "closing_totals_odds": totals,
+                "closing_totals_source": totals_book,
                 "missing": missing,
                 "source": SOURCE,
             }
@@ -360,6 +381,70 @@ def elo_ratings(
         name: {"rating": round(rating, 3), "played": played.get(name, 0)}
         for name, rating in ratings.items()
     }
+
+
+def prematch_elo(
+    rows: list[dict[str, Any]],
+    *,
+    k: float = 20.0,
+    home_advantage: float = 60.0,
+    initial: float = 1500.0,
+) -> list[tuple[dict[str, Any], float | None, float | None]]:
+    """Elo of each row before that calendar day, in ``elo_ratings`` order.
+
+    Every match on one date sees the ratings from earlier dates only. A club
+    that has not played yet is None, the same gap ``lookup_elo`` leaves.
+    """
+    ordered = sorted(rows, key=lambda item: (item.get("date") or "", item.get("home") or ""))
+    ratings: dict[str, float] = {}
+    played: dict[str, int] = {}
+    result: list[tuple[dict[str, Any], float | None, float | None]] = []
+    index = 0
+    while index < len(ordered):
+        day = ordered[index].get("date")
+        snapshot = dict(ratings)
+        seen = set(played)
+        batch: list[dict[str, Any]] = []
+        while index < len(ordered) and ordered[index].get("date") == day:
+            batch.append(ordered[index])
+            index += 1
+        for row in batch:
+            home = str(row.get("home") or "")
+            away = str(row.get("away") or "")
+            home_goals = row.get("home_goals")
+            away_goals = row.get("away_goals")
+            if not home or not away or isinstance(home_goals, bool) or isinstance(away_goals, bool):
+                result.append((row, None, None))
+                continue
+            if not isinstance(home_goals, int) or not isinstance(away_goals, int):
+                result.append((row, None, None))
+                continue
+            home_before = snapshot[home] if home in seen else None
+            away_before = snapshot[away] if away in seen else None
+            result.append((row, home_before, away_before))
+        for row in batch:
+            home = str(row.get("home") or "")
+            away = str(row.get("away") or "")
+            home_goals = row.get("home_goals")
+            away_goals = row.get("away_goals")
+            if not home or not away or not isinstance(home_goals, int) or not isinstance(away_goals, int):
+                continue
+            if isinstance(home_goals, bool) or isinstance(away_goals, bool):
+                continue
+            home_rating = ratings.get(home, initial)
+            away_rating = ratings.get(away, initial)
+            expected = 1.0 / (1.0 + 10 ** ((away_rating - (home_rating + home_advantage)) / 400.0))
+            if home_goals > away_goals:
+                score = 1.0
+            elif home_goals == away_goals:
+                score = 0.5
+            else:
+                score = 0.0
+            ratings[home] = home_rating + k * (score - expected)
+            ratings[away] = away_rating + k * ((1.0 - score) - (1.0 - expected))
+            played[home] = played.get(home, 0) + 1
+            played[away] = played.get(away, 0) + 1
+    return result
 
 
 def lookup_elo(name: str, table: dict[str, dict[str, float | int]]) -> float | None:

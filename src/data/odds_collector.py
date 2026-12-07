@@ -13,6 +13,7 @@ import urllib.request
 import urllib.parse
 import urllib.error
 
+from src.model.devig import de_vig_over_under
 from src.runtime_config import MissingApiCredentials, ODDS_API_KEY_ENV, load_project_config
 from src.utils import ensure_dir, get_data_dir
 
@@ -130,12 +131,20 @@ class OddsCollector:
                 return round(sum(lst) / len(lst), 3) if lst else None
 
             avg_h2h = {k: avg(v) for k, v in h2h_prices.items()}
-            # 隐含概率（去水前）
+            # 隐含概率（去水）
             implied = {}
             if all(avg_h2h.values()):
                 inv = {k: 1 / v for k, v in avg_h2h.items()}
                 s = sum(inv.values())
                 implied = {k: round(v / s, 4) for k, v in inv.items()}
+
+            over_avg = avg(totals_over)
+            under_avg = avg(totals_under)
+            over_probability = (
+                de_vig_over_under(over_avg, under_avg)
+                if over_avg is not None and under_avg is not None
+                else None
+            )
 
             return {
                 "sport_key": sport_key,
@@ -145,9 +154,9 @@ class OddsCollector:
                 "avg_odds": avg_h2h,
                 "implied_probs": implied,
                 "totals": {
-                    "over_avg": avg(totals_over),
-                    "under_avg": avg(totals_under),
-                    "over_implied": round(1 / avg(totals_over), 4) if avg(totals_over) else None,
+                    "over_avg": over_avg,
+                    "under_avg": under_avg,
+                    "over_implied": None if over_probability is None else round(over_probability, 4),
                 },
                 "bookmaker_count": len(bookmakers),
             }

@@ -165,6 +165,32 @@ def load_project_config(path: Path | None = None) -> dict[str, Any]:
     return raw
 
 
+def configured_settings_path() -> Path:
+    """Resolve the active model settings file.
+
+    ``FOOTBALL_MODEL_SETTINGS`` wins, then ``model.settings_file`` in
+    ``config/config.yaml``, then the shipped production file. A missing
+    override falls through so a bad path does not hide the production file.
+    """
+    override = os.environ.get("FOOTBALL_MODEL_SETTINGS", "").strip()
+    if override:
+        return Path(override)
+    relative = ""
+    try:
+        model = load_project_config().get("model") or {}
+        if isinstance(model, dict):
+            relative = str(model.get("settings_file") or "").strip()
+    except (OSError, ValueError):
+        relative = ""
+    if relative:
+        path = Path(relative)
+        if not path.is_absolute():
+            path = BASE_DIR / path
+        if path.is_file():
+            return path
+    return PRODUCTION_SETTINGS_PATH
+
+
 def require_env(name: str) -> str:
     value = os.environ.get(name, "").strip()
     if not value:

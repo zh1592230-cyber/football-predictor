@@ -17,6 +17,21 @@
 
 同一份设置还把 `score_refinement.low_score_boost` 调到 1.12、`high_score_decay` 调到 0.85，并增加 `stakes=weakened`。核心引擎是 `src/predict.py`，流水线 `src/pipeline.py` 使用这份 v0.9.8 设置。
 
+## v0.10.0 备选模型
+
+`configs/MODEL_settings_v0.10.0.json` 用 football-data.co.uk 历史比赛的 Dixon–Coles 极大似然代替叠在一起的平局修正（联赛平局放大、固定 0.24 的 Elo 平局、draw_protect、upset floor、常见比分先验）。低比分相关只留拟合得到的 rho。1X2 是同一张比分矩阵的边际。市场信息以 λ 混合进入：`lambda_blend_market_weight` 是市场隐含 λ 的权重，其余是 Dixon–Coles λ。权重由走步验证在窗口开始之前选定。
+
+默认仍是 v0.9.8。2026-12-07 的走步验证在 10318 场成对样本上比较了 Dixon–Coles、收盘去水市场、按窗口选定权重的 λ 混合，以及 v0.9.8。三项评分都是越低越好。收盘市场最好（Brier 0.576658，log-loss 0.969035，RPS 0.195120）。λ 混合（0.589334 / 0.988138 / 0.200659）没有同时优于 v0.9.8（0.588858 / 0.989089 / 0.199409）。v0.9.8 的平均平局概率是 0.310，实际平局率是 0.254，这个偏差还在，但评分规则不足以把默认换成 v0.10.0。
+
+要改用 v0.10.0，把 `config/config.yaml` 的 `model.settings_file` 指到该文件，或设置环境变量 `FOOTBALL_MODEL_SETTINGS`。v0.9.8 的参数数值没有改动。
+
+```bash
+python -m src.fit_dc
+python -m src.backtest.walkforward
+```
+
+`python -m src.fit_dc` 把攻击、防守、主场、rho 和时间衰减 xi 写到 `configs/dc_params_<日期>.json`，并记下样本区间、场次数和联赛。历史 CSV 读不到时只记日志，不编造参数，退出码为 0。每份赛前报告和回测摘要都有 `model_version` 与 `dc_params_file`。v0.9.8 的 `dc_params_file` 为空，表示没有把这份拟合写进概率。
+
 ## 环境变量
 
 密钥只从环境变量或 GitHub Actions secrets 读取。不要把密钥写进 `config/config.yaml`、`.env` 以外的文件，或提交记录。`.env.example` 只列出名称。
