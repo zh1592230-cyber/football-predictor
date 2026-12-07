@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # Local daily pre-match run. Aligns with .github/workflows/daily_jingcai.yml.
+# The script keeps pipeline output and the results refresh on this machine.
+# Actions uses the same order, then commits those files so the runner disk
+# is not the only copy. See AUTOMATION.md.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"

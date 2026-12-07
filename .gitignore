@@ -226,5 +226,7 @@ __marimo__/
 !/data/daily/.gitkeep
 /data/logs/
 /logs/
+# Actions copies same-run reports here before the handoff upload. Not a data source.
+/handoff/
 .env.*
 !.env.example
