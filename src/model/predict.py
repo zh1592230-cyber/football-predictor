@@ -1,9 +1,15 @@
-"""Pre-match prediction path and daily job orchestration."""
+"""Retired pre-match adapter kept for the existing unit tests.
+
+``run_daily`` writes ``data/daily/predictions_<date>.json``. The live daily
+entry is ``python -m src.pipeline`` (v0.9.8 by default, v0.10.0 when that
+settings file is selected). Cron and Actions must not call this module.
+"""
 
 from __future__ import annotations
 
 import math
 import os
+import sys
 from collections.abc import Mapping
 from typing import Any
 
@@ -223,3 +229,11 @@ def run_daily(
         "displayed": displayed,
         "output_path": str(output_path),
     }
+
+
+if __name__ == "__main__":
+    print(
+        "src.model.predict is the retired adapter. The daily entry is python -m src.pipeline.",
+        file=sys.stderr,
+    )
+    raise SystemExit(2)

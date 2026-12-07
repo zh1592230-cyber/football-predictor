@@ -14,6 +14,7 @@ from typing import Any
 from src.config import BASE_DIR
 
 CONFIG_PATH = BASE_DIR / "config" / "config.yaml"
+LOCAL_CONFIG_PATH = BASE_DIR / "config" / "config.local.yaml"
 PRODUCTION_SETTINGS_PATH = BASE_DIR / "configs" / "MODEL_settings_v0.9.8.json"
 
 ODDS_API_KEY_ENV = "THE_ODDS_API_KEY"
@@ -134,10 +135,33 @@ def load_yaml_mapping(path: Path) -> dict[str, Any]:
     return parsed
 
 
-def load_project_config(path: Path | None = None) -> dict[str, Any]:
-    """Return project config with API keys taken from the environment."""
+def _merge_maps(base: dict[str, Any], overlay: dict[str, Any]) -> dict[str, Any]:
+    merged = dict(base)
+    for key, value in overlay.items():
+        current = merged.get(key)
+        if isinstance(current, dict) and isinstance(value, dict):
+            merged[key] = _merge_maps(current, value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def load_project_config(path: Path | None = None, local_path: Path | None = None) -> dict[str, Any]:
+    """Return project config with API keys taken from the environment.
+
+    When ``path`` is omitted, ``config/config.local.yaml`` is merged on top
+    if that file exists. It is gitignored and is not part of the persist
+    allowlist. ``api.*.key`` values from either file are discarded.
+    """
     config_path = path or CONFIG_PATH
     raw: dict[str, Any] = load_yaml_mapping(config_path) if config_path.is_file() else {}
+    overlay_path = local_path
+    if overlay_path is None and path is None and LOCAL_CONFIG_PATH.is_file():
+        overlay_path = LOCAL_CONFIG_PATH
+    if overlay_path is not None and overlay_path.is_file():
+        overlay = load_yaml_mapping(overlay_path)
+        if isinstance(overlay, dict):
+            raw = _merge_maps(raw, overlay)
     api = raw.setdefault("api", {})
     if not isinstance(api, dict):
         api = {}

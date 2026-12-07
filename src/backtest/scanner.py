@@ -1,4 +1,7 @@
-"""Chronological validation scan for the model/market probability blend weight."""
+"""Chronological blend-weight scan for the legacy adapter tests.
+
+The daily backtest entry is ``python -m src.backtest.runner``.
+"""
 
 from __future__ import annotations
 

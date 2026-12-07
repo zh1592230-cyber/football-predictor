@@ -1,4 +1,8 @@
-"""Configurable 1X2 odds adapter; it is not an official NowGoal integration."""
+"""Legacy 1X2 odds adapter used by ``src.model.predict``.
+
+Not an official NowGoal integration, and not the daily odds collector
+(``src.data.odds_collector``).
+"""
 
 from __future__ import annotations
 

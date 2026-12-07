@@ -23,7 +23,7 @@
 
 默认仍是 v0.9.8。2026-12-07 的走步验证在 10318 场成对样本上比较了 Dixon–Coles、收盘去水市场、按窗口选定权重的 λ 混合，以及 v0.9.8。三项评分都是越低越好。收盘市场最好（Brier 0.576658，log-loss 0.969035，RPS 0.195120）。λ 混合（0.589334 / 0.988138 / 0.200659）没有同时优于 v0.9.8（0.588858 / 0.989089 / 0.199409）。v0.9.8 的平均平局概率是 0.310，实际平局率是 0.254，这个偏差还在，但评分规则不足以把默认换成 v0.10.0。
 
-要改用 v0.10.0，把 `config/config.yaml` 的 `model.settings_file` 指到该文件，或设置环境变量 `FOOTBALL_MODEL_SETTINGS`。v0.9.8 的参数数值没有改动。
+要改用 v0.10.0，把 `config/config.yaml` 的 `model.settings_file` 指到该文件，或设置环境变量 `FOOTBALL_MODEL_SETTINGS`。v0.9.8 的参数数值没有改动。机器本地可以用 gitignore 的 `config/config.local.yaml` 覆盖 `model.settings_file`，不必改已提交的配置。
 
 ```bash
 python -m src.fit_dc
@@ -31,6 +31,10 @@ python -m src.backtest.walkforward
 ```
 
 `python -m src.fit_dc` 把攻击、防守、主场、rho 和时间衰减 xi 写到 `configs/dc_params_<日期>.json`，并记下样本区间、场次数和联赛。历史 CSV 读不到时只记日志，不编造参数，退出码为 0。每份赛前报告和回测摘要都有 `model_version` 与 `dc_params_file`。v0.9.8 的 `dc_params_file` 为空，表示没有把这份拟合写进概率。
+
+## 旧适配器
+
+`src/model/predict.py` 里的 `run_daily`、`src/data/schedule.py` 和 `src/data/nowgoal.py` 是早先的赛程适配器，只保留给现有单元测试。每日任务不要调用它们。`python -m src.model.predict` 会退出。现行参数是 `configs/MODEL_settings_v0.9.8.json`（或显式选中的 v0.10.0）。`load_params()` 在不给路径时只返回代码里的适配器默认值，不会再读取已经删掉的旧参数文件。
 
 ## 环境变量
 
@@ -100,7 +104,7 @@ python -m unittest discover -s tests -v
 
 `--offline` 只读取 `data/raw/<date>/fixtures.json` 和 `odds.json`，不访问外部 API。仓库里带有 2026-12-01 至 2026-12-06 的原始快照和当时的报告。`DATA_SOURCE=auto` 且缺少任一实时采集密钥时，`./run_daily.sh` 改用公开来源；公开来源不可达时退出码仍为 0。`DATA_SOURCE=keys` 且密钥缺失时，脚本跳过现场采集，仍会把已有赛果写入结果库并刷新回测，退出码为 0。
 
-伤停覆盖文件：`data/raw/<date>/injury_override_<Home>_vs_<Away>.json`。手工赛果：`data/raw/<date>/results_override.json`，由结果采集写入 `data/results/<date>.json`。
+伤停覆盖文件：`data/raw/<date>/injury_override_<Home>_vs_<Away>.json`。手工赛果：`data/raw/<date>/results_override.json`，由结果采集写入 `data/results/<date>.json`。这两类手工文件在 persist 允许列表里，下一次 checkout 还能读到。其它 `data/raw/` 文件不提交。`config/config.local.yaml` 只留在本机。
 
 ## 赛果与回测
 
@@ -116,4 +120,4 @@ python -m unittest discover -s tests -v
 
 定时与手动步骤见 [AUTOMATION.md](AUTOMATION.md)。GitHub Actions 的 `daily-jingcai` 先调用 `python -m src.pipeline`，再调用 `python -m src.backtest.runner`，与 `./run_daily.sh` 的顺序一致。定时触发在 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 缺失时改用公开来源并成功结束；公开来源不可达时同样以退出码 0 结束。赛果刷新仍会执行。手动运行可以选择 offline。手动把 source 设为 `keys` 且密钥缺失时，分析步骤失败，便于确认密钥。
 
-分析作业若写出了新的 `report_<date>`，同一次运行的赛果作业会先拿到这些报告再回测。随后有实质变化的 `data/results/`、赛前报告、`backtest_*.json` 和 `weekly_summary_*.md` 会提交回当前分支，下一次定时任务才能读到它们。仅有生成时间变化时不提交。日志、原始采集文件和 `.env` 不会进入这次提交。
+分析作业若写出了新的 `report_<date>`，同一次运行的赛果作业会先拿到这些报告再回测。随后有实质变化的 `data/results/`、赛前报告、`backtest_*.json`、`weekly_summary_*.md`，以及手工 `results_override.json` / `injury_override_*.json` 会提交回当前分支。仅有生成时间或 `run_started_at` 变化时不提交。日志、其它原始采集文件、`.env` 和 `config/config.local.yaml` 不会进入这次提交。本地 `./run_daily.sh` 走同一允许列表并在当前分支提交，不自动 push。定时任务的日期是北京时间 08:00 那一档；迟到的运行不会把报告写成下一天。

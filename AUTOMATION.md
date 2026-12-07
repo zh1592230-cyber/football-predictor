@@ -7,7 +7,7 @@
 工作流：`.github/workflows/daily_jingcai.yml`  
 测试：`.github/workflows/tests.yml`（push / pull request，不使用密钥，不定时）
 
-- **定时**：每天 UTC 00:00，约北京时间 08:00
+- **定时**：每天 UTC 00:00，即北京时间 08:00（中国无夏令时）
 - **手动**：Actions → daily-jingcai → Run workflow
 
 定时任务有两段，和本地 `./run_daily.sh` 一样先分析、再刷新赛果。`results` 等 `analyze` 结束，不再各用一份互不相干的 checkout。
@@ -15,8 +15,14 @@
 ```bash
 python -m src.pipeline --date <北京时间当天>
 python -m src.backtest.runner --sync-recent
-python -m src.persist commit --push-ref <当前分支>
+python -m src.persist commit --push-ref <当前分支> --day <北京时间当天>
 ```
+
+本地 `./run_daily.sh` 用同一条 `python -m src.persist commit --day <日期>`，不带 `--push-ref`，所以只在当前分支提交，不推送。
+
+定时 cron 是 `0 0 * * *`（UTC）。中国标准时间是 UTC+8，全年不实行夏令时，所以这是北京时间 08:00，不会随季节漂移。GitHub 仍可能晚点才启动作业。定时运行的日期取本次 workflow run 的 `created_at` 换算成北京时间日历日，而不是作业真正开始时的“今天”。查不到 `created_at` 时，若启动时刻早于北京时间 08:00，日期用前一天。这样一次迟到的运行不会把报告写成下一天。
+
+同一分支同时只保留一次 `daily-jingcai`。后启动的运行会取消仍在进行的上一次。报告、回测、周报和赛果带 `run_started_at`。persist 在推送前会先 rebase，并且不会用较旧的 `run_started_at` 覆盖较新的文件。报告文件名仍是 `report_YYYY-MM-DD`。
 
 第一段在两项密钥都存在时走原来的实时采集。密钥缺失时（定时任务，以及手动 source 为 `auto` 或 `public`）改用公开来源，并成功结束。公开来源不可达时流水线写明来源、不编造数据，退出码为 0。手动 source 为 `keys` 且密钥缺失时，分析步骤失败。第二段在 `FOOTBALL_DATA_API_KEY` 已设置且来源不是 `public` 时访问 football-data.org；否则在 `auto`/`public` 下读取竞彩网赛果。公开赛果不可达时不发 football-data.org 请求，仍把手工赛果写入 `data/results/` 并重算日回测和 ISO 周回测，退出码为 0。第三段把有实质变化的产出提交回当前分支。
 
@@ -42,8 +48,12 @@ Runner 关机后，只存在于该次作业磁盘上的文件会消失。只上�
 | `data/reports/push_YYYY-MM-DD.txt` | 本地报告副本 |
 | `data/reports/backtest_YYYY-MM-DD.json` | 日回测 |
 | `data/reports/weekly_summary_YYYY-Www.md` | ISO 周回测 |
+| `data/raw/YYYY-MM-DD/results_override.json` | 手工赛果，下一次同步还要读 |
+| `data/raw/YYYY-MM-DD/injury_override_*.json` | 手工伤停，下一次分析还要读 |
 
-不提交 `data/logs/`、`data/raw/`、`.env` 或其他路径。若这些允许提交的文件里出现 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 的赋值，提交会中止，日志里只有密钥名称，没有值。`generated_at`、`updated_at` 和「生成时间」单独变化不算实质变化，不会多一次提交。
+不提交 `data/logs/`、`.env`、`config/config.local.yaml`，也不提交 `data/raw/` 里除上表以外的文件（赛程、赔率、舆情等仍留在当次磁盘）。若允许提交的文件里出现 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 的赋值，提交会中止，日志里只有密钥名称，没有值。`generated_at`、`updated_at`、`run_started_at` 和「生成时间」单独变化不算实质变化，不会多一次提交。
+
+`config/config.local.yaml` 是机器本地配置。它存在时会盖过 `config/config.yaml` 的同名字段（例如 `data_source`、`model.settings_file`）。`api.*.key` 仍然忽略。该文件已在 `.gitignore` 中，persist 不会提交它。
 
 定时 analyze 在密钥缺失时会跑公开来源。若公开来源不可达，可能没有新报告可交接。`results` 仍会合并已在仓库里的 `results_override.json`。`FOOTBALL_DATA_API_KEY` 未设置时不访问 football-data.org，改为尝试竞彩网赛果；该页也不可达时保留已有比分。然后重算回测，并把有变化的结果、日回测和周回测推回仓库。下一次运行 checkout 到的就是这些文件，而不是只停留在最初随仓库附带的 2026-12-01 至 2026-12-06 快照。
 
@@ -116,8 +126,11 @@ cp .env.example .env
 ./run_daily.sh 2026-12-06 --offline
 
 # crontab（北京 08:00）。密钥未设置时走公开来源；公开来源不可达时退出码为 0。
-# 0 8 * * * TZ=Asia/Shanghai /bin/bash -lc 'cd /path/to/football-predictor && ./run_daily.sh'
+# GITHUB_EVENT_NAME=schedule 让过了 0 点才启动的任务落到前一天，而不是下一天的报告。
+# 0 8 * * * TZ=Asia/Shanghai GITHUB_EVENT_NAME=schedule /bin/bash -lc 'cd /path/to/football-predictor && ./run_daily.sh'
 ```
+
+`./run_daily.sh` 在赛果刷新之后执行 `python -m src.persist commit --day <日期>`。允许列表和密钥检查与 Actions 相同。本地提交不推送。
 
 ## 3. 赛果闭环
 

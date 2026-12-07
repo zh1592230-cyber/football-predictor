@@ -26,6 +26,7 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 from src.config import BASE_DIR
+from src.daily_slot import current_run_started_at, keep_existing_run, parse_run_started
 from src.data.fixture_collector import FixtureCollector
 from src.data.form_collector import FormCollector
 from src.data.injury_collector import InjuryCollector
@@ -635,9 +636,11 @@ def run_pipeline(
         skipped_fixtures.append(_skipped_fixture(fx, "fixture_cap"))
 
     print("\n[4/5] 生成报告...")
+    started = current_run_started_at()
     report = {
         "date": target_date,
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "run_started_at": started,
         "model_version": settings.get("version"),
         "dc_params_file": dc_params_file,
         "dc_params_applied": any(
@@ -658,10 +661,17 @@ def run_pipeline(
     if public_error:
         report["public_error"] = public_error
 
-    if save_report and public_error:
+    if save_report:
         existing_path = get_data_dir("reports", f"report_{target_date}.json")
         existing = _read_json(existing_path) if existing_path.is_file() else None
-        if existing and existing.get("predictions"):
+        if isinstance(existing, dict) and keep_existing_run(
+            parse_run_started(existing.get("run_started_at")),
+            parse_run_started(started),
+        ):
+            print("  → 已有较新的同日报告，不覆盖")
+            print("\n=== 流水线完成 ===")
+            return existing
+        if public_error and existing and existing.get("predictions"):
             print("  → 公开来源不可达，保留已有报告，不覆盖")
             print("\n=== 流水线完成 ===")
             return existing
@@ -682,7 +692,8 @@ def run_pipeline(
                 f"DC参数: `{dc_label}` | 流水线: **v{PIPELINE_VERSION}**  \n"
             )
             handle.write(f"数据来源: `{report['data_source']}`  \n")
-            handle.write(f"生成时间: {report['generated_at']}\n\n")
+            handle.write(f"生成时间: {report['generated_at']}\n")
+            handle.write(f"run_started_at: {report['run_started_at']}\n\n")
             sources = report.get("sources") or {}
             handle.write(
                 "采集: "

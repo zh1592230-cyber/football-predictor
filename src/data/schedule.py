@@ -1,4 +1,8 @@
-"""JSON schedule adapter; no provider credentials or fabricated fixtures included."""
+"""Legacy JSON schedule adapter used by ``src.model.predict``.
+
+Not the daily pipeline. The live entry is ``python -m src.pipeline``.
+No provider credentials or fabricated fixtures are included.
+"""
 
 from __future__ import annotations
 
@@ -111,7 +115,7 @@ def _request_url(base_url: str, parameter: str, value: str) -> str:
 
 
 def _http_json(url: str, timeout: float) -> Any:
-    headers = {"Accept": "application/json", "User-Agent": "football-predictor/0.9.41"}
+    headers = {"Accept": "application/json", "User-Agent": "football-predictor-legacy-adapter"}
     token = os.environ.get("FOOTBALL_API_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
