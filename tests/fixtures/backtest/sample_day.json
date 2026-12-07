@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-10",
+  "model_version": "0.9.8",
+  "predictions": [
+    {
+      "match": "Arsenal vs Liverpool",
+      "market_probs": {"home": 0.5, "draw": 0.3, "away": 0.25},
+      "prediction": {
+        "outcomes": {"home": 0.6, "draw": 0.25, "away": 0.15},
+        "top_scores": [["2-1", 0.12], ["1-0", 0.1], ["1-1", 0.09]],
+        "confidence": "medium"
+      }
+    },
+    {
+      "match": "Fulham vs Everton",
+      "odds": {"home": 2.5, "draw": 3.4, "away": 2.9},
+      "prediction": {
+        "outcomes": {"home": 0.34, "draw": 0.3, "away": 0.36},
+        "top_scores": [["1-1", 0.11], ["0-1", 0.1], ["1-0", 0.09]],
+        "confidence": "medium"
+      }
+    },
+    {
+      "match": "Chelsea vs Wolves",
+      "prediction": {
+        "outcomes": {"home": 0.7, "draw": 0.2, "away": 0.1},
+        "top_scores": [["2-0", 0.14], ["1-0", 0.12], ["2-1", 0.1]],
+        "confidence": "medium"
+      }
+    },
+    {
+      "match": "Leeds vs Sunderland",
+      "market_probs": {"home": 0.4, "draw": 0.3, "away": 0.3},
+      "prediction": {
+        "outcomes": {"home": 0.45, "draw": 0.3, "away": 0.25},
+        "top_scores": [["1-0", 0.12]],
+        "confidence": "medium"
+      }
+    },
+    {
+      "match": "Burnley vs Millwall",
+      "market_probs": {"home": 0.42, "draw": 0.29, "away": 0.29},
+      "prediction": {
+        "outcomes": {"home": 0.4, "draw": 0.3, "away": 0.3},
+        "top_scores": [["1-1", 0.12]],
+        "confidence": "medium"
+      }
+    }
+  ],
+  "results": [
+    {
+      "match": "Arsenal vs Liverpool",
+      "home": "Arsenal",
+      "away": "Liverpool",
+      "home_goals": 2,
+      "away_goals": 1,
+      "score": "2-1",
+      "winner": "HOME_TEAM",
+      "status": "FINISHED",
+      "source": "override"
+    },
+    {
+      "match": "Fulham vs Everton",
+      "home": "Fulham",
+      "away": "Everton",
+      "home_goals": 0,
+      "away_goals": 1,
+      "score": "0-1",
+      "winner": "AWAY_TEAM",
+      "status": "FINISHED",
+      "source": "override"
+    },
+    {
+      "match": "Chelsea vs Wolves",
+      "home": "Chelsea",
+      "away": "Wolves",
+      "home_goals": 1,
+      "away_goals": 1,
+      "score": "1-1",
+      "winner": "DRAW",
+      "status": "FINISHED",
+      "source": "override"
+    },
+    {
+      "match": "Leeds vs Sunderland",
+      "home": "Leeds",
+      "away": "Sunderland",
+      "home_goals": null,
+      "away_goals": null,
+      "score": "",
+      "winner": "",
+      "status": "POSTPONED",
+      "source": "override"
+    },
+    {
+      "match": "Burnley vs Millwall",
+      "home": "Burnley",
+      "away": "Millwall",
+      "home_goals": null,
+      "away_goals": null,
+      "score": "",
+      "winner": "",
+      "status": "CANCELLED",
+      "source": "override"
+    }
+  ]
+}

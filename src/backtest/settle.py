@@ -39,7 +39,23 @@ def score_probabilities(probabilities: dict[str, float], actual: str) -> dict[st
         raise ValueError("1X2 probabilities must sum to 1.")
     brier = math.fsum((values[outcome] - (1.0 if outcome == actual else 0.0)) ** 2 for outcome in _OUTCOMES)
     log_loss = -math.log(max(values[actual], 1e-15))
-    return {"brier": brier, "log_loss": log_loss}
+    return {"brier": brier, "log_loss": log_loss, "rps": ranked_probability_score(values, actual)}
+
+
+def ranked_probability_score(probabilities: dict[str, float], actual: str) -> float:
+    """Ranked probability score for ordered 1X2 (home, draw, away).
+
+    RPS = 1/(r-1) * sum of squared CDF errors over the first r-1 outcomes.
+    Lower is better. A perfect forecast scores 0.
+    """
+    observed_rank = {"home": 0, "draw": 1, "away": 2}[actual]
+    cumulative = 0.0
+    total = 0.0
+    for index, outcome in enumerate(_OUTCOMES[:-1]):
+        cumulative += probabilities[outcome]
+        observed = 1.0 if observed_rank <= index else 0.0
+        total += (cumulative - observed) ** 2
+    return total / (len(_OUTCOMES) - 1)
 
 
 def settle_predictions(
@@ -108,6 +124,7 @@ def settle_predictions(
             "market_probabilities": prediction.get("market_probabilities"),
             "brier": scores["brier"],
             "log_loss": scores["log_loss"],
+            "rps": scores["rps"],
             "home_goals": result["home_goals"],
             "away_goals": result["away_goals"],
         })
@@ -120,6 +137,7 @@ def settle_predictions(
             "count": count,
             "mean_brier": math.fsum(item["brier"] for item in settled) / count,
             "mean_log_loss": math.fsum(item["log_loss"] for item in settled) / count,
+            "mean_rps": math.fsum(item["rps"] for item in settled) / count,
         },
     }
 

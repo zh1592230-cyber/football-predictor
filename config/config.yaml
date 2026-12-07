@@ -38,6 +38,10 @@ leagues:
     - BSA     # 巴甲
     - CL      # 欧冠等（按需）
 
+# 流水线。max_fixtures 为空表示不限制场次。
+pipeline:
+  max_fixtures: null
+
 # 数据采集开关
 collectors:
   odds: true

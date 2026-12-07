@@ -47,9 +47,10 @@ def _calibration_bins(
 
 def _evaluate(matches: list[dict[str, Any]], probability_field: str) -> dict[str, Any]:
     if not matches:
-        return {"count": 0, "brier": None, "log_loss": None, "hit_rate": None}
+        return {"count": 0, "brier": None, "log_loss": None, "rps": None, "hit_rate": None}
     brier_scores: list[float] = []
     log_losses: list[float] = []
+    rps_scores: list[float] = []
     hits: list[float] = []
     for match in matches:
         probabilities = match.get(probability_field)
@@ -61,12 +62,73 @@ def _evaluate(matches: list[dict[str, Any]], probability_field: str) -> dict[str
             raise ValueError(f"{probability_field}: {error}") from error
         brier_scores.append(scores["brier"])
         log_losses.append(scores["log_loss"])
+        rps_scores.append(scores["rps"])
         hits.append(float(max(probabilities, key=probabilities.get) == match["actual_outcome"]))
     return {
         "count": len(matches),
         "brier": _mean(brier_scores),
         "log_loss": _mean(log_losses),
+        "rps": _mean(rps_scores),
         "hit_rate": _mean(hits),
+    }
+
+
+def coerce_1x2(values: Any) -> dict[str, float] | None:
+    """Return a unit 1X2 distribution from decimal odds or implied probabilities.
+
+    Three prices above 1 are decimal odds and are de-vigged.
+    Three values in [0, 1] are renormalized, which removes leftover overround
+    when the stored numbers are raw implied probabilities and repairs rounding.
+    """
+    if not isinstance(values, dict):
+        return None
+    numbers: list[float] = []
+    for outcome in OUTCOMES:
+        raw = values.get(outcome)
+        if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+            return None
+        number = float(raw)
+        if not math.isfinite(number) or number <= 0:
+            return None
+        numbers.append(number)
+    if all(number > 1.0 for number in numbers):
+        numbers = [1.0 / number for number in numbers]
+    elif any(number > 1.0 for number in numbers):
+        return None
+    total = math.fsum(numbers)
+    if total <= 0:
+        return None
+    return {outcome: numbers[index] / total for index, outcome in enumerate(OUTCOMES)}
+
+
+def unit_probabilities(values: Any) -> dict[str, float] | None:
+    """Renormalize a home/draw/away probability vector. Zeros are allowed."""
+    if not isinstance(values, dict):
+        return None
+    numbers: list[float] = []
+    for outcome in OUTCOMES:
+        raw = values.get(outcome)
+        if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+            return None
+        number = float(raw)
+        if not math.isfinite(number) or number < 0 or number > 1:
+            return None
+        numbers.append(number)
+    total = math.fsum(numbers)
+    if total <= 0:
+        return None
+    return {outcome: numbers[index] / total for index, outcome in enumerate(OUTCOMES)}
+
+
+def aggregate_scores(rows: list[dict[str, float]]) -> dict[str, Any]:
+    """Mean multiclass Brier, log loss, and RPS. Empty input stays null."""
+    if not rows:
+        return {"count": 0, "brier": None, "log_loss": None, "rps": None}
+    return {
+        "count": len(rows),
+        "brier": round(_mean([row["brier"] for row in rows]) or 0.0, 6),
+        "log_loss": round(_mean([row["log_loss"] for row in rows]) or 0.0, 6),
+        "rps": round(_mean([row["rps"] for row in rows]) or 0.0, 6),
     }
 
 
@@ -96,6 +158,9 @@ def calculate_metrics(
             ),
             "model_minus_market_log_loss": (
                 paired_model_metrics["log_loss"] - market_metrics["log_loss"]
+            ),
+            "model_minus_market_rps": (
+                paired_model_metrics["rps"] - market_metrics["rps"]
             ),
             "count": len(market_matches),
         }

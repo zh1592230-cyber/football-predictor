@@ -35,7 +35,7 @@ from src.notify.pusher import ReportPusher
 from src.predict import load_settings, predict
 from src.runtime_config import PIPELINE_VERSION, load_project_config
 from src.utils import ensure_dir, get_data_dir, validate_date
-from src.utils.team_names import match_fixture_to_odds
+from src.utils.team_names import align_fixture_odds
 
 
 def get_beijing_date() -> str:
@@ -97,6 +97,24 @@ def estimate_lambda(
         lam_a *= max(0.82, 1.0 - 0.05 * away_key - 0.02 * away_out)
 
     return round(max(0.4, lam_h), 3), round(max(0.4, lam_a), 3)
+
+
+def resolve_max_fixtures(project_config: Optional[Dict[str, Any]], override: Optional[int] = None) -> Optional[int]:
+    """Positive cap, or None when every scheduled fixture should be scored."""
+    if override is not None:
+        if isinstance(override, bool) or not isinstance(override, int) or override < 1:
+            raise ValueError("max_fixtures must be a positive integer")
+        return override
+    config = project_config if project_config is not None else load_project_config()
+    pipeline_cfg = config.get("pipeline") if isinstance(config, dict) else None
+    if not isinstance(pipeline_cfg, dict) or "max_fixtures" not in pipeline_cfg:
+        return None
+    raw = pipeline_cfg.get("max_fixtures")
+    if raw in (None, ""):
+        return None
+    if isinstance(raw, bool) or not isinstance(raw, int) or raw < 1:
+        raise ValueError("pipeline.max_fixtures must be a positive integer or null")
+    return raw
 
 
 def determine_stakes(form_home: str, form_away: str, injury_data: Optional[Dict] = None) -> str:
@@ -213,10 +231,43 @@ def _source_block(pipeline_source: str, history_meta: Dict[str, Any], public_fre
     }
 
 
+def _fixture_label(fx: Dict[str, Any]) -> tuple[str, str, str, str]:
+    home = fx.get("homeTeam") or {}
+    away = fx.get("awayTeam") or {}
+    home_name = home.get("name") or ""
+    away_name = away.get("name") or ""
+    home_short = home.get("shortName") or home_name
+    away_short = away.get("shortName") or away_name
+    return home_name, away_name, home_short, away_short
+
+
+def _skipped_fixture(fx: Dict[str, Any], reason: str) -> Dict[str, Any]:
+    _home_name, _away_name, home_short, away_short = _fixture_label(fx)
+    competition = fx.get("competition") or {}
+    return {
+        "match": f"{home_short} vs {away_short}",
+        "competition": competition.get("code"),
+        "utcDate": fx.get("utcDate"),
+        "reason": reason,
+    }
+
+
+def _align_odds(home_name: str, away_name: str, home_short: str, away_short: str, odds_matches: list):
+    matched, reason = align_fixture_odds(home_name, away_name, odds_matches)
+    if matched is None and (home_short, away_short) != (home_name, away_name):
+        alternate, alternate_reason = align_fixture_odds(home_short, away_short, odds_matches)
+        if alternate is not None:
+            return alternate, None
+        if reason is None:
+            reason = alternate_reason
+    return matched, reason
+
+
 def run_pipeline(
     target_date: str | None = None,
     save_report: bool = True,
     offline: bool = False,
+    max_fixtures: int | None = None,
 ) -> Dict[str, Any]:
     """Run collection and v0.9.8 scoring for one Beijing calendar date."""
     if target_date is None:
@@ -279,27 +330,40 @@ def run_pipeline(
     injury_col = InjuryCollector()
     sentiment_col = SentimentCollector()
     predictions = []
+    skipped_fixtures = []
     odds_matches = odds_data.get("matches", [])
     scheduled = [
         fx for fx in fixtures.get("matches", [])
         if fx.get("status") in (None, "TIMED", "SCHEDULED")
     ]
+    fixture_limit = resolve_max_fixtures(project_config, max_fixtures)
+    if public_error:
+        considered: list = []
+        overflow: list = []
+    elif fixture_limit is None:
+        considered = list(scheduled)
+        overflow = []
+    else:
+        considered = list(scheduled[:fixture_limit])
+        overflow = list(scheduled[fixture_limit:])
 
-    for fx in ([] if public_error else scheduled[:15]):
-        home_name = fx["homeTeam"]["name"]
-        away_name = fx["awayTeam"]["name"]
-        home_short = fx["homeTeam"].get("shortName") or home_name
-        away_short = fx["awayTeam"].get("shortName") or away_name
+    for fx in considered:
+        home_name, away_name, home_short, away_short = _fixture_label(fx)
         home_id = fx["homeTeam"]["id"]
         away_id = fx["awayTeam"]["id"]
         comp_code = fx["competition"]["code"]
 
-        matched_odds = match_fixture_to_odds(home_name, away_name, odds_matches)
-        if not matched_odds:
-            matched_odds = match_fixture_to_odds(home_short, away_short, odds_matches)
+        matched_odds, align_reason = _align_odds(
+            home_name, away_name, home_short, away_short, odds_matches
+        )
+        if align_reason == "home_away_swapped":
+            print(f"  ✗ 跳过 {home_short} vs {away_short}: home_away_swapped")
+            skipped_fixtures.append(_skipped_fixture(fx, "home_away_swapped"))
+            continue
 
         if not matched_odds or not matched_odds.get("implied_probs"):
             print(f"  ✗ 未匹配到赔率: {home_short} vs {away_short}")
+            skipped_fixtures.append(_skipped_fixture(fx, "no_odds"))
             continue
 
         form_key = f"{home_short}_vs_{away_short}".replace(" ", "")
@@ -348,14 +412,18 @@ def run_pipeline(
 
         context = comp_code if comp_code else "domestic"
         elo_home, elo_away = _lookup_pair(home_name, home_short, away_name, away_short, elo_table)
-        elo_record = {"home": elo_home, "away": elo_away, "source": "missing"}
+        elo_ready = elo_home is not None and elo_away is not None
+        elo_record = {
+            "home": elo_home,
+            "away": elo_away,
+            "source": "football-data.co.uk" if elo_ready else "missing",
+            "blend": "applied" if elo_ready else "skipped",
+            "reason": None if elo_ready else "missing_elo",
+        }
         predict_kwargs: Dict[str, Any] = {}
-        if elo_home is not None and elo_away is not None:
+        if elo_ready:
             predict_kwargs["elo_home"] = elo_home
             predict_kwargs["elo_away"] = elo_away
-            elo_record["source"] = "football-data.co.uk"
-        elif pipeline_source != "public":
-            elo_record["source"] = "model_default"
         pred = predict(
             lam_h, lam_a,
             context=context,
@@ -391,6 +459,7 @@ def run_pipeline(
             },
             "stakes": stakes,
             "elo": elo_record,
+            "avg_odds": matched_odds.get("avg_odds"),
             "odds_source": matched_odds.get("source") or (
                 "the-odds-api" if pipeline_source == "keys" else "offline" if offline else "sporttery.cn"
             ),
@@ -404,6 +473,11 @@ def run_pipeline(
             f"| stakes={stakes} | injury={injury_data.get('status')}"
         )
 
+    for fx in overflow:
+        _, _, home_short, away_short = _fixture_label(fx)
+        print(f"  ✗ 跳过 {home_short} vs {away_short}: fixture_cap")
+        skipped_fixtures.append(_skipped_fixture(fx, "fixture_cap"))
+
     print("\n[4/5] 生成报告...")
     report = {
         "date": target_date,
@@ -415,7 +489,10 @@ def run_pipeline(
         "sources": _source_block(pipeline_source, history_meta, public_freshness),
         "status": "skipped_public_unavailable" if public_error else "completed",
         "fixtures_count": fixtures.get("count", len(fixtures.get("matches", []))),
+        "max_fixtures": fixture_limit,
         "predictions_count": len(predictions),
+        "skipped_count": len(skipped_fixtures),
+        "skipped_fixtures": skipped_fixtures,
         "predictions": predictions,
     }
     if public_error:
@@ -453,6 +530,11 @@ def run_pipeline(
             if public_error:
                 handle.write("公开来源未读到，本份报告没有新的概率。\n\n")
             handle.write(f"共分析 **{len(predictions)}** 场\n\n")
+            if skipped_fixtures:
+                handle.write(f"未写入概率 **{len(skipped_fixtures)}** 场\n\n")
+                for skipped in skipped_fixtures:
+                    handle.write(f"- {skipped['match']}: {skipped['reason']}\n")
+                handle.write("\n")
             handle.write("本报告只记录赛前概率，供研究复盘。\n\n")
             handle.write("---\n\n")
             for item in predictions:
@@ -461,6 +543,11 @@ def run_pipeline(
                 handle.write(f"- **时间**: {item['utcDate']}\n")
                 handle.write(f"- **近期状态**: 主 {item['form']['home']} / 客 {item['form']['away']}\n")
                 handle.write(f"- **λ**: {item['lambda']['home']} / {item['lambda']['away']}\n")
+                elo = item.get("elo") or {}
+                if elo.get("blend") == "applied":
+                    handle.write(f"- **Elo**: {elo.get('home')} / {elo.get('away')}\n")
+                else:
+                    handle.write("- **Elo**: 缺失，未做 Elo 融合\n")
                 handle.write(f"- **战意标签**: `{item['stakes']}`\n")
                 handle.write(
                     f"- **1X2 概率**: 主胜 **{out['home']:.1%}** | "
@@ -516,8 +603,19 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="只读取 data/raw/<date> 下已有赛程和赔率，不访问外部 API",
     )
+    parser.add_argument(
+        "--max-fixtures",
+        type=int,
+        default=None,
+        help="只分析前 N 场已排期比赛。默认不限制。",
+    )
     args = parser.parse_args(argv)
-    run_pipeline(target_date=args.date, save_report=not args.no_save, offline=args.offline)
+    run_pipeline(
+        target_date=args.date,
+        save_report=not args.no_save,
+        offline=args.offline,
+        max_fixtures=args.max_fixtures,
+    )
 
 
 if __name__ == "__main__":
