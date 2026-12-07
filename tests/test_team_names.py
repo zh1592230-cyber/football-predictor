@@ -6,14 +6,19 @@ import io
 import unittest
 from contextlib import redirect_stdout
 
+from pathlib import Path
+
 from src.data.public_history import lookup_elo
 from src.data.results_collector import _record, find_result
 from src.utils.team_names import (
+    CN_TEAM_NAMES,
     align_fixture_odds,
     canonical_team,
     match_fixture_to_odds,
     teams_match,
 )
+
+FIXTURES = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "public"
 
 
 class TeamNameTests(unittest.TestCase):
@@ -126,6 +131,105 @@ class TeamNameTests(unittest.TestCase):
         self.assertEqual(reason, None)
         self.assertEqual(matched["home_team"], "Fulham")
         self.assertAlmostEqual(matched["implied_probs"]["home"], 0.41)
+
+    def _rating_table(self, names: list[str]) -> dict:
+        return {name: {"rating": 1000.0 + index, "played": 5} for index, name in enumerate(names)}
+
+    def _covered(self, names: list[str]) -> list[str]:
+        table = self._rating_table(names)
+        covered: list[str] = []
+        for name in names:
+            matched = False
+            for zh, csv_name in CN_TEAM_NAMES.items():
+                if not teams_match(csv_name, name):
+                    continue
+                self.assertEqual(lookup_elo(zh, table), table[name]["rating"], msg=f"{zh} -> {name}")
+                matched = True
+                break
+            if matched:
+                covered.append(name)
+        return covered
+
+    def test_chinese_aliases_cover_recorded_league_names(self) -> None:
+        main = [
+            line.strip()
+            for line in (FIXTURES / "main_teams_2627.txt").read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        japan = [
+            line.strip()
+            for line in (FIXTURES / "j1_teams.txt").read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        self.assertEqual(len(main), 156)
+        self.assertEqual(len(japan), 20)
+        self.assertEqual(self._covered(main), main)
+        self.assertEqual(self._covered(japan), japan)
+
+    def test_colliding_clubs_stay_distinct_in_chinese_and_english(self) -> None:
+        names = [
+            "Man City",
+            "Man United",
+            "Sheffield United",
+            "Sheffield Wednesday",
+            "Bristol City",
+            "Bristol Rovers",
+            "Paris FC",
+            "Paris SG",
+            "Yokohama FC",
+            "Yokohama F. Marinos",
+            "Cerezo Osaka",
+            "Gamba Osaka",
+            "Real Madrid",
+            "Sociedad",
+            "Sp Lisbon",
+            "Sp Braga",
+            "Shanghai Port",
+            "Shanghai Shenhua",
+            "Qingdao Hainiu",
+            "Qingdao West Coast",
+            "Excelsior",
+            "Sparta Rotterdam",
+            "Jeonbuk Hyundai Motors",
+            "Ulsan Hyundai",
+            "Jeju United",
+            "Incheon United",
+        ]
+        table = self._rating_table(names)
+        pairs = (
+            ("曼城", "曼联"),
+            ("曼彻斯特城", "曼彻斯特联"),
+            ("谢菲尔德联", "谢周三"),
+            ("谢联", "谢菲尔德星期三"),
+            ("布里斯托尔城", "布里斯托尔流浪"),
+            ("布里斯托城", "布里斯托流浪"),
+            ("巴黎FC", "巴黎圣日耳曼"),
+            ("巴黎FC", "大巴黎"),
+            ("横滨FC", "横滨水手"),
+            ("大阪樱花", "大阪钢巴"),
+            ("皇马", "皇家社会"),
+            ("葡萄牙体育", "葡萄牙布拉加"),
+            ("上海海港", "上海申花"),
+            ("青岛海牛", "青岛西海岸"),
+            ("鹿特丹精英", "鹿特丹斯巴达"),
+            ("全北现代", "蔚山现代"),
+            ("济州联", "仁川联"),
+        )
+        for left, right in pairs:
+            with self.subTest(left=left, right=right):
+                self.assertFalse(teams_match(left, right))
+                self.assertNotEqual(lookup_elo(left, table), lookup_elo(right, table))
+                self.assertIsNotNone(lookup_elo(left, table))
+                self.assertIsNotNone(lookup_elo(right, table))
+        for bare in ("城", "联", "谢菲尔德", "布里斯托尔", "巴黎", "横滨", "大阪", "米兰", "皇家", "青岛", "上海", "东京"):
+            with self.subTest(bare=bare):
+                self.assertIsNone(lookup_elo(bare, table))
+                self.assertNotIn(bare, CN_TEAM_NAMES)
+        self.assertFalse(teams_match("Paris FC", "Paris Saint-Germain"))
+        self.assertFalse(teams_match("Yokohama FC", "Yokohama F. Marinos"))
+        self.assertFalse(teams_match("Sporting Braga", "Sporting"))
+        self.assertTrue(teams_match("谢周三", "Sheffield Weds"))
+        self.assertTrue(teams_match("布里斯托尔流浪", "Bristol Rvs"))
 
 
 if __name__ == "__main__":

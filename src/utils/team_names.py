@@ -9,6 +9,8 @@
 from typing import Dict, List, Optional, Tuple
 import re
 
+from src.utils.jingcai_aliases import CN_PAIRS, MORE_ALIASES
+
 
 # 常见队名别名映射（可继续扩展）
 # key: 规范名。同一个 key 下的写法指向同一支球队。
@@ -99,6 +101,29 @@ TEAM_ALIASES: Dict[str, List[str]] = {
     "Porto": ["Porto", "FC Porto"],
     "Sporting CP": ["Sporting CP", "Sporting Lisbon", "Sporting", "Sp Lisbon"],
 }
+
+
+def _extend_aliases() -> None:
+    """Add explicit spellings. A repeated alias for two clubs fails at index build."""
+    for canonical, aliases in MORE_ALIASES.items():
+        bucket = TEAM_ALIASES.setdefault(canonical, [])
+        for alias in (canonical, *aliases):
+            if alias not in bucket:
+                bucket.append(alias)
+
+
+def _cn_map(pairs: tuple[tuple[str, str], ...]) -> Dict[str, str]:
+    mapped: Dict[str, str] = {}
+    for zh, csv_name in pairs:
+        previous = mapped.get(zh)
+        if previous is not None and previous != csv_name:
+            raise ValueError(f"chinese alias collision: {zh!r} is {previous!r} and {csv_name!r}")
+        mapped[zh] = csv_name
+    return mapped
+
+
+_extend_aliases()
+CN_TEAM_NAMES: Dict[str, str] = _cn_map(CN_PAIRS)
 
 
 # 机构后缀可以去掉。united / city / hotspur / wednesday / rovers 用来区分球队，必须留下。
@@ -233,3 +258,12 @@ def match_fixture_to_odds(
         )
         return None
     return matched
+
+
+def _assert_cn_links() -> None:
+    for zh, csv_name in CN_TEAM_NAMES.items():
+        if not teams_match(zh, csv_name):
+            raise ValueError(f"chinese alias {zh!r} is not linked to {csv_name!r}")
+
+
+_assert_cn_links()

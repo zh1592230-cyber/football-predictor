@@ -3,7 +3,11 @@
 # 旧赛程地址密钥又是空的，步骤以 exit 1 结束。
 # v0.9.8 在密钥齐全时读取 THE_ODDS_API_KEY 与 FOOTBALL_DATA_API_KEY。
 # 密钥缺失时，定时和默认手动运行改走公开来源（sporttery.cn、football-data.co.uk），
-# 不再因为缺密钥把 analyze 标成失败。公开来源不可达时流水线记一笔并 exit 0。
+# 不再因为缺密钥把 analyze 标成失败。
+# GitHub 托管 runner 访问 sporttery.cn 经常得到 HTTP 567。分析仍先请求一次。
+# 若 data/public/jingcai_calculator.json 在 TTL 内，报告用该快照并标明 schedule_fallback。
+# 没有未过期快照时记一笔并 exit 0，不编造场次。快照由能访问竞彩网的环境提交，
+# 或由手动工作流 refresh-jingcai-snapshot 在拉取成功时提交。
 # 手动把 source 设为 keys 且密钥缺失时仍失败，便于确认密钥。
 # 手动运行仍可选择 offline。
 #
@@ -204,7 +208,8 @@ jobs:
               echo "- results still refreshes scores and backtests, then commits that refresh when content changed"
             elif [ "$MODE" = "public" ]; then
               echo "- public sources: sporttery.cn for the slate and scores, football-data.co.uk for history"
-              echo "- an unreachable public source is a clean skip and does not fail the job"
+              echo "- HTTP 567 from sporttery.cn uses data/public/jingcai_calculator.json when that snapshot is inside the TTL and flags sources.schedule_fallback"
+              echo "- an unreachable public source with no in-TTL snapshot is a clean skip and does not fail the job"
             elif [ "${{ steps.stage.outputs.found }}" = "1" ]; then
               echo "- same-run reports uploaded for the results job; the durable copy is the git commit"
             fi

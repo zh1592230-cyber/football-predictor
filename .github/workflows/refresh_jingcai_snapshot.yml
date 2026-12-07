@@ -1,0 +1,66 @@
+# 手动刷新已提交的竞彩在售计算器快照。
+# GitHub 托管 runner 访问 sporttery.cn 时，腾讯 EdgeOne 通常返回 HTTP 567。
+# 这种情况下不写文件、不提交，退出码为 0。
+# 在能访问竞彩网的 runner 上，成功的拉取会提交 data/public/jingcai_calculator.json。
+# 下一次 daily-jingcai 才能在实时请求被拦截时用上这份快照。
+name: refresh-jingcai-snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch calculator snapshot
+        id: fetch
+        run: |
+          set +e
+          python -m src.data.public_sporttery --write-snapshot
+          code=$?
+          set -e
+          if [ "$code" -ne 0 ]; then
+            echo "reachable=0" >> "$GITHUB_OUTPUT"
+            echo "sporttery.cn did not return the calculator JSON. Hosted runners often get HTTP 567. No snapshot file was written."
+            exit 0
+          fi
+          echo "reachable=1" >> "$GITHUB_OUTPUT"
+
+      - name: Commit snapshot
+        if: steps.fetch.outputs.reachable == '1'
+        run: |
+          set -euo pipefail
+          git add data/public/jingcai_calculator.json
+          if git diff --cached --quiet; then
+            echo "snapshot unchanged"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update the committed Jingcai calculator snapshot"
+          git push origin HEAD
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## 竞彩快照"
+            echo ""
+            echo "- reachable: ${{ steps.fetch.outputs.reachable }}"
+            echo "- path: data/public/jingcai_calculator.json"
+            echo "- daily-jingcai reads this file only when a live sporttery.cn request fails and fetched_at is inside the TTL"
+          } >> "$GITHUB_STEP_SUMMARY"

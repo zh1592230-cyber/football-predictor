@@ -258,6 +258,23 @@ def _lookup_pair(home_name: str, home_short: str, away_name: str, away_short: st
     return home, away
 
 
+def _public_meta(slate: Dict[str, Any] | None, error: str | None = None) -> Dict[str, Any]:
+    if slate is None:
+        blocked = bool(error) and ("567" in error or "403" in error)
+        return {
+            "live_fetch": "blocked" if blocked else "failed",
+            "live_error": error,
+            "schedule_fallback": None,
+        }
+    return {
+        "live_fetch": slate.get("live_fetch"),
+        "live_error": slate.get("live_error"),
+        "schedule_fallback": slate.get("schedule_fallback"),
+        "fallback_fetched_at": slate.get("fallback_fetched_at"),
+        "fallback_age_seconds": slate.get("fallback_age_seconds"),
+    }
+
+
 def _collect_public(target_date: str, project_config: Dict[str, Any] | None):
     """Read sporttery.cn once, then football-data.co.uk history. Fail soft."""
     from src.data.public_history import elo_ratings, estimate_rho, load_historical_matches
@@ -276,7 +293,7 @@ def _collect_public(target_date: str, project_config: Dict[str, Any] | None):
             "matches": [],
         }
         empty_odds = {"source": "sporttery.cn", "matches": []}
-        return empty_fixtures, empty_odds, str(exc), None, history_meta, elo_table
+        return empty_fixtures, empty_odds, str(exc), None, history_meta, elo_table, _public_meta(None, str(exc))
 
     fixtures = slate["fixtures"]
     odds_data = slate["odds"]
@@ -307,10 +324,22 @@ def _collect_public(target_date: str, project_config: Dict[str, Any] | None):
         print(f"  → football-data.co.uk 不可用，Elo 记为缺失: {exc}")
     except Exception as exc:
         print(f"  → football-data.co.uk 不可用，Elo 记为缺失: {exc.__class__.__name__}")
-    return fixtures, odds_data, None, slate.get("freshness"), history_meta, elo_table
+    public_meta = _public_meta(slate)
+    if public_meta.get("schedule_fallback"):
+        print(
+            "  → 赛程使用已保存快照 "
+            f"{public_meta['schedule_fallback']}，时间 {public_meta.get('fallback_fetched_at')}，"
+            "本次 sporttery.cn 未返回在售 JSON"
+        )
+    return fixtures, odds_data, None, slate.get("freshness"), history_meta, elo_table, public_meta
 
 
-def _source_block(pipeline_source: str, history_meta: Dict[str, Any], public_freshness: str | None) -> Dict[str, Any]:
+def _source_block(
+    pipeline_source: str,
+    history_meta: Dict[str, Any],
+    public_freshness: str | None,
+    public_meta: Dict[str, Any] | None = None,
+) -> Dict[str, Any]:
     if pipeline_source == "offline":
         return {"schedule": "offline", "odds": "offline", "form": "offline", "history": "not_used"}
     if pipeline_source == "keys":
@@ -320,7 +349,7 @@ def _source_block(pipeline_source: str, history_meta: Dict[str, Any], public_fre
             "form": "football-data.org",
             "history": "not_used",
         }
-    return {
+    block = {
         "schedule": "sporttery.cn",
         "odds": "sporttery.cn",
         "form": "missing",
@@ -330,6 +359,17 @@ def _source_block(pipeline_source: str, history_meta: Dict[str, Any], public_fre
         "dixon_coles_rho_estimate": history_meta.get("rho"),
         "dixon_coles_rho_applied": False,
     }
+    for key in (
+        "live_fetch",
+        "live_error",
+        "schedule_fallback",
+        "fallback_fetched_at",
+        "fallback_age_seconds",
+    ):
+        if not public_meta or public_meta.get(key) is None:
+            continue
+        block[key] = public_meta[key]
+    return block
 
 
 def _fixture_label(fx: Dict[str, Any]) -> tuple[str, str, str, str]:
@@ -389,6 +429,7 @@ def run_pipeline(
 
     public_error = None
     public_freshness = None
+    public_meta: Dict[str, Any] = {}
     history_meta: Dict[str, Any] = {"source": "not_used", "match_count": 0, "rho": None, "applied": False}
     elo_table: Dict[str, Any] = {}
 
@@ -406,7 +447,7 @@ def run_pipeline(
         fixture_path = fixture_col.save(fixtures, target_date)
         print(f"  → {fixtures['count']} 场, 已保存 {fixture_path}")
     else:
-        fixtures, odds_data, public_error, public_freshness, history_meta, elo_table = _collect_public(
+        fixtures, odds_data, public_error, public_freshness, history_meta, elo_table, public_meta = _collect_public(
             target_date, project_config
         )
 
@@ -605,7 +646,7 @@ def run_pipeline(
         "pipeline_version": PIPELINE_VERSION,
         "offline": offline,
         "data_source": pipeline_source,
-        "sources": _source_block(pipeline_source, history_meta, public_freshness),
+        "sources": _source_block(pipeline_source, history_meta, public_freshness, public_meta),
         "status": "skipped_public_unavailable" if public_error else "completed",
         "fixtures_count": fixtures.get("count", len(fixtures.get("matches", []))),
         "max_fixtures": fixture_limit,
@@ -650,8 +691,16 @@ def run_pipeline(
                 f"战绩 `{sources.get('form')}` / "
                 f"历史 `{sources.get('history')}`\n\n"
             )
-            if public_error:
-                handle.write("公开来源未读到，本份报告没有新的概率。\n\n")
+            if sources.get("schedule_fallback"):
+                handle.write(
+                    "赛程与胜平负 SP 来自已保存的竞彩快照"
+                    f"（{sources.get('schedule_fallback')}，时间 {sources.get('fallback_fetched_at')}，"
+                    f"距今 {sources.get('fallback_age_seconds')} 秒）。"
+                    f"本次 sporttery.cn 未成功：{sources.get('live_error') or 'unknown'}。"
+                    "快照中的场次和 SP 是当时读到的公开数据。\n\n"
+                )
+            elif public_error:
+                handle.write("公开来源未读到，且没有未过期的竞彩快照，本份报告没有新的概率。\n\n")
             handle.write(f"共分析 **{len(predictions)}** 场\n\n")
             if skipped_fixtures:
                 handle.write(f"未写入概率 **{len(skipped_fixtures)}** 场\n\n")
