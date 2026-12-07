@@ -86,9 +86,13 @@ demo 只在 `workflow_dispatch` 的输入里赋值，cron 到不了那个分支�
 
 ### 公开来源与请求节制
 
-无密钥时的赛程和胜平负 SP 来自竞彩网（sporttery.cn）公开 JSON，不是 The Odds API。赛果来自竞彩网已公布比分。历史比分和收盘赔率来自 football-data.co.uk 的免费 CSV（英超、英冠、西甲、意甲、德甲、法甲、荷甲、葡超）。
+无密钥时的赛程和胜平负 SP 来自竞彩网（sporttery.cn）公开 JSON，不是 The Odds API。赛果来自竞彩网已公布比分。历史比分和收盘赔率来自 football-data.co.uk 的免费 CSV：分季文件是英超、英冠、西甲、意甲、德甲、法甲、荷甲、葡超；`/new/JPN.csv` 等额外联赛文件用 `Home` / `HG` 表头，日职能进入 Elo 和 Dixon–Coles。韩职没有这份 CSV。
 
-客户端使用浏览器 User-Agent，超时 12 秒。只有超时和 HTTP 429/500/502/503/504 会再试一次，间隔 0.8 秒。HTTP 403/567 这类拒绝立即停止，避免对着拦截页反复请求。同日赛程、赔率、赛果缓存在 `data/cache/public/`，CSV 默认缓存 12 小时。联赛文件之间间隔 0.5 秒。这些缓存不进入 git。
+GitHub 托管 runner 读取 sporttery.cn 时经常得到 HTTP 567（腾讯 EdgeOne）。`daily-jingcai` 的分析作业仍先请求一次。失败时若 `data/public/jingcai_calculator.json` 的 `fetched_at` 在 TTL 内（默认 36 小时），报告用这份快照并写 `sources.schedule_fallback=committed_snapshot`。没有未过期快照时，分析空跑并 exit 0。定时任务的结果提交名单不包含这份快照。
+
+要更新快照，在能打开竞彩网的机器上运行 `python -m src.data.public_sporttery --write-snapshot`，再提交 `data/public/jingcai_calculator.json`。也可以手动触发 `refresh-jingcai-snapshot`。该工作流在托管 runner 上通常同样收到 HTTP 567，这时不写文件、不提交，退出码为 0。
+
+客户端使用浏览器 User-Agent，超时 12 秒。只有超时和 HTTP 429/500/502/503/504 会再试一次，间隔 0.8 秒。HTTP 403/567 这类拒绝立即停止，避免对着拦截页反复请求。同日赛程、赔率、赛果缓存在 `data/cache/public/`，CSV 默认缓存 12 小时。联赛文件之间间隔 0.5 秒。这些缓存不进入 git。已提交快照在 `data/public/`。
 
 字段缺失就保持缺失：没有胜平负就不拿让球赔率冒充；延期、取消、没有全场比分的比赛不写入终场样本；手工 `results_override.json` 优先于竞彩网赛果。football-data.org 的终场比分在密钥路径上仍优先于手工记录。报告里的 `sources` 写明用了哪一路。
 

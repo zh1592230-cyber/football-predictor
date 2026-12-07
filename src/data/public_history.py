@@ -16,11 +16,12 @@ from typing import Any, Callable
 
 from src.data.public_http import PublicSourceError, fetch_text
 from src.utils import get_data_dir, save_json, utc_now
-from src.utils.team_names import teams_match
+from src.utils.team_names import CN_TEAM_NAMES, teams_match
 
 SOURCE = "football-data.co.uk"
 CSV_ROOT = "https://www.football-data.co.uk/mmz4281"
-# Model leagues that football-data.co.uk publishes. J1 and K League are not in this set.
+EXTRA_CSV_ROOT = "https://www.football-data.co.uk/new"
+# One CSV per European season. Column names are HomeTeam / FTHG.
 LEAGUES: tuple[tuple[str, str], ...] = (
     ("PL", "E0"),
     ("ELC", "E1"),
@@ -31,69 +32,38 @@ LEAGUES: tuple[tuple[str, str], ...] = (
     ("DED", "N1"),
     ("PPL", "P1"),
 )
+# One multi-season file per competition. Column names are Home / HG.
+# K League is not published on football-data.co.uk.
+EXTRA_LEAGUES: tuple[tuple[str, str], ...] = (
+    ("J1", "JPN"),
+    ("ARG", "ARG"),
+    ("BRA", "BRA"),
+    ("CSL", "CHN"),
+    ("MEX", "MEX"),
+    ("MLS", "USA"),
+)
+_EXTRA_DIVISIONS = {division for _league, division in EXTRA_LEAGUES}
+_EXTRA_LEAGUE_NAMES = {
+    "J1 League": "J1",
+    "Liga Profesional": "ARG",
+    "Copa De La Liga Profesional": "ARGC",
+    "Serie A": "BRA",
+    "Liga MX": "MEX",
+    "MLS": "MLS",
+    "Super League": "CSL",
+}
 _CLOSING_SETS = (
     ("AvgC", ("AvgCH", "AvgCD", "AvgCA")),
     ("MaxC", ("MaxCH", "MaxCD", "MaxCA")),
     ("B365C", ("B365CH", "B365CD", "B365CA")),
     ("PSC", ("PSCH", "PSCD", "PSCA")),
+    ("BFE", ("BFECH", "BFECD", "BFECA")),
 )
 _TOTALS_SETS = (
     ("AvgC", ("AvgC>2.5", "AvgC<2.5")),
     ("MaxC", ("MaxC>2.5", "MaxC<2.5")),
     ("B365C", ("B365C>2.5", "B365C<2.5")),
 )
-
-# Jingcai short names to the spelling used in the CSVs. Unlisted names stay unmatched.
-CN_TEAM_NAMES = {
-    "阿森纳": "Arsenal",
-    "阿斯顿维拉": "Aston Villa",
-    "维拉": "Aston Villa",
-    "伯恩茅斯": "Bournemouth",
-    "布伦特福德": "Brentford",
-    "布莱顿": "Brighton",
-    "切尔西": "Chelsea",
-    "考文垂": "Coventry",
-    "水晶宫": "Crystal Palace",
-    "埃弗顿": "Everton",
-    "富勒姆": "Fulham",
-    "赫尔城": "Hull",
-    "伊普斯维奇": "Ipswich",
-    "利兹联": "Leeds",
-    "利物浦": "Liverpool",
-    "曼城": "Man City",
-    "曼联": "Man United",
-    "纽卡斯尔": "Newcastle",
-    "诺丁汉森林": "Nott'm Forest",
-    "桑德兰": "Sunderland",
-    "热刺": "Tottenham",
-    "托特纳姆热刺": "Tottenham",
-    "皇家马德里": "Real Madrid",
-    "皇马": "Real Madrid",
-    "巴塞罗那": "Barcelona",
-    "巴萨": "Barcelona",
-    "马竞": "Ath Madrid",
-    "国际米兰": "Inter",
-    "国米": "Inter",
-    "AC米兰": "Milan",
-    "尤文图斯": "Juventus",
-    "尤文": "Juventus",
-    "那不勒斯": "Napoli",
-    "拜仁": "Bayern Munich",
-    "拜仁慕尼黑": "Bayern Munich",
-    "多特蒙德": "Dortmund",
-    "多特": "Dortmund",
-    "勒沃库森": "Leverkusen",
-    "巴黎圣日耳曼": "Paris SG",
-    "大巴黎": "Paris SG",
-    "马赛": "Marseille",
-    "摩纳哥": "Monaco",
-    "阿贾克斯": "Ajax",
-    "埃因霍温": "PSV Eindhoven",
-    "费耶诺德": "Feyenoord",
-    "本菲卡": "Benfica",
-    "波尔图": "Porto",
-    "葡萄牙体育": "Sp Lisbon",
-}
 
 
 def season_code(on: date | None = None) -> str:
@@ -104,7 +74,56 @@ def season_code(on: date | None = None) -> str:
 
 
 def csv_url(division: str, season: str) -> str:
+    if division in _EXTRA_DIVISIONS:
+        return f"{EXTRA_CSV_ROOT}/{division}.csv"
     return f"{CSV_ROOT}/{season}/{division}.csv"
+
+
+def season_window(code: str) -> tuple[date, date] | None:
+    """August-through-July window for a European season code such as ``2627``."""
+    if len(code) != 4 or not code.isdigit():
+        return None
+    start = 2000 + int(code[:2])
+    end = 2000 + int(code[2:])
+    if end < start:
+        end += 100
+    try:
+        return date(start, 8, 1), date(end, 7, 31)
+    except ValueError:
+        return None
+
+
+def season_containing(iso_day: str, seasons: tuple[str, ...]) -> str | None:
+    """Return the requested season code whose window contains ``iso_day``."""
+    try:
+        day = date.fromisoformat(iso_day)
+    except ValueError:
+        return None
+    for code in seasons:
+        window = season_window(code)
+        if window and window[0] <= day <= window[1]:
+            return code
+    return None
+
+
+def csv_schema(text: str) -> str | None:
+    """Return ``main`` or ``extra`` when the header is a known football-data.co.uk file."""
+    stripped = text.lstrip("\ufeff \t\r\n")
+    if not stripped:
+        return None
+    columns = {column.strip() for column in stripped.splitlines()[0].split(",") if column.strip()}
+    if {"Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG"} <= columns:
+        return "main"
+    if {"Date", "Home", "Away", "HG", "AG"} <= columns:
+        return "extra"
+    return None
+
+
+def _cell(row: dict[str, Any], *keys: str) -> str | None:
+    for key in keys:
+        if key in row and row[key] is not None:
+            return row[key]
+    return None
 
 
 def _price(value: str | None) -> float | None:
@@ -164,7 +183,13 @@ def _closing_totals(row: dict[str, str]) -> tuple[dict[str, float] | None, str |
 
 
 def parse_csv(text: str, *, league: str, division: str) -> list[dict[str, Any]]:
-    """Parse one season file. Rows without a date or a full-time score are omitted."""
+    """Parse one season file. Rows without a date or a full-time score are omitted.
+
+    Main league files use HomeTeam / FTHG. Extra-league files (JPN and the
+    other ``/new/`` workbooks) use Home / HG and a League column.
+    """
+    if csv_schema(text) is None:
+        raise PublicSourceError(f"{division} CSV header was not recognized")
     reader = csv.DictReader(io.StringIO(text.lstrip("\ufeff")))
     if reader.fieldnames is None:
         raise PublicSourceError(f"{division} CSV has no header")
@@ -172,20 +197,23 @@ def parse_csv(text: str, *, league: str, division: str) -> list[dict[str, Any]]:
     for row in reader:
         if not isinstance(row, dict):
             continue
-        played = _parse_date(row.get("Date"))
-        home = (row.get("HomeTeam") or "").strip()
-        away = (row.get("AwayTeam") or "").strip()
-        home_goals = _goals(row.get("FTHG"))
-        away_goals = _goals(row.get("FTAG"))
+        played = _parse_date(_cell(row, "Date"))
+        home = (_cell(row, "HomeTeam", "Home") or "").strip()
+        away = (_cell(row, "AwayTeam", "Away") or "").strip()
+        home_goals = _goals(_cell(row, "FTHG", "HG"))
+        away_goals = _goals(_cell(row, "FTAG", "AG"))
         if played is None or not home or not away or home_goals is None or away_goals is None:
             continue
+        league_name = (row.get("League") or "").strip()
+        row_league = _EXTRA_LEAGUE_NAMES.get(league_name, league) if league_name else league
+        calendar = (row.get("Season") or "").strip() or None
         closing, book = _closing(row)
         totals, totals_book = _closing_totals(row)
         missing = [] if closing else ["closing_odds"]
         matches.append(
             {
                 "date": played,
-                "league": league,
+                "league": row_league,
                 "division": division,
                 "home": home,
                 "away": away,
@@ -195,6 +223,7 @@ def parse_csv(text: str, *, league: str, division: str) -> list[dict[str, Any]]:
                 "closing_odds_source": book,
                 "closing_totals_odds": totals,
                 "closing_totals_source": totals_book,
+                "calendar_season": calendar,
                 "missing": missing,
                 "source": SOURCE,
             }
@@ -224,8 +253,12 @@ def de_vig(odds: dict[str, float] | None) -> dict[str, float] | None:
 
 def _cache_path(division: str, season: str):
     safe_division = "".join(char for char in division if char.isalnum())
+    if not safe_division:
+        raise ValueError("invalid division or season")
+    if division in _EXTRA_DIVISIONS:
+        return get_data_dir("cache", "public", f"fdcouk_{safe_division}_all.json")
     safe_season = "".join(char for char in season if char.isdigit())
-    if not safe_division or len(safe_season) != 4:
+    if len(safe_season) != 4:
         raise ValueError("invalid division or season")
     return get_data_dir("cache", "public", f"fdcouk_{safe_division}_{safe_season}.json")
 
@@ -282,7 +315,7 @@ def download_csv(
         if cached:
             return cached[0], "stale_cache"
         raise
-    if "HomeTeam" not in text or "FTHG" not in text:
+    if csv_schema(text) is None:
         raise PublicSourceError(f"{division} CSV header was not recognized")
     if use_cache:
         save_json({"fetched_at": utc_now().isoformat(), "source": SOURCE, "text": text}, path)
@@ -300,14 +333,67 @@ def load_historical_matches(
     sleep: Callable[[float], None] | None = None,
     pause_seconds: float = 0.5,
 ) -> dict[str, Any]:
-    """Download the configured leagues. One league failing does not drop the others."""
-    selected = leagues if leagues is not None else LEAGUES
+    """Download the configured leagues. One league failing does not drop the others.
+
+    The default set is the eight seasonal files plus the extra-league files.
+    Passing ``leagues`` keeps that explicit list and does not add the extras.
+    Extra-league rows are kept when their match date falls in a requested
+    European season. A calendar-year league therefore contributes only the
+    months inside that window.
+    """
+    selected = list(leagues) if leagues is not None else [*LEAGUES, *EXTRA_LEAGUES]
     season_list = seasons if seasons is not None else (season_code(on),)
     rows: list[dict[str, Any]] = []
     errors: list[dict[str, str]] = []
     used: list[str] = []
     previous_network = False
+    seen_extra: set[str] = set()
     for league, division in selected:
+        if division in _EXTRA_DIVISIONS:
+            if division in seen_extra:
+                continue
+            seen_extra.add(division)
+            if previous_network and pause_seconds > 0:
+                if sleep is not None:
+                    sleep(pause_seconds)
+                elif transport is None:
+                    import time
+
+                    time.sleep(pause_seconds)
+            previous_network = False
+            try:
+                text, freshness = download_csv(
+                    division,
+                    season_list[0] if season_list else "0000",
+                    ttl_seconds=ttl_seconds,
+                    use_cache=use_cache,
+                    transport=transport,
+                )
+                parsed = parse_csv(text, league=league, division=division)
+            except PublicSourceError as error:
+                previous_network = True
+                errors.append(
+                    {
+                        "league": league,
+                        "division": division,
+                        "season": ",".join(season_list),
+                        "error": str(error),
+                    }
+                )
+                continue
+            previous_network = freshness != "cache"
+            kept = 0
+            for row in parsed:
+                code = season_containing(str(row.get("date") or ""), season_list)
+                if code is None:
+                    continue
+                row["season"] = code
+                row["freshness"] = freshness
+                rows.append(row)
+                kept += 1
+            if kept:
+                used.append(f"{league}:{','.join(season_list)}")
+            continue
         for season in season_list:
             if previous_network and pause_seconds > 0:
                 if sleep is not None:

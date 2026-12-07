@@ -56,16 +56,26 @@ python -m src.backtest.walkforward
 
 公开页读不到时会写明来源并干净跳过：不编造赛程、SP 或比分，工作流以退出码 0 结束。已经有概率的当日报告不会被一份空报告覆盖。每份报告的 `data_source` 和 `sources` 记录实际来源。
 
+GitHub 托管 runner 访问 `sporttery.cn` 时，腾讯 EdgeOne 经常直接返回 HTTP 567，换请求头也读不到在售 JSON。流水线仍先请求一次，不重试。失败后如果仓库里的 `data/public/jingcai_calculator.json` 未超过 TTL（默认 36 小时，可用 `JINGCAI_SNAPSHOT_TTL_SECONDS` 调整），就用这份已提交快照映射当天赛程和胜平负 SP，并在报告 `sources.schedule_fallback` 写上 `committed_snapshot`，同时记下 `live_fetch=blocked` 和快照时间。快照过期或不存在时，仍然空跑并 exit 0，不编造场次。
+
+这份快照不会由定时任务自动提交。能访问竞彩网的环境执行：
+
+```bash
+python -m src.data.public_sporttery --write-snapshot
+```
+
+然后把 `data/public/jingcai_calculator.json` 提交进仓库。GitHub 上也可以手动跑 `refresh-jingcai-snapshot`；托管 runner 上通常仍是 HTTP 567，该工作流写明原因并以退出码 0 结束，不提交空文件。
+
 限制：
 
 - 这些 JSON 地址不是带版本号的开放平台接口，页面改版后可能变化。
-- 数据中心 IP 可能被站点安全策略拦截（本环境曾收到 HTTP 567）。拦截时不会重试刷接口。
+- 数据中心 IP 可能被站点安全策略拦截（本环境曾收到 HTTP 567）。拦截时不会重试刷接口，也不会用验证码或借来的 Cookie 绕过。
 - 在售计算器通常只覆盖正在销售的场次，不是完整赛历。没有胜平负 SP 的场次不会用让球 SP 补上，模型会跳过该场。
 - 竞彩没有单独的 2.5 大小球价格。只有总进球 SP 八档都在时，才把去水后的 3 球及以上概率写入 `totals.over_implied`，否则该字段为缺失。
-- 队名是竞彩中文简称。Elo 只在能对上 football-data.co.uk 队名时填入，对不上就记为缺失，模型用自己的默认 Elo，不另造评分。
+- 队名是竞彩中文简称。Elo 只在能对上 football-data.co.uk 队名时填入，对不上就记为缺失，模型用自己的默认 Elo，不另造评分。中文别名是整名对照，不会把 city / united 从队名里剥掉。
 - Dixon–Coles 的 rho 估计只写在报告里，不改 `configs/MODEL_settings_v0.9.8.json`。
-- football-data.co.uk 覆盖模型里的英超、英冠、西甲、意甲、德甲、法甲、荷甲、葡超。日职和韩职没有对应 CSV。
-- 请求使用浏览器 User-Agent、12 秒超时、失败最多再试一次（仅超时和 429/5xx），联赛 CSV 之间间隔 0.5 秒。赛程和赛果按日期缓存在 `data/cache/public/`，CSV 缓存 12 小时。该目录已在 `.gitignore` 中。
+- football-data.co.uk 的分季文件覆盖英超、英冠、西甲、意甲、德甲、法甲、荷甲、葡超。`/new/` 下的 JPN、ARG、BRA、CHN、MEX、USA 使用另一套表头（`Home` / `HG`），解析后按比赛日期落入所请求的欧洲赛季。韩职仍然没有对应 CSV。
+- 请求使用浏览器 User-Agent、12 秒超时、失败最多再试一次（仅超时和 429/5xx），联赛 CSV 之间间隔 0.5 秒。赛程和赛果按日期缓存在 `data/cache/public/`，CSV 缓存 12 小时。该目录已在 `.gitignore` 中。已提交的竞彩快照在 `data/public/`，不在这个缓存目录里。
 
 ## 本地运行
 

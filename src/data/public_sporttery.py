@@ -8,7 +8,9 @@ cancelled, or unpublished match.
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 from urllib.parse import urlencode
@@ -48,6 +50,11 @@ LEAGUE_CODES = {
 
 _POSTPONED = ("延期", "推迟", "中断", "postpone")
 _CANCELLED = ("取消", "无效", "腰斩", "cancel")
+# A committed calculator file stays usable for a day and a half, long enough
+# for the next scheduled run to see yesterday's successful fetch.
+DEFAULT_SNAPSHOT_TTL_SECONDS = 36 * 3600
+SNAPSHOT_TTL_ENV = "JINGCAI_SNAPSHOT_TTL_SECONDS"
+SNAPSHOT_RELATIVE = "data/public/jingcai_calculator.json"
 
 
 def _loads(text: str) -> dict[str, Any]:
@@ -358,33 +365,148 @@ def _calculator_headers() -> dict[str, str]:
     return {"Referer": CALCULATOR_REFERER, "Origin": "https://m.sporttery.cn", "Accept": "application/json, text/plain, */*"}
 
 
+def snapshot_ttl_seconds(override: float | None = None) -> float:
+    """How long a saved calculator file may stand in for a live response."""
+    if override is not None:
+        if isinstance(override, bool) or not isinstance(override, (int, float)) or override < 0:
+            raise ValueError("snapshot ttl must be a non-negative number")
+        return float(override)
+    raw = os.environ.get(SNAPSHOT_TTL_ENV, "").strip()
+    if not raw:
+        return float(DEFAULT_SNAPSHOT_TTL_SECONDS)
+    try:
+        value = float(raw)
+    except ValueError:
+        return float(DEFAULT_SNAPSHOT_TTL_SECONDS)
+    if value < 0:
+        return 0.0
+    return value
+
+
+def snapshot_path():
+    """Committed calculator file. Unlike ``data/cache/``, this path is not gitignored."""
+    return get_data_dir("public", "jingcai_calculator.json")
+
+
+def _detail(
+    body: dict[str, Any],
+    freshness: str,
+    *,
+    live_fetch: str,
+    live_error: str | None = None,
+    schedule_fallback: str | None = None,
+    fallback_fetched_at: str | None = None,
+    fallback_age_seconds: int | None = None,
+) -> dict[str, Any]:
+    return {
+        "body": body,
+        "freshness": freshness,
+        "live_fetch": live_fetch,
+        "live_error": live_error,
+        "schedule_fallback": schedule_fallback,
+        "fallback_fetched_at": fallback_fetched_at,
+        "fallback_age_seconds": fallback_age_seconds,
+    }
+
+
+def _within_ttl(cached: dict[str, Any] | None, ttl_seconds: float) -> bool:
+    if ttl_seconds <= 0 or not cached or not isinstance(cached.get("body"), dict):
+        return False
+    try:
+        _success(cached["body"])
+    except PublicSourceError:
+        return False
+    return float(cached.get("_age_seconds", 1e18)) <= ttl_seconds
+
+
+def _live_label(error: PublicSourceError) -> str:
+    text = str(error)
+    if "567" in text or "403" in text:
+        return "blocked"
+    return "failed"
+
+
+def load_calculator_detail(
+    target_date: str,
+    *,
+    ttl_seconds: float = 900.0,
+    use_cache: bool = True,
+    transport=None,
+    snapshot_ttl: float | None = None,
+) -> dict[str, Any]:
+    """Load the on-sale calculator.
+
+    Order: fresh same-day cache, live sporttery.cn, then the newer of an
+    in-TTL same-day cache and ``data/public/jingcai_calculator.json``.
+    A blocked response is not retried and is not stored.
+    """
+    target_date = validate_date(target_date)
+    long_ttl = snapshot_ttl_seconds(snapshot_ttl)
+    path = _cache_file("sporttery_calculator", target_date)
+    cached = _read_cache(path, ttl_seconds) if use_cache else None
+    if _within_ttl(cached, ttl_seconds):
+        assert cached is not None
+        return _detail(cached["body"], "cache", live_fetch="cache")
+
+    def _get(url: str) -> str:
+        return fetch_text(url, headers=_calculator_headers(), transport=transport)
+
+    error: PublicSourceError | None = None
+    try:
+        payload = _loads(_get(CALCULATOR_URL))
+        _success(payload)
+    except PublicSourceError as exc:
+        error = exc
+        payload = None
+    if isinstance(payload, dict):
+        if use_cache:
+            _write_cache(path, payload)
+        _write_cache(snapshot_path(), payload)
+        return _detail(payload, "fresh", live_fetch="ok")
+
+    fallbacks: list[tuple[str, dict[str, Any]]] = []
+    if use_cache and _within_ttl(cached, long_ttl):
+        assert cached is not None
+        fallbacks.append(("stale_cache", cached))
+    saved = _read_cache(snapshot_path(), long_ttl)
+    if _within_ttl(saved, long_ttl):
+        assert saved is not None
+        fallbacks.append(("committed_snapshot", saved))
+    if not fallbacks:
+        message = str(error) if error is not None else "request failed"
+        raise PublicSourceError(f"{message}; no in-TTL jingcai snapshot") from error
+    kind, chosen = min(fallbacks, key=lambda item: float(item[1].get("_age_seconds", 1e18)))
+    return _detail(
+        chosen["body"],
+        kind,
+        live_fetch=_live_label(error) if error is not None else "failed",
+        live_error=None if error is None else str(error),
+        schedule_fallback=kind,
+        fallback_fetched_at=None if chosen.get("fetched_at") is None else str(chosen.get("fetched_at")),
+        fallback_age_seconds=int(float(chosen.get("_age_seconds") or 0)),
+    )
+
+
 def load_calculator(
     target_date: str,
     *,
     ttl_seconds: float = 900.0,
     use_cache: bool = True,
     transport=None,
+    snapshot_ttl: float | None = None,
 ) -> tuple[dict[str, Any], str]:
-    """Return ``(payload, freshness)``. Freshness is ``fresh``, ``cache``, or ``stale_cache``."""
-    target_date = validate_date(target_date)
-    path = _cache_file("sporttery_calculator", target_date)
-    cached = _read_cache(path, ttl_seconds) if use_cache else None
-    if cached and cached.get("_fresh") and isinstance(cached.get("body"), dict):
-        return cached["body"], "cache"
+    """Return ``(payload, freshness)``.
 
-    def _get(url: str) -> str:
-        return fetch_text(url, headers=_calculator_headers(), transport=transport)
-
-    try:
-        payload = _loads(_get(CALCULATOR_URL))
-        _success(payload)
-    except PublicSourceError:
-        if cached and isinstance(cached.get("body"), dict):
-            return cached["body"], "stale_cache"
-        raise
-    if use_cache:
-        _write_cache(path, payload)
-    return payload, "fresh"
+    Freshness is ``fresh``, ``cache``, ``stale_cache``, or ``committed_snapshot``.
+    """
+    detail = load_calculator_detail(
+        target_date,
+        ttl_seconds=ttl_seconds,
+        use_cache=use_cache,
+        transport=transport,
+        snapshot_ttl=snapshot_ttl,
+    )
+    return detail["body"], detail["freshness"]
 
 
 def collect_slate(
@@ -393,21 +515,58 @@ def collect_slate(
     ttl_seconds: float = 900.0,
     use_cache: bool = True,
     transport=None,
+    snapshot_ttl: float | None = None,
 ) -> dict[str, Any]:
     """Fetch the on-sale calculator once and map schedule plus SP prices."""
-    payload, freshness = load_calculator(
+    detail = load_calculator_detail(
         target_date,
         ttl_seconds=ttl_seconds,
         use_cache=use_cache,
         transport=transport,
+        snapshot_ttl=snapshot_ttl,
     )
-    fixtures, odds = map_calculator(payload, target_date)
+    fixtures, odds = map_calculator(detail["body"], target_date)
     return {
         "fixtures": fixtures,
         "odds": odds,
-        "freshness": freshness,
+        "freshness": detail["freshness"],
         "source": SOURCE,
+        "live_fetch": detail["live_fetch"],
+        "live_error": detail["live_error"],
+        "schedule_fallback": detail["schedule_fallback"],
+        "fallback_fetched_at": detail["fallback_fetched_at"],
+        "fallback_age_seconds": detail["fallback_age_seconds"],
     }
+
+
+def write_snapshot(*, transport=None) -> dict[str, Any]:
+    """Fetch the calculator and write the committed snapshot. Failure writes nothing."""
+    text = fetch_text(CALCULATOR_URL, headers=_calculator_headers(), transport=transport)
+    payload = _loads(text)
+    _success(payload)
+    path = snapshot_path()
+    fetched_at = utc_now().isoformat()
+    save_json({"fetched_at": fetched_at, "source": SOURCE, "body": payload}, path)
+    return {"path": str(path), "fetched_at": fetched_at, "source": SOURCE}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Write the committed Jingcai calculator snapshot")
+    parser.add_argument(
+        "--write-snapshot",
+        action="store_true",
+        help=f"Fetch sporttery.cn and write {SNAPSHOT_RELATIVE}",
+    )
+    args = parser.parse_args(argv)
+    if not args.write_snapshot:
+        parser.error("pass --write-snapshot")
+    try:
+        info = write_snapshot()
+    except PublicSourceError as exc:
+        print(f"jingcai snapshot not written: {exc}")
+        return 1
+    print(f"wrote jingcai snapshot path={info['path']} fetched_at={info['fetched_at']}")
+    return 0
 
 
 def _result_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -560,3 +719,7 @@ def fetch_result_records(
         transport=transport,
     )
     return map_results(payload, target_date)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

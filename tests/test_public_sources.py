@@ -12,11 +12,14 @@ import json
 import os
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
 from src.data.public_history import (
+    EXTRA_LEAGUES,
+    LEAGUES,
+    csv_url,
     de_vig,
     download_csv,
     elo_ratings,
@@ -32,7 +35,10 @@ from src.data.public_sporttery import (
     load_calculator,
     map_calculator,
     map_results,
+    snapshot_path,
+    write_snapshot,
 )
+from src.utils import save_json, utc_now
 from src.data.results_collector import collect_results, is_final, load_results
 from src.data.source_select import (
     configured_data_source,
@@ -48,6 +54,7 @@ CALCULATOR = json.loads((FIXTURES / "sporttery_calculator.json").read_text(encod
 RESULTS = json.loads((FIXTURES / "sporttery_results.json").read_text(encoding="utf-8"))
 WAF_HTML = (FIXTURES / "sporttery_waf.html").read_text(encoding="utf-8")
 E0_CSV = (FIXTURES / "e0_sample.csv").read_text(encoding="utf-8")
+EXTRA_CSV = (FIXTURES / "extra_league_sample.csv").read_text(encoding="utf-8")
 
 
 class PublicSourceTests(unittest.TestCase):
@@ -316,6 +323,8 @@ class PublicSourceTests(unittest.TestCase):
         self.assertEqual(report["predictions"][0]["elo"]["reason"], "missing_elo")
         self.assertEqual(report["predictions"][0]["prediction"]["elo_blend"], "skipped")
         self.assertEqual(report["predictions"][0]["form"]["home"], "")
+        self.assertEqual(report["sources"]["live_fetch"], "ok")
+        self.assertNotIn("schedule_fallback", report["sources"])
         text = Path(self._tmp.name, "reports", "report_2026-06-19.md").read_text(encoding="utf-8")
         self.assertIn("sporttery.cn", text)
         self.assertNotIn("投注", text)
@@ -342,9 +351,194 @@ class PublicSourceTests(unittest.TestCase):
         automation = (ROOT / "AUTOMATION.md").read_text(encoding="utf-8")
         self.assertIn("DATA_SOURCE", readme)
         self.assertIn("sporttery.cn", automation)
+        self.assertIn("jingcai_calculator.json", readme)
+        self.assertIn("committed_snapshot", readme)
+        self.assertIn("jingcai_calculator.json", automation)
+        refresh = (ROOT / ".github" / "workflows" / "refresh_jingcai_snapshot.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch", refresh)
+        self.assertIn("--write-snapshot", refresh)
+        self.assertIn("jingcai_calculator.json", refresh)
+        self.assertNotIn("--force", refresh)
+        self.assertNotIn("THE_ODDS_API_KEY", refresh)
+        self.assertNotIn("FOOTBALL_DATA_API_KEY", refresh)
         self.assertNotIn("FOOTBALL_SCHEDULE_URL", readme)
         for text in (readme, automation):
             self.assertNotIn("主推", text)
+
+    def test_extra_league_csv_parses_jpn_and_the_shared_format(self) -> None:
+        rows = parse_csv(EXTRA_CSV, league="J1", division="JPN")
+        by_home = {row["home"]: row for row in rows}
+        self.assertNotIn("Yokohama FC", by_home)
+        urawa = by_home["Urawa Reds"]
+        self.assertEqual(urawa["league"], "J1")
+        self.assertEqual(urawa["division"], "JPN")
+        self.assertEqual(urawa["date"], "2026-08-21")
+        self.assertEqual((urawa["home_goals"], urawa["away_goals"]), (2, 1))
+        self.assertEqual(urawa["closing_odds_source"], "AvgC")
+        self.assertEqual(urawa["calendar_season"], "2026/2027")
+        self.assertEqual(by_home["FC Tokyo"]["closing_odds_source"], "PSC")
+        self.assertAlmostEqual(by_home["FC Tokyo"]["closing_odds"]["home"], 2.5)
+        self.assertEqual(by_home["Kawasaki Frontale"]["closing_odds_source"], "BFE")
+        mexico = by_home["Club America"]
+        self.assertEqual(mexico["league"], "MEX")
+        self.assertIsNone(mexico["closing_odds"])
+        self.assertEqual(mexico["missing"], ["closing_odds"])
+        self.assertEqual(by_home["Gamba Osaka"]["date"], "2012-03-10")
+        with self.assertRaises(PublicSourceError):
+            parse_csv("Date,Home,Away\n01/01/2026,A,B\n", league="J1", division="JPN")
+
+        def transport(url, headers, timeout):
+            self.assertTrue(url.endswith("/new/JPN.csv"), url)
+            self.assertNotIn("mmz4281", url)
+            return 200, EXTRA_CSV
+
+        current = load_historical_matches(
+            leagues=(("J1", "JPN"),),
+            seasons=("2627",),
+            transport=transport,
+            pause_seconds=0,
+        )
+        homes = {row["home"] for row in current["matches"]}
+        self.assertIn("Urawa Reds", homes)
+        self.assertIn("Club America", homes)
+        self.assertNotIn("Gamba Osaka", homes)
+        self.assertTrue(all(row["season"] == "2627" for row in current["matches"]))
+        self.assertEqual(current["errors"], [])
+
+        previous = load_historical_matches(
+            leagues=(("J1", "JPN"),),
+            seasons=("1112",),
+            transport=transport,
+            pause_seconds=0,
+            use_cache=False,
+        )
+        self.assertEqual([row["home"] for row in previous["matches"]], ["Gamba Osaka"])
+        self.assertEqual(csv_url("JPN", "2627"), "https://www.football-data.co.uk/new/JPN.csv")
+        self.assertEqual(csv_url("E0", "2627"), "https://www.football-data.co.uk/mmz4281/2627/E0.csv")
+        self.assertIn(("J1", "JPN"), EXTRA_LEAGUES)
+        self.assertEqual([code for _league, code in LEAGUES], ["E0", "E1", "SP1", "I1", "D1", "F1", "N1", "P1"])
+
+    def test_default_history_requests_extra_files_without_dropping_main_ones(self) -> None:
+        seen: list[str] = []
+
+        def transport(url, headers, timeout):
+            seen.append(url)
+            if "/new/" in url:
+                return 200, EXTRA_CSV
+            if url.endswith("/E0.csv"):
+                return 200, E0_CSV
+            return 200, "Div,Date,HomeTeam,AwayTeam,FTHG,FTAG\n"
+
+        loaded = load_historical_matches(seasons=("2627",), transport=transport, pause_seconds=0)
+        self.assertTrue(any(url.endswith("/new/JPN.csv") for url in seen))
+        self.assertTrue(any(url.endswith("/mmz4281/2627/E0.csv") for url in seen))
+        self.assertEqual(loaded["errors"], [])
+        leagues = {row["league"] for row in loaded["matches"]}
+        self.assertIn("PL", leagues)
+        self.assertIn("J1", leagues)
+        self.assertNotIn("Gamba Osaka", {row["home"] for row in loaded["matches"]})
+
+    def test_blocked_calculator_uses_an_in_ttl_snapshot_and_flags_the_report(self) -> None:
+        save_json(
+            {"fetched_at": utc_now().isoformat(), "source": "sporttery.cn", "body": CALCULATOR},
+            snapshot_path(),
+        )
+        calls = {"n": 0}
+
+        def transport(url, headers, timeout):
+            calls["n"] += 1
+            return 567, WAF_HTML
+
+        slate = collect_slate("2026-06-19", transport=transport, use_cache=False)
+        self.assertEqual(calls["n"], 1)
+        self.assertEqual(slate["freshness"], "committed_snapshot")
+        self.assertEqual(slate["schedule_fallback"], "committed_snapshot")
+        self.assertEqual(slate["live_fetch"], "blocked")
+        self.assertIn("HTTP 567", slate["live_error"])
+        self.assertEqual(slate["fixtures"]["count"], 2)
+
+        os.environ["DATA_SOURCE"] = "public"
+
+        def blocked(url, **kwargs):
+            raise PublicSourceError("HTTP 567")
+
+        def history(**kwargs):
+            return {"source": "missing", "matches": [], "match_count": 0, "leagues": [], "errors": []}
+
+        with patch("src.data.public_sporttery.fetch_text", side_effect=blocked), patch(
+            "src.data.public_history.load_historical_matches",
+            side_effect=history,
+        ), patch("urllib.request.urlopen") as urlopen:
+            report = run_pipeline("2026-06-19")
+            urlopen.assert_not_called()
+        self.assertEqual(report["status"], "completed")
+        self.assertEqual(report["data_source"], "public")
+        self.assertEqual(report["sources"]["schedule_fallback"], "committed_snapshot")
+        self.assertEqual(report["sources"]["live_fetch"], "blocked")
+        self.assertEqual(report["predictions_count"], 1)
+        text = Path(self._tmp.name, "reports", "report_2026-06-19.md").read_text(encoding="utf-8")
+        self.assertIn("committed_snapshot", text)
+        self.assertIn("HTTP 567", text)
+        self.assertNotIn("投注", text)
+        self.assertNotIn("主推", text)
+
+    def test_expired_snapshot_does_not_invent_matches(self) -> None:
+        stale_at = (utc_now() - timedelta(hours=40)).isoformat()
+        save_json(
+            {"fetched_at": stale_at, "source": "sporttery.cn", "body": CALCULATOR},
+            snapshot_path(),
+        )
+
+        def transport(url, headers, timeout):
+            return 567, WAF_HTML
+
+        with self.assertRaises(PublicSourceError) as caught:
+            load_calculator("2026-06-19", transport=transport, use_cache=False)
+        self.assertIn("HTTP 567", str(caught.exception))
+        self.assertIn("no in-TTL jingcai snapshot", str(caught.exception))
+        self.assertNotIn("<html", str(caught.exception).lower())
+
+        os.environ["DATA_SOURCE"] = "public"
+
+        def blocked(url, **kwargs):
+            raise PublicSourceError("HTTP 567")
+
+        with patch("src.data.public_sporttery.fetch_text", side_effect=blocked), patch(
+            "urllib.request.urlopen"
+        ) as urlopen:
+            report = run_pipeline("2026-06-19")
+            urlopen.assert_not_called()
+        self.assertEqual(report["status"], "skipped_public_unavailable")
+        self.assertEqual(report["predictions_count"], 0)
+        self.assertNotIn("schedule_fallback", report["sources"])
+        self.assertEqual(report["sources"]["live_fetch"], "blocked")
+        text = Path(self._tmp.name, "reports", "report_2026-06-19.md").read_text(encoding="utf-8")
+        self.assertIn("没有未过期的竞彩快照", text)
+
+    def test_zero_snapshot_ttl_and_failed_write_leave_no_file(self) -> None:
+        save_json(
+            {"fetched_at": utc_now().isoformat(), "source": "sporttery.cn", "body": CALCULATOR},
+            snapshot_path(),
+        )
+
+        def transport(url, headers, timeout):
+            return 567, WAF_HTML
+
+        with self.assertRaises(PublicSourceError):
+            load_calculator(
+                "2026-06-19",
+                transport=transport,
+                use_cache=False,
+                snapshot_ttl=0,
+            )
+        snapshot_path().unlink()
+
+        def blocked_write(url, headers, timeout):
+            return 567, WAF_HTML
+
+        with self.assertRaises(PublicSourceError):
+            write_snapshot(transport=blocked_write)
+        self.assertFalse(snapshot_path().exists())
 
 
 if __name__ == "__main__":
