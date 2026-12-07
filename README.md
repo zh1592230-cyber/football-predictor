@@ -85,4 +85,6 @@ Dixon–Coles 在 v0.9.41 模块中的符号约定不变：`tau00=1-lambda_home*
 
 ## 自动化
 
-定时与手动步骤见 [AUTOMATION.md](AUTOMATION.md)。GitHub Actions 的 `daily-jingcai` 调用 `python -m src.pipeline`。定时触发在 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 缺失时跳过并成功结束；手动运行可以选择 offline，或在密钥缺失且未选 offline 时失败。
+定时与手动步骤见 [AUTOMATION.md](AUTOMATION.md)。GitHub Actions 的 `daily-jingcai` 先调用 `python -m src.pipeline`，再调用 `python -m src.backtest.runner`，与 `./run_daily.sh` 的顺序一致。定时触发在 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 缺失时跳过采集并成功结束；赛果刷新仍会执行。手动运行可以选择 offline，或在密钥缺失且未选 offline 时失败。
+
+分析作业若写出了新的 `report_<date>`，同一次运行的赛果作业会先拿到这些报告再回测。随后有实质变化的 `data/results/`、赛前报告、`backtest_*.json` 和 `weekly_summary_*.md` 会提交回当前分支，下一次定时任务才能读到它们。仅有生成时间变化时不提交。日志、原始采集文件和 `.env` 不会进入这次提交。

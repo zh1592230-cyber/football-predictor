@@ -5,6 +5,13 @@
 # 定时触发在任一密钥缺失时以成功状态跳过，避免每日失败邮件。
 # 手动运行仍可选择 offline，或在密钥齐全时走实时采集。
 #
+# analyze 与 results 分成两个作业，但 results 会等 analyze 结束。
+# 同一次运行里，analyze 产出的 report_ / push_ 经 artifact 交给 results，
+# results 再把有实质变化的 data/results、报告、backtest_ 和 weekly_summary
+# 提交回当前分支。下一次定时任务 checkout 才能读到这些新报告。
+# 只上传 artifact 不够：runner 关机后，下一天的独立 checkout 看不到它们。
+# 定时 analyze 被跳过时，results 仍会刷新赛果和回测，并在内容有变化时提交。
+#
 # Secrets（Settings → Secrets and variables → Actions）:
 #   THE_ODDS_API_KEY        实时赔率（The Odds API）
 #   FOOTBALL_DATA_API_KEY   赛程与战绩（football-data.org，请求头 X-Auth-Token）
@@ -24,13 +31,25 @@ on:
         type: boolean
         default: false
 
+# results 需要 contents: write 才能把产出推回当前分支。
+# analyze 把权限收窄为 read。作业权限不能高于这里的上限。
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: daily-jingcai-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   analyze:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      day: ${{ steps.day.outputs.day }}
+      mode: ${{ steps.gate.outputs.mode }}
+      handoff: ${{ steps.stage.outputs.found }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -80,7 +99,8 @@ jobs:
           exit 1
 
       - name: Run v0.9.8 pipeline
-        if: steps.gate.outputs.mode != 'skip'
+        id: pipeline
+        if: success() && steps.gate.outputs.mode != 'skip'
         env:
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
           FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
@@ -95,15 +115,42 @@ jobs:
           python -m src.pipeline --date "$DAY" $EXTRA \
             2>&1 | tee "data/logs/pipeline_${DAY}.log"
 
-      - name: Upload artifacts
-        if: steps.gate.outputs.mode != 'skip'
+      - name: Stage report handoff
+        id: stage
+        if: steps.pipeline.outcome == 'success'
+        run: |
+          set -euo pipefail
+          DAY="${{ steps.day.outputs.day }}"
+          if ! [[ "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::Beijing day is not YYYY-MM-DD"
+            exit 1
+          fi
+          mkdir -p handoff
+          found=0
+          for name in "report_${DAY}.json" "report_${DAY}.md" "push_${DAY}.txt"; do
+            if [ -f "data/reports/${name}" ]; then
+              cp "data/reports/${name}" "handoff/${name}"
+              found=1
+            fi
+          done
+          echo "found=${found}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload report handoff
+        if: steps.stage.outputs.found == '1'
         uses: actions/upload-artifact@v4
         with:
-          name: jingcai-${{ steps.day.outputs.day }}
+          name: jingcai-reports-${{ steps.day.outputs.day }}
+          path: handoff/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload logs
+        if: steps.pipeline.outcome == 'success' || steps.pipeline.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: jingcai-logs-${{ steps.day.outputs.day }}
           path: |
             data/logs/**
-            data/reports/report_${{ steps.day.outputs.day }}.*
-            data/reports/push_${{ steps.day.outputs.day }}.txt
           if-no-files-found: warn
           retention-days: 14
 
@@ -118,6 +165,9 @@ jobs:
             echo "- mode: ${MODE:-unknown}"
             if [ "$MODE" = "skip" ]; then
               echo "- scheduled run skipped because THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset"
+              echo "- results still refreshes scores and backtests, then commits that refresh when content changed"
+            elif [ "${{ steps.stage.outputs.found }}" = "1" ]; then
+              echo "- same-run reports uploaded for the results job; the durable copy is the git commit"
             fi
             if [ -f "data/logs/pipeline_${DAY}.log" ]; then
               echo ""
@@ -128,16 +178,47 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   results:
+    needs: analyze
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Download same-run reports
+        id: handoff
+        if: needs.analyze.result == 'success' && needs.analyze.outputs.mode != 'skip' && needs.analyze.outputs.handoff == '1'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: jingcai-reports-${{ needs.analyze.outputs.day }}
+          path: data/reports
+
+      - name: Require same-run reports
+        if: needs.analyze.outputs.handoff == '1' && steps.handoff.outcome != 'success'
+        run: |
+          echo "::error::same-run report handoff did not download"
+          exit 1
+
+      - name: Place same-run reports
+        if: steps.handoff.outcome == 'success'
+        run: python -m src.persist flatten-handoff
 
       - name: Collect final scores and refresh backtests
         env:
@@ -153,3 +234,47 @@ jobs:
           else
             python -m src.backtest.runner --sync-recent $EXTRA
           fi
+
+      - name: Persist results, reports, and backtests
+        env:
+          PERSIST_REF: ${{ github.ref_name }}
+          PERSIST_DAY: ${{ needs.analyze.outputs.day }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PERSIST_REF}" ]; then
+            echo "::error::missing branch ref for persist"
+            exit 1
+          fi
+          python -m src.persist commit --push-ref "$PERSIST_REF" --day "$PERSIST_DAY"
+
+      - name: Upload results artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jingcai-results-${{ needs.analyze.outputs.day }}
+          path: |
+            data/results/**
+            data/reports/backtest_*.json
+            data/reports/weekly_summary_*.md
+            data/reports/report_*.json
+            data/reports/report_*.md
+            data/reports/push_*.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Summary
+        if: always()
+        run: |
+          MODE="${{ needs.analyze.outputs.mode }}"
+          HANDOFF="${{ needs.analyze.outputs.handoff }}"
+          {
+            echo "## 赛果回写"
+            echo ""
+            echo "- analyze mode: ${MODE:-unknown}"
+            echo "- same-run report handoff: ${HANDOFF:-0}"
+            echo "- durable copy: git commit on this branch when result, report, or backtest content changed"
+            echo "- artifact jingcai-results is a download of this run; the next scheduled job reads git, not artifacts"
+            if [ "$MODE" = "skip" ]; then
+              echo "- analyze skipped; this job still ingested overrides, refreshed backtests, and commits that refresh when it changed"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
