@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T09:49:28.511757+00:00",
+  "run_started_at": "2026-12-08T09:49:25+00:00",
+  "model_version": "0.9.8",
+  "dc_params_file": null,
+  "dc_params_applied": false,
+  "pipeline_version": "0.9.8",
+  "offline": false,
+  "data_source": "public",
+  "odds_route": {
+    "used": "sporttery.cn",
+    "requested": "the-odds-api",
+    "fallback": true,
+    "reason": "no_events"
+  },
+  "sources": {
+    "schedule": "sporttery.cn",
+    "odds": "sporttery.cn",
+    "form": "missing",
+    "history": "missing",
+    "history_matches": 0,
+    "freshness": null,
+    "dixon_coles_rho_estimate": null,
+    "dixon_coles_rho_applied": false,
+    "live_fetch": "blocked",
+    "live_error": "HTTP 567; no in-TTL jingcai snapshot",
+    "odds_quota": {
+      "requests_remaining": "0",
+      "requests_used": "500",
+      "requests_last": "0",
+      "regions": "eu",
+      "markets": "h2h,totals",
+      "credits_per_odds_call": 2,
+      "odds_calls": 0,
+      "configured_sports": [
+        "soccer_epl",
+        "soccer_spain_la_liga",
+        "soccer_italy_serie_a",
+        "soccer_germany_bundesliga",
+        "soccer_france_ligue_one",
+        "soccer_netherlands_eredivisie",
+        "soccer_portugal_primeira_liga",
+        "soccer_efl_champ"
+      ],
+      "skipped_inactive": [],
+      "skipped_no_events": [
+        "soccer_epl",
+        "soccer_spain_la_liga",
+        "soccer_italy_serie_a",
+        "soccer_germany_bundesliga",
+        "soccer_france_ligue_one",
+        "soccer_netherlands_eredivisie",
+        "soccer_portugal_primeira_liga",
+        "soccer_efl_champ"
+      ],
+      "stopped_reason": null,
+      "unusable_reason": "no_events"
+    }
+  },
+  "status": "skipped_public_unavailable",
+  "fixtures_count": 0,
+  "max_fixtures": null,
+  "predictions_count": 0,
+  "skipped_count": 0,
+  "skipped_fixtures": [],
+  "predictions": [],
+  "public_error": "HTTP 567; no in-TTL jingcai snapshot"
+}

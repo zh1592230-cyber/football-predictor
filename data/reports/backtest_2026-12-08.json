@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-08",
+  "status": "completed",
+  "model_version": "0.9.8",
+  "dc_params_file": null,
+  "total_predictions": 0,
+  "evaluated": 0,
+  "hit_1x2": 0,
+  "hit_score_top3": 0,
+  "hit_rate": 0,
+  "model_scores": {
+    "count": 0,
+    "brier": null,
+    "log_loss": null,
+    "rps": null
+  },
+  "market_scores": {
+    "count": 0,
+    "brier": null,
+    "log_loss": null,
+    "rps": null
+  },
+  "results_file": "data/results/2026-12-08.json",
+  "final_results": 0,
+  "evaluations": [],
+  "generated_at": "2026-12-08T09:49:45.585427+00:00",
+  "run_started_at": "2026-12-08T09:49:25+00:00"
+}
