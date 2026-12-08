@@ -524,6 +524,33 @@ def run_pipeline(
         elif not usable:
             odds_path = odds_col.save(odds_data, target_date)
             print(f"  → {len(odds_data.get('matches', []))} 场赔率, 已保存 {odds_path}")
+            if reason == "no_events":
+                quota = (odds_quota_report or {})
+                print(
+                    "[pipeline] no_events: configured leagues have no events on "
+                    f"{target_date}. DATA_SOURCE=keys does not fall back to public sources. "
+                    "Clean exit."
+                )
+                print(
+                    "[pipeline] odds quota remaining="
+                    f"{quota.get('requests_remaining')} used={quota.get('requests_used')} "
+                    f"last={quota.get('requests_last')}"
+                )
+                print("\n=== 流水线结束：当日无赛程 ===")
+                return {
+                    "date": target_date,
+                    "generated_at": datetime.now(timezone.utc).isoformat(),
+                    "model_version": settings.get("version"),
+                    "pipeline_version": PIPELINE_VERSION,
+                    "offline": False,
+                    "data_source": "keys",
+                    "odds_route": odds_route,
+                    "status": "no_events",
+                    "predictions": [],
+                    "predictions_count": 0,
+                    "fixtures_count": 0,
+                    "sources": {"odds_quota": odds_quota_report} if odds_quota_report else {},
+                }
             raise OddsSourceError(
                 "The Odds API returned no usable odds "
                 f"({reason}). DATA_SOURCE=keys does not fall back to public sources."
@@ -531,6 +558,12 @@ def run_pipeline(
         else:
             fixture_col = FixtureCollector(project_config)
             fixtures = fixture_col.collect_today(target_date)
+            if fixtures.get("api_status") in ("error", "unavailable"):
+                print(
+                    "  → football-data.org 赛程失败 "
+                    f"status={fixtures.get('api_status')} "
+                    f"HTTP {fixtures.get('http_status')}: {fixtures.get('error')}"
+                )
             fixture_path = fixture_col.save(fixtures, target_date)
             print(f"  → {fixtures['count']} 场, 已保存 {fixture_path}")
             odds_path = odds_col.save(odds_data, target_date)

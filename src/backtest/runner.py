@@ -415,10 +415,20 @@ def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
 
 
 def sync_dates(dates: list[str], *, network: bool = True) -> dict[str, Any]:
+    from src.data.results_collector import load_finished_matches
+
+    prefetched = load_finished_matches(dates) if network and dates else None
     collections = []
     backtests = []
     for day in dates:
-        collections.append(collect_results(day, network=network))
+        kwargs: dict[str, Any] = {}
+        if prefetched and not prefetched.get("skipped"):
+            failure = prefetched["errors"].get(day)
+            if failure is not None:
+                kwargs["fetch_error"] = failure
+            else:
+                kwargs["finished_matches"] = prefetched["by_day"].get(day, [])
+        collections.append(collect_results(day, network=network, **kwargs))
         summary = run_backtest_for_date(day)
         if summary["status"] != "no_report":
             summary["backtest_path"] = write_backtest(summary)
@@ -441,6 +451,14 @@ def sync_dates(dates: list[str], *, network: bool = True) -> dict[str, Any]:
         print("[results] final scores read from sporttery.cn where a score was published.")
     if any(item["api_status"] == "public_unavailable" for item in collections):
         print("[results] sporttery.cn was unreachable. Stored scores and overrides were kept.")
+    failed = [item for item in collections if item.get("api_status") == "error"]
+    if failed:
+        sample = failed[0]
+        print(
+            "[results] football-data.org HTTP "
+            f"{sample.get('http_status')}: {sample.get('error')} "
+            f"({len(failed)} date(s); stored scores kept)"
+        )
     return {
         "collections": collections,
         "backtests": backtests,
@@ -484,18 +502,23 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def _public_date(item: dict[str, Any]) -> dict[str, Any]:
+    row = {
+        "date": item["date"],
+        "api_status": item["api_status"],
+        "final_count": item["final_count"],
+    }
+    if item.get("api_status") in ("error", "unavailable") and item.get("error"):
+        row["http_status"] = item.get("http_status")
+        row["error"] = item.get("error")
+    return row
+
+
 def _public_sync(payload: dict[str, Any]) -> dict[str, Any]:
     """Drop per-match rows from stdout; the JSON files keep them."""
     return {
         "api_skipped": payload["api_skipped"],
-        "dates": [
-            {
-                "date": item["date"],
-                "api_status": item["api_status"],
-                "final_count": item["final_count"],
-            }
-            for item in payload["collections"]
-        ],
+        "dates": [_public_date(item) for item in payload["collections"]],
         "backtests": [
             {
                 "date": item["date"],
