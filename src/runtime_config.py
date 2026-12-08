@@ -8,6 +8,8 @@ picked up from the repository.
 from __future__ import annotations
 
 import os
+import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -26,8 +28,13 @@ TELEGRAM_BOT_TOKEN_ENV = "TELEGRAM_BOT_TOKEN"
 TELEGRAM_CHAT_ID_ENV = "TELEGRAM_CHAT_ID"
 FEISHU_WEBHOOK_ENV = "FEISHU_WEBHOOK_URL"
 
-PIPELINE_VERSION = "0.9.8"
-MODEL_VERSION = "0.9.8"
+# One stamp for this checkout. Pipeline reports and the default model file
+# both use it. v0.10.0 stays opt-in via model.settings_file and may differ.
+RELEASE_VERSION = "0.9.8"
+PIPELINE_VERSION = RELEASE_VERSION
+MODEL_VERSION = RELEASE_VERSION
+
+_SHA = re.compile(r"^[0-9a-f]{7,40}$")
 
 
 class MissingApiCredentials(RuntimeError):
@@ -225,6 +232,74 @@ def configured_settings_path() -> Path:
         if path.is_file():
             return path
     return PRODUCTION_SETTINGS_PATH
+
+
+def parse_version(value: str) -> tuple[int, ...]:
+    """Parse a dotted version. A missing piece is zero. Non-numeric tails stop."""
+    parts: list[int] = []
+    for piece in str(value).strip().lstrip("vV").split("."):
+        digits = ""
+        for char in piece:
+            if char.isdigit():
+                digits += char
+            else:
+                break
+        if digits == "":
+            break
+        parts.append(int(digits))
+    return tuple(parts)
+
+
+def version_older(left: str, right: str) -> bool:
+    """Return True when ``left`` is an older dotted version than ``right``."""
+    first = parse_version(left)
+    second = parse_version(right)
+    if not first or not second:
+        return False
+    width = max(len(first), len(second))
+    first = first + (0,) * (width - len(first))
+    second = second + (0,) * (width - len(second))
+    return first < second
+
+
+def warn_if_code_older_than_config(config: dict[str, Any] | None = None) -> str | None:
+    """Print a warning when this checkout is older than ``project.version``.
+
+    The report still stamps the running code. The warning is how an old
+    checkout is stopped from looking like the configured release.
+    """
+    loaded = config if config is not None else load_project_config()
+    project = loaded.get("project") if isinstance(loaded, dict) else None
+    configured = ""
+    if isinstance(project, dict) and project.get("version") is not None:
+        configured = str(project.get("version")).strip()
+    if not configured or not version_older(RELEASE_VERSION, configured):
+        return None
+    message = (
+        f"警告: 正在运行的代码版本 {RELEASE_VERSION} 低于配置里的版本 {configured}。"
+        "报告会写上这份代码的版本。请先更新代码，再生成报告。"
+    )
+    print(message)
+    return message
+
+
+def git_short_sha(root: Path | None = None) -> str | None:
+    """Return the short HEAD sha, or None when git is unavailable."""
+    try:
+        completed = subprocess.run(
+            ["git", "rev-parse", "--short=7", "HEAD"],
+            cwd=str(root or BASE_DIR),
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    sha = (completed.stdout or "").strip().lower()
+    if completed.returncode != 0 or not _SHA.fullmatch(sha):
+        return None
+    return sha[:12]
 
 
 def require_env(name: str) -> str:

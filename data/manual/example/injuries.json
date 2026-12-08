@@ -1,0 +1,12 @@
+{
+  "matches": [
+    {
+      "home": "Arsenal",
+      "away": "Chelsea",
+      "source": "https://example.com/team-news",
+      "captured_at": "2026-12-08T17:00:00+08:00",
+      "lambda_adjustment": {"home": -0.25, "away": 0.0},
+      "note": "示例。主队一名主力缺阵"
+    }
+  ]
+}

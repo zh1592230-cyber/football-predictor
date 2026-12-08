@@ -142,6 +142,8 @@ class PipelineTests(unittest.TestCase):
             injury = {
                 "status": "override",
                 "impact_summary": "two named absences",
+                "source": "club.example/injuries",
+                "captured_at": "2026-12-06T09:00:00+00:00",
                 "home": {"out": [], "key_absences": ["Player A", "Player B"]},
                 "away": {"out": [], "key_absences": []},
             }

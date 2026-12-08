@@ -85,13 +85,27 @@ python -m src.backtest.walkforward
 
 GitHub 托管 runner 访问 `sporttery.cn` 时，腾讯 EdgeOne 经常直接返回 HTTP 567，换请求头也读不到在售 JSON。流水线仍先请求一次，不重试。失败后如果仓库里的 `data/public/jingcai_calculator.json` 未超过 TTL（默认 36 小时，可用 `JINGCAI_SNAPSHOT_TTL_SECONDS` 调整），就用这份已提交快照映射当天赛程和胜平负 SP，并在报告 `sources.schedule_fallback` 写上 `committed_snapshot`，同时记下 `live_fetch=blocked` 和快照时间。快照过期或不存在时，仍然空跑并 exit 0，不编造场次。
 
-这份快照不会由定时任务自动提交。能访问竞彩网的环境执行：
+这份快照不会由定时任务自动提交。能打开竞彩网的电脑（例如中国大陆的本机）执行：
 
 ```bash
-python -m src.data.public_sporttery --write-snapshot
+python scripts/refresh_jingcai_snapshot.py --commit --push
 ```
 
-然后把 `data/public/jingcai_calculator.json` 提交进仓库。GitHub 上也可以手动跑 `refresh-jingcai-snapshot`；托管 runner 上通常仍是 HTTP 567，该工作流写明原因并以退出码 0 结束，不提交空文件。
+Windows 可以用 `py scripts/refresh_jingcai_snapshot.py --commit --push`。脚本只用 Python 标准库，会校验在售 JSON，再写入 `data/public/jingcai_calculator.json`。文件里有 `fetched_at`（UTC）、`fetched_at_beijing`（北京时间）、`source_url` 和 `sha256`。`--commit` 只提交这一份文件，`--push` 再推送，不用 `--force`。不想提交就去掉这两个参数。
+
+同一份写入函数是 `src.data.public_sporttery.write_snapshot`。`python -m src.data.public_sporttery --write-snapshot` 和 GitHub 上的 `refresh-jingcai-snapshot` 都走它。托管 runner 上通常仍是 HTTP 567，工作流不写文件、不提交，退出码为 0。流水线在实时请求失败且 `fetched_at` 未超过 36 小时（`JINGCAI_SNAPSHOT_TTL_SECONDS`）时使用这份快照，并在报告里写 `sources.schedule_fallback=committed_snapshot`。
+
+## 手工导入
+
+密钥和竞彩网都没有时，可以把自己核对过的赛程、赔率和伤停放进 `data/manual/<日期>/`。格式见 [data/manual/README.md](data/manual/README.md)。每一行必须有 `source` 和带时区的 `captured_at`。赔率还要有 `market` 和 `bookmaker`。
+
+`DATA_SOURCE=manual` 只读这些文件，不访问网络。`DATA_SOURCE=auto` 会先用密钥或公开页，再用手工记录补上还没有胜平负价格的场次。实际用到的行会归档到 `data/raw/<日期>/manual_used.json`，方便以后用 `--offline` 重放。
+
+竞彩胜平负、竞彩让球、国际胜平负、亚盘会分开标注。不是竞彩的价格不会写成竞彩 SP，让球和亚盘也不会拿去填胜平负概率。
+
+带数字的 λ 调整必须同时有出处、时间和数值。缺出处的覆盖会被拒绝并写进日志。绝对值超过 `config/config.yaml` 的 `injury.max_lambda_adjustment`（默认 0.40）时截断，报告的「调整出处」会写上请求值、采用值和来源。
+
+报告只保留概率、市场隐含对照、数据完整度（赔率 / 战绩 / 历史是否齐）和出处。概率在大约 200 场向前样本之前都算未校准。数据不够的场次放在「数据不足，不输出概率」，不给概率。
 
 限制：
 

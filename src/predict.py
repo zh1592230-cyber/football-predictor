@@ -368,14 +368,13 @@ def predict(
     top_scores_raw = sorted(matrix.items(), key=lambda x: -x[1])[:6]
     top_scores = [(f"{i}-{j}", round(p, 4)) for (i, j), p in top_scores_raw]
 
-    max_prob = max(outcomes.values())
-    conf_th = settings.get("confidence_high_threshold", 0.75)
-    confidence = "high" if max_prob >= conf_th else "medium"
+    over_2_5 = sum(probability for (home_goals, away_goals), probability in matrix.items() if home_goals + away_goals >= 3)
+    under_2_5 = max(0.0, 1.0 - over_2_5)
 
     result = {
         "outcomes": {k: round(v, 4) for k, v in outcomes.items()},
         "top_scores": top_scores,
-        "confidence": confidence,
+        "totals": {"over_2_5": round(over_2_5, 4), "under_2_5": round(under_2_5, 4)},
         "context": context,
         "stakes": stakes,
         "version": settings.get("version", "0.9.2"),

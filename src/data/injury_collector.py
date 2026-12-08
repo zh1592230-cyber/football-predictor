@@ -9,6 +9,7 @@ import json
 from typing import Dict, List, Optional, Any
 from datetime import datetime, timezone
 
+from src.data.manual_import import injury_for_teams, validate_injury_record
 from src.utils import ensure_dir, get_data_dir
 
 
@@ -26,18 +27,25 @@ class InjuryCollector:
         self.sources = ["local_override", "placeholder", "future_sofascore"]
 
     def _load_override(self, match_key: str, date_str: str) -> Optional[Dict]:
-        """优先加载手动覆盖文件"""
+        """Load a manual override. λ changes without provenance are rejected."""
         path = get_data_dir("raw", date_str, f"injury_override_{match_key}.json")
-        if path.is_file():
-            try:
-                with open(path, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                data["source"] = "manual_override"
-                data["status"] = "override"
-                return data
-            except Exception:
-                pass
-        return None
+        if not path.is_file():
+            return None
+        try:
+            with path.open("r", encoding="utf-8") as handle:
+                data = json.load(handle)
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"  → 伤停覆盖已拒绝 {path.name}: unreadable {exc.__class__.__name__}")
+            return {"_rejected": f"unreadable {exc.__class__.__name__}"}
+        if not isinstance(data, dict):
+            print(f"  → 伤停覆盖已拒绝 {path.name}: not an object")
+            return {"_rejected": "not an object"}
+        accepted, reason = validate_injury_record(data)
+        if accepted is None:
+            print(f"  → 伤停覆盖已拒绝 {path.name}: {reason}")
+            return {"_rejected": reason or "rejected"}
+        accepted["status"] = accepted.get("status") or "override"
+        return accepted
 
     def collect_for_match(
         self,
@@ -71,10 +79,23 @@ class InjuryCollector:
         if match_key is None:
             match_key = f"{home_team}_vs_{away_team}".replace(" ", "")
 
-        # 1. 优先手动覆盖
+        # 1. 优先手动覆盖。缺少出处的 λ 调整会被拒绝。
         override = self._load_override(match_key, date_str)
+        rejected = None
+        if override and override.get("_rejected"):
+            rejected = str(override.get("_rejected"))
+            override = None
         if override:
             return override
+
+        manual, manual_reason = injury_for_teams(date_str, home_team, away_team)
+        if manual_reason and manual is None:
+            print(f"  → 伤停笔记已拒绝 {home_team} vs {away_team}: {manual_reason}")
+            rejected = rejected or manual_reason
+        elif manual:
+            manual = dict(manual)
+            manual["status"] = manual.get("status") or "override"
+            return manual
 
         # 2. 当前返回增强占位（可被后续真实源替换）
         # 预留字段，方便 pipeline 和报告直接使用
@@ -100,6 +121,8 @@ class InjuryCollector:
             "match": f"{home_team} vs {away_team}",
             "competition": competition,
         }
+        if rejected:
+            result["rejected_override"] = rejected
         return result
 
     def parse_from_text(

@@ -19,25 +19,55 @@ class ReportPusher:
         self.channels = self.config.get("channels", ["local"])
 
     def format_summary(self, report: Dict) -> str:
-        """生成简洁推送文本"""
+        """研究用概率摘要。只列出 1X2，不标出单一选项。"""
+        versions = report.get("versions") if isinstance(report.get("versions"), dict) else {}
+        git_sha = report.get("git_commit") or versions.get("git_commit")
+        header = (
+            f"模型: {report.get('model_version')} | 流水线: {report.get('pipeline_version', 'n/a')}"
+        )
+        if git_sha:
+            header += f" | git: {git_sha}"
         lines = [
-            f"📊 竞彩赛前报告 {report.get('date')}",
-            f"模型: {report.get('model_version')} | 流水线: {report.get('pipeline_version', 'n/a')}",
-            f"共预测 {report.get('predictions_count', 0)} 场",
+            f"竞彩赛前概率 {report.get('date')}",
+            header,
+            f"共 {report.get('predictions_count', 0)} 场概率",
+            "概率尚未校准，大约 200 场向前样本之前只供回看。",
             "",
         ]
-        for p in report.get("predictions", [])[:8]:
-            out = p.get("prediction", {}).get("outcomes", {})
-            best = max(out, key=out.get) if out else "?"
-            conf = p.get("prediction", {}).get("confidence", "")
-            stakes = p.get("stakes", "")
+        empty = report.get("empty_reason")
+        if empty:
+            lines.append(str(empty).strip())
+            lines.append("")
+        for item in report.get("predictions", [])[:8]:
+            outcomes = item.get("prediction", {}).get("outcomes", {})
+            coverage = item.get("data_coverage") or {}
+            provenance = item.get("provenance") or {}
             lines.append(
-                f"• {p.get('match')} ({p.get('competition')}) → "
-                f"{best} {out.get(best, 0):.0%} [{conf}] {stakes}"
+                f"• {item.get('match')} ({item.get('competition')}) "
+                f"主{outcomes.get('home', 0):.0%} 平{outcomes.get('draw', 0):.0%} 客{outcomes.get('away', 0):.0%}"
             )
-            inj = p.get("injury", {})
-            if inj.get("status") == "override":
-                lines.append(f"  伤停: {inj.get('impact_summary', '')[:60]}...")
+            lines.append(
+                "  数据: "
+                f"赔率{'有' if coverage.get('odds_present') else '无'} "
+                f"战绩{'有' if coverage.get('form_present') else '无'} "
+                f"历史{'有' if coverage.get('history_present') else '无'}"
+            )
+            if provenance.get("odds_label"):
+                lines.append(f"  赔率类型: {provenance.get('odds_label')}")
+            adjustment = item.get("lambda_adjustment")
+            if isinstance(adjustment, dict):
+                applied = adjustment.get("applied_delta") or {}
+                lines.append(
+                    "  λ调整: "
+                    f"主{applied.get('home')} 客{applied.get('away')} "
+                    f"出处 {adjustment.get('source')} {adjustment.get('captured_at')}"
+                )
+        insufficient = report.get("insufficient_data") or report.get("skipped_fixtures") or []
+        if insufficient:
+            lines.append("")
+            lines.append("数据不足，不输出概率:")
+            for skipped in insufficient[:8]:
+                lines.append(f"• {skipped.get('match')}: {skipped.get('reason')}")
         lines.append("")
         lines.append(f"生成于 {report.get('generated_at', '')}")
         return "\n".join(lines)

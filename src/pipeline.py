@@ -30,6 +30,12 @@ from src.daily_slot import current_run_started_at, keep_existing_run, parse_run_
 from src.data.fixture_collector import FixtureCollector
 from src.data.form_collector import FormCollector
 from src.data.injury_collector import InjuryCollector
+from src.data.manual_import import (
+    classify_odds_row,
+    lambda_adjustment_cap,
+    load_manual_slate,
+    merge_manual_lowest,
+)
 from src.data.odds_collector import OddsCollector, OddsSourceError
 from src.data.public_http import PublicSourceError
 from src.data.sentiment_collector import SentimentCollector
@@ -37,9 +43,27 @@ from src.data.source_select import configured_data_source, resolve_pipeline_sour
 from src.model.dixon_coles import match_rates
 from src.notify.pusher import ReportPusher
 from src.predict import load_settings, predict
-from src.runtime_config import PIPELINE_VERSION, load_project_config
+from src.runtime_config import (
+    PIPELINE_VERSION,
+    RELEASE_VERSION,
+    git_short_sha,
+    load_project_config,
+    warn_if_code_older_than_config,
+)
 from src.utils import ensure_dir, get_data_dir, validate_date
-from src.utils.team_names import align_fixture_odds
+from src.utils.team_names import teams_match
+
+_EMPTY_PUBLIC = (
+    "公开来源未读到，且没有未过期的竞彩快照，本份报告没有新的概率。\n\n"
+    "云主机（包括 GitHub Actions）访问 sporttery.cn 时，经常得到 HTTP 567，读不到在售计算器。"
+    "仓库里如果没有 36 小时内的 data/public/jingcai_calculator.json，公开来源这边就没有场次。\n\n"
+    "请在能打开竞彩网的电脑上（例如中国大陆的本机）执行：\n\n"
+    "```bash\n"
+    "python scripts/refresh_jingcai_snapshot.py --commit --push\n"
+    "```\n\n"
+    "Windows 可以用 `py scripts/refresh_jingcai_snapshot.py --commit --push`。"
+    "脚本只用 Python 标准库。写完后重新运行 `python -m src.pipeline`。\n"
+)
 
 
 def get_beijing_date() -> str:
@@ -101,6 +125,39 @@ def estimate_lambda(
         lam_a *= max(0.82, 1.0 - 0.05 * away_key - 0.02 * away_out)
 
     return round(max(0.4, lam_h), 3), round(max(0.4, lam_a), 3)
+
+
+def apply_explicit_lambda(
+    lam_home: float,
+    lam_away: float,
+    injury_data: Optional[Dict],
+    cap: float,
+) -> tuple[float, float, Optional[Dict[str, Any]]]:
+    """Apply a provenance-backed numeric λ adjustment and cap its magnitude."""
+    if not isinstance(injury_data, dict):
+        return lam_home, lam_away, None
+    note = injury_data.get("lambda_adjustment")
+    if not isinstance(note, dict) or "home" not in note or "away" not in note:
+        return lam_home, lam_away, None
+    try:
+        requested_home = float(note["home"])
+        requested_away = float(note["away"])
+    except (TypeError, ValueError):
+        return lam_home, lam_away, None
+    applied_home = max(-cap, min(cap, requested_home))
+    applied_away = max(-cap, min(cap, requested_away))
+    final_home = round(max(0.4, lam_home + applied_home), 3)
+    final_away = round(max(0.4, lam_away + applied_away), 3)
+    return final_home, final_away, {
+        "requested": {"home": requested_home, "away": requested_away},
+        "applied_delta": {"home": round(applied_home, 3), "away": round(applied_away, 3)},
+        "cap": cap,
+        "capped": applied_home != requested_home or applied_away != requested_away,
+        "source": note.get("source") or injury_data.get("source"),
+        "captured_at": note.get("captured_at") or injury_data.get("captured_at"),
+        "lambda_before": {"home": lam_home, "away": lam_away},
+        "lambda_after": {"home": final_home, "away": final_away},
+    }
 
 
 def resolve_max_fixtures(project_config: Optional[Dict[str, Any]], override: Optional[int] = None) -> Optional[int]:
@@ -343,6 +400,8 @@ def _source_block(
 ) -> Dict[str, Any]:
     if pipeline_source == "offline":
         return {"schedule": "offline", "odds": "offline", "form": "offline", "history": "not_used"}
+    if pipeline_source == "manual":
+        return {"schedule": "manual", "odds": "manual", "form": "missing", "history": "not_used"}
     if pipeline_source == "keys":
         return {
             "schedule": "football-data.org",
@@ -383,26 +442,63 @@ def _fixture_label(fx: Dict[str, Any]) -> tuple[str, str, str, str]:
     return home_name, away_name, home_short, away_short
 
 
-def _skipped_fixture(fx: Dict[str, Any], reason: str) -> Dict[str, Any]:
+def _skipped_fixture(fx: Dict[str, Any], reason: str, matched: Dict[str, Any] | None = None) -> Dict[str, Any]:
     _home_name, _away_name, home_short, away_short = _fixture_label(fx)
     competition = fx.get("competition") or {}
-    return {
+    payload: Dict[str, Any] = {
         "match": f"{home_short} vs {away_short}",
         "competition": competition.get("code"),
         "utcDate": fx.get("utcDate"),
         "reason": reason,
     }
+    if isinstance(matched, dict):
+        described = classify_odds_row(matched, str(matched.get("source") or "unspecified"))
+        payload["odds_type"] = described["odds_type"]
+        payload["odds_label"] = described["odds_label"]
+    return payload
 
 
 def _align_odds(home_name: str, away_name: str, home_short: str, away_short: str, odds_matches: list):
-    matched, reason = align_fixture_odds(home_name, away_name, odds_matches)
-    if matched is None and (home_short, away_short) != (home_name, away_name):
-        alternate, alternate_reason = align_fixture_odds(home_short, away_short, odds_matches)
-        if alternate is not None:
-            return alternate, None
-        if reason is None:
-            reason = alternate_reason
-    return matched, reason
+    """Prefer a same-direction row that actually has 1X2 prices."""
+    names = [(home_name, away_name)]
+    if (home_short, away_short) != (home_name, away_name):
+        names.append((home_short, away_short))
+    directional: list = []
+    swapped = False
+    for home, away in names:
+        for row in odds_matches:
+            odds_home = str(row.get("home_team") or "")
+            odds_away = str(row.get("away_team") or "")
+            if teams_match(home, odds_home) and teams_match(away, odds_away):
+                directional.append(row)
+            elif teams_match(home, odds_away) and teams_match(away, odds_home):
+                swapped = True
+    if directional:
+        for row in directional:
+            if row.get("implied_probs"):
+                return row, None
+        return directional[0], None
+    if swapped:
+        return None, "home_away_swapped"
+    return None, None
+
+
+def _coverage(form_data: Dict[str, Any], elo_record: Dict[str, Any], matched_odds: Dict[str, Any]) -> Dict[str, bool]:
+    home_form = str((form_data.get("home") or {}).get("form_string") or "").strip()
+    away_form = str((form_data.get("away") or {}).get("form_string") or "").strip()
+    return {
+        "odds_present": bool(matched_odds.get("implied_probs")),
+        "form_present": bool(home_form or away_form),
+        "history_present": elo_record.get("blend") == "applied",
+    }
+
+
+def _provenance(fx: Dict[str, Any], matched_odds: Dict[str, Any], fallback_source: str) -> Dict[str, Any]:
+    described = classify_odds_row(matched_odds, fallback_source)
+    described["fixture_source"] = fx.get("source") or fallback_source
+    described["fixture_captured_at"] = fx.get("captured_at")
+    described["odds_captured_at"] = matched_odds.get("captured_at") or described.get("odds_captured_at")
+    return described
 
 
 def _odds_quota_for_report(meta: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -448,19 +544,22 @@ def run_pipeline(
         target_date = validate_date(target_date)
 
     print(f"=== 赛前分析流水线 v{PIPELINE_VERSION} | 目标日期: {target_date} ===")
+    project_config = load_project_config()
+    warn_if_code_older_than_config(project_config)
     settings = load_settings()
-    print(f"模型版本: {settings.get('version')}")
+    print(f"模型版本: {settings.get('version')} | 代码版本: {RELEASE_VERSION}")
     stacked_draw = bool(settings.get("use_stacked_draw_corrections", True))
     dc_params, dc_params_file = (None, None) if stacked_draw else _load_dc_params(settings)
     if dc_params_file:
         print(f"DC参数: {dc_params_file}")
-    project_config = None if offline else load_project_config()
     pipeline_source = "offline" if offline else resolve_pipeline_source(project_config)
     print(f"数据来源: {pipeline_source}")
     if offline:
         odds_route = _odds_route("offline")
     elif pipeline_source == "keys":
         odds_route = _odds_route("the-odds-api")
+    elif pipeline_source == "manual":
+        odds_route = _odds_route("manual")
     else:
         odds_route = _odds_route("sporttery.cn")
     odds_quota_report = None
@@ -470,6 +569,17 @@ def run_pipeline(
     public_meta: Dict[str, Any] = {}
     history_meta: Dict[str, Any] = {"source": "not_used", "match_count": 0, "rho": None, "applied": False}
     elo_table: Dict[str, Any] = {}
+    manual_meta: Dict[str, Any] = {
+        "applied": False,
+        "mode": None,
+        "added_fixtures": 0,
+        "added_odds": 0,
+        "rejected": [],
+        "files": [],
+    }
+    lambda_cap = lambda_adjustment_cap(project_config)
+    fixtures: Dict[str, Any] = {"target_date": target_date, "count": 0, "matches": []}
+    odds_data: Dict[str, Any] = {"matches": []}
 
     print("\n[1/5] 采集赛程...")
     if offline:
@@ -481,6 +591,9 @@ def run_pipeline(
         print(f"  → offline fixtures: {fixtures.get('count', len(fixtures.get('matches', [])))} 场")
     elif pipeline_source == "keys":
         print("  → 密钥路径先确认 The Odds API，可用后再请求 football-data.org")
+    elif pipeline_source == "manual":
+        fixtures, odds_data, manual_meta = load_manual_slate(target_date)
+        print(f"  → manual fixtures: {fixtures.get('count', 0)} 场")
     else:
         fixtures, odds_data, public_error, public_freshness, history_meta, elo_table, public_meta = _collect_public(
             target_date, project_config
@@ -494,6 +607,8 @@ def run_pipeline(
                 f"Offline mode needs data/raw/{target_date}/odds.json"
             )
         print(f"  → offline odds: {len(odds_data.get('matches', []))} 场")
+    elif pipeline_source == "manual":
+        print(f"  → manual odds: {len(odds_data.get('matches', []))} 场")
     elif pipeline_source == "keys":
         odds_col = OddsCollector(project_config)
         odds_data = odds_col.collect_today_major(target_date=target_date)
@@ -581,6 +696,9 @@ def run_pipeline(
         else:
             print(f"  → {len(odds_data.get('matches', []))} 场公开 SP, freshness={public_freshness}")
 
+    if not offline and pipeline_source != "manual" and configured_data_source(project_config) == "auto":
+        fixtures, odds_data, manual_meta = merge_manual_lowest(target_date, fixtures, odds_data)
+
     print("\n[3/5] 战绩 + 伤停采集 + 模型预测...")
     form_col = FormCollector(project_config) if pipeline_source == "keys" else None
     injury_col = InjuryCollector()
@@ -618,8 +736,11 @@ def run_pipeline(
             continue
 
         if not matched_odds or not matched_odds.get("implied_probs"):
-            print(f"  ✗ 未匹配到赔率: {home_short} vs {away_short}")
-            skipped_fixtures.append(_skipped_fixture(fx, "no_odds"))
+            reason = "no_odds"
+            if isinstance(matched_odds, dict) and matched_odds.get("unusable_reason"):
+                reason = str(matched_odds.get("unusable_reason"))
+            print(f"  ✗ 数据不足，不输出概率: {home_short} vs {away_short}: {reason}")
+            skipped_fixtures.append(_skipped_fixture(fx, reason, matched_odds if isinstance(matched_odds, dict) else None))
             continue
 
         form_key = f"{home_short}_vs_{away_short}".replace(" ", "")
@@ -655,6 +776,9 @@ def run_pipeline(
             form_data.get("away", {}).get("standing"),
             injury_data=injury_data,
         )
+        lam_h, lam_a, lambda_note = apply_explicit_lambda(lam_h, lam_a, injury_data, lambda_cap)
+        if injury_data.get("rejected_override"):
+            print(f"  → λ 调整未采用 {home_short} vs {away_short}: {injury_data.get('rejected_override')}")
         stakes = determine_stakes(
             form_data.get("home", {}).get("form_string", ""),
             form_data.get("away", {}).get("form_string", ""),
@@ -699,6 +823,17 @@ def run_pipeline(
             dc_params_applied=dc_applied,
             **predict_kwargs,
         )
+        pred.pop("confidence", None)
+        if pipeline_source == "keys":
+            odds_fallback = "the-odds-api"
+        elif offline:
+            odds_fallback = "offline"
+        elif pipeline_source == "manual":
+            odds_fallback = "manual"
+        else:
+            odds_fallback = "sporttery.cn"
+        provenance = _provenance(fx, matched_odds, odds_fallback)
+        coverage = _coverage(form_data, elo_record, matched_odds)
 
         item = {
             "match": f"{home_short} vs {away_short}",
@@ -717,6 +852,9 @@ def run_pipeline(
                 "away_out": len(injury_data.get("away", {}).get("out", [])),
                 "home_key_absences": injury_data.get("home", {}).get("key_absences", []),
                 "away_key_absences": injury_data.get("away", {}).get("key_absences", []),
+                "source": injury_data.get("source"),
+                "captured_at": injury_data.get("captured_at"),
+                "rejected_override": injury_data.get("rejected_override"),
             },
             "sentiment": {
                 "status": sentiment_data.get("status"),
@@ -726,9 +864,11 @@ def run_pipeline(
             "stakes": stakes,
             "elo": elo_record,
             "avg_odds": matched_odds.get("avg_odds"),
-            "odds_source": matched_odds.get("source") or (
-                "the-odds-api" if pipeline_source == "keys" else "offline" if offline else "sporttery.cn"
-            ),
+            "market_totals": market_totals,
+            "odds_source": provenance.get("odds_source"),
+            "provenance": provenance,
+            "data_coverage": coverage,
+            "lambda_adjustment": lambda_note,
             "prediction": pred,
         }
         predictions.append(item)
@@ -749,27 +889,62 @@ def run_pipeline(
     sources = _source_block(pipeline_source, history_meta, public_freshness, public_meta)
     if odds_quota_report is not None:
         sources["odds_quota"] = odds_quota_report
+    config_version = ""
+    project = project_config.get("project") if isinstance(project_config, dict) else None
+    if isinstance(project, dict) and project.get("version") is not None:
+        config_version = str(project.get("version")).strip()
+    model_version = str(settings.get("version") or RELEASE_VERSION)
+    commit = git_short_sha()
+    if not predictions and public_error:
+        empty_reason = _EMPTY_PUBLIC
+        report_status = "skipped_public_unavailable"
+    elif not predictions and pipeline_source == "manual" and not fixtures.get("matches"):
+        empty_reason = (
+            "DATA_SOURCE=manual，但 data/manual/这一天没有通过校验的赛程，所以没有概率。"
+            "每一行都要有 source 和带时区的 captured_at；赔率还要有 market 和 bookmaker。\n"
+        )
+        report_status = "completed"
+    elif not predictions:
+        empty_reason = "这一天没有写出概率。缺胜平负赔率或主客方向对不上的场次见「数据不足，不输出概率」。\n"
+        report_status = "completed"
+    else:
+        empty_reason = None
+        report_status = "completed"
     report = {
         "date": target_date,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "run_started_at": started,
-        "model_version": settings.get("version"),
+        "model_version": model_version,
         "dc_params_file": dc_params_file,
         "dc_params_applied": any(
             bool((item.get("prediction") or {}).get("dc_params_applied")) for item in predictions
         ),
         "pipeline_version": PIPELINE_VERSION,
+        "git_commit": commit,
+        "versions": {
+            "source": "src.runtime_config.RELEASE_VERSION",
+            "code": RELEASE_VERSION,
+            "config": config_version or RELEASE_VERSION,
+            "model": model_version,
+            "pipeline": PIPELINE_VERSION,
+            "git_commit": commit,
+            "aligned_with_config": (config_version or RELEASE_VERSION) == RELEASE_VERSION,
+        },
         "offline": offline,
         "data_source": pipeline_source,
         "odds_route": odds_route,
         "sources": sources,
-        "status": "skipped_public_unavailable" if public_error else "completed",
+        "manual_import": manual_meta,
+        "status": report_status,
         "fixtures_count": fixtures.get("count", len(fixtures.get("matches", []))),
         "max_fixtures": fixture_limit,
         "predictions_count": len(predictions),
         "skipped_count": len(skipped_fixtures),
         "skipped_fixtures": skipped_fixtures,
+        "insufficient_data": skipped_fixtures,
         "predictions": predictions,
+        "uncalibrated_until_forward_samples": 200,
+        "empty_reason": empty_reason,
     }
     if public_error:
         report["public_error"] = public_error
@@ -800,10 +975,15 @@ def run_pipeline(
         with md_path.open("w", encoding="utf-8") as handle:
             handle.write(f"# 赛前概率报告 {target_date}\n\n")
             dc_label = report.get("dc_params_file") or "未使用"
+            git_label = f" | git: `{commit}`" if commit else ""
             handle.write(
-                f"模型版本: **{settings.get('version')}** | "
-                f"DC参数: `{dc_label}` | 流水线: **v{PIPELINE_VERSION}**  \n"
+                f"模型版本: **{model_version}** | "
+                f"DC参数: `{dc_label}` | 流水线: **v{PIPELINE_VERSION}**{git_label}  \n"
             )
+            if config_version and config_version != RELEASE_VERSION:
+                handle.write(
+                    f"配置版本: **{config_version}**（与正在运行的代码 {RELEASE_VERSION} 不一致）  \n"
+                )
             handle.write(f"数据来源: `{report['data_source']}`  \n")
             handle.write(f"生成时间: {report['generated_at']}\n")
             handle.write(f"run_started_at: {report['run_started_at']}\n\n")
@@ -823,8 +1003,14 @@ def run_pipeline(
                     f"本次 sporttery.cn 未成功：{sources.get('live_error') or 'unknown'}。"
                     "快照中的场次和 SP 是当时读到的公开数据。\n\n"
                 )
-            elif public_error:
-                handle.write("公开来源未读到，且没有未过期的竞彩快照，本份报告没有新的概率。\n\n")
+            elif public_error and not predictions:
+                handle.write(report.get("empty_reason") or _EMPTY_PUBLIC)
+                handle.write("\n")
+            elif public_error and predictions:
+                handle.write(
+                    "本次 sporttery.cn 没有返回在售 JSON。"
+                    "已经写出的概率里，若某场来自手工导入，以该场的赔率类型和出处为准。\n\n"
+                )
             route = report.get("odds_route") or {}
             if route.get("fallback"):
                 handle.write(
@@ -842,12 +1028,48 @@ def run_pipeline(
                     f"last={quota.get('requests_last')}\n\n"
                 )
             handle.write(f"共分析 **{len(predictions)}** 场\n\n")
-            if skipped_fixtures:
-                handle.write(f"未写入概率 **{len(skipped_fixtures)}** 场\n\n")
-                for skipped in skipped_fixtures:
-                    handle.write(f"- {skipped['match']}: {skipped['reason']}\n")
+            if empty_reason and not public_error:
+                handle.write(empty_reason)
+                handle.write("\n")
+            if skipped_fixtures or (manual_meta.get("rejected") or []):
+                handle.write("## 数据不足，不输出概率\n\n")
+                if skipped_fixtures:
+                    handle.write(f"未写入概率 **{len(skipped_fixtures)}** 场\n\n")
+                    for skipped in skipped_fixtures:
+                        extra = f"（{skipped['odds_label']}）" if skipped.get("odds_label") else ""
+                        handle.write(f"- {skipped['match']}: {skipped['reason']}{extra}\n")
+                    handle.write("\n")
+                for rejected in manual_meta.get("rejected") or []:
+                    handle.write(
+                        f"- {rejected.get('file')} 第 {rejected.get('row')}: {rejected.get('reason')}\n"
+                    )
                 handle.write("\n")
             handle.write("本报告只记录赛前概率，供研究复盘。\n\n")
+            handle.write(
+                "概率尚未校准。在大约 200 场向前样本积累之前，这些数字只供事后回看。\n\n"
+            )
+            handle.write("## 调整出处\n\n")
+            adjustments = [item for item in predictions if item.get("lambda_adjustment")]
+            rejections = [
+                item for item in predictions if (item.get("injury") or {}).get("rejected_override")
+            ]
+            if not adjustments and not rejections:
+                handle.write("没有采用带数字的 λ 调整。\n\n")
+            for item in adjustments:
+                note = item["lambda_adjustment"]
+                requested = note.get("requested") or {}
+                applied = note.get("applied_delta") or {}
+                handle.write(
+                    f"- {item['match']}: 请求 λ 主 {requested.get('home')} / 客 {requested.get('away')}，"
+                    f"采用 {applied.get('home')} / {applied.get('away')}（上限 {note.get('cap')}）；"
+                    f"出处 {note.get('source')}；captured_at {note.get('captured_at')}\n"
+                )
+            for item in rejections:
+                handle.write(
+                    f"- {item['match']}: 未采用 λ 调整（{item['injury'].get('rejected_override')}）\n"
+                )
+            if adjustments or rejections:
+                handle.write("\n")
             handle.write("---\n\n")
             for item in predictions:
                 out = item["prediction"]["outcomes"]
@@ -860,18 +1082,56 @@ def run_pipeline(
                     handle.write(f"- **Elo**: {elo.get('home')} / {elo.get('away')}\n")
                 else:
                     handle.write("- **Elo**: 缺失，未做 Elo 融合\n")
-                handle.write(f"- **战意标签**: `{item['stakes']}`\n")
+                handle.write(f"- **stakes**: `{item['stakes']}`\n")
+                provenance = item.get("provenance") or {}
                 handle.write(
-                    f"- **1X2 概率**: 主胜 **{out['home']:.1%}** | "
+                    f"- **赛程出处**: {provenance.get('fixture_source')} "
+                    f"{provenance.get('fixture_captured_at') or ''}\n"
+                )
+                handle.write(
+                    f"- **赔率出处**: {provenance.get('odds_source')} / "
+                    f"{provenance.get('bookmaker') or '未填庄家'} / "
+                    f"{provenance.get('odds_captured_at') or ''}\n"
+                )
+                handle.write(f"- **赔率类型**: {provenance.get('odds_label')}\n")
+                market = item.get("market_probs") or {}
+                handle.write(
+                    f"- **模型 1X2**: 主胜 **{out['home']:.1%}** | "
                     f"平局 **{out['draw']:.1%}** | 客胜 **{out['away']:.1%}**\n"
                 )
-                handle.write(f"- **置信度**: {item['prediction'].get('confidence', 'n/a')}\n")
+                if market:
+                    handle.write(
+                        f"- **市场隐含 1X2**: 主胜 {market.get('home', 0):.1%} | "
+                        f"平局 {market.get('draw', 0):.1%} | 客胜 {market.get('away', 0):.1%}\n"
+                    )
+                totals = (item.get("prediction") or {}).get("totals") or {}
+                if totals:
+                    handle.write(
+                        f"- **模型总进球 2.5**: 大 {totals.get('over_2_5', 0):.1%} | "
+                        f"小 {totals.get('under_2_5', 0):.1%}\n"
+                    )
+                if item.get("market_totals"):
+                    handle.write(f"- **市场总进球**: {item.get('market_totals')}\n")
+                coverage = item.get("data_coverage") or {}
+                handle.write(
+                    "- **数据完整度**: "
+                    f"赔率={'有' if coverage.get('odds_present') else '无'}；"
+                    f"近期战绩={'有' if coverage.get('form_present') else '无'}；"
+                    f"历史={'有' if coverage.get('history_present') else '无'}\n"
+                )
                 top = item["prediction"].get("top_scores", [])[:3]
                 if top:
                     handle.write(
                         "- **比分概率前三**: "
                         + ", ".join(f"{score[0]}({score[1]:.1%})" for score in top)
                         + "\n"
+                    )
+                if item.get("lambda_adjustment"):
+                    note = item["lambda_adjustment"]
+                    applied = note.get("applied_delta") or {}
+                    handle.write(
+                        f"- **λ 调整**: 主 {applied.get('home')} / 客 {applied.get('away')}；"
+                        f"出处 {note.get('source')}；captured_at {note.get('captured_at')}\n"
                     )
                 injury = item.get("injury", {})
                 handle.write(
