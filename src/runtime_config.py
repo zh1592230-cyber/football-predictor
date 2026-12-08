@@ -18,6 +18,9 @@ LOCAL_CONFIG_PATH = BASE_DIR / "config" / "config.local.yaml"
 PRODUCTION_SETTINGS_PATH = BASE_DIR / "configs" / "MODEL_settings_v0.9.8.json"
 
 ODDS_API_KEY_ENV = "THE_ODDS_API_KEY"
+ODDS_API_REGIONS_ENV = "ODDS_API_REGIONS"
+ODDS_API_MARKETS_ENV = "ODDS_API_MARKETS"
+ODDS_API_SPORTS_ENV = "ODDS_API_SPORTS"
 FOOTBALL_DATA_KEY_ENV = "FOOTBALL_DATA_API_KEY"
 TELEGRAM_BOT_TOKEN_ENV = "TELEGRAM_BOT_TOKEN"
 TELEGRAM_CHAT_ID_ENV = "TELEGRAM_CHAT_ID"
@@ -179,9 +182,18 @@ def load_project_config(path: Path | None = None, local_path: Path | None = None
     odds["key"] = os.environ.get(ODDS_API_KEY_ENV, "")
     football["key"] = os.environ.get(FOOTBALL_DATA_KEY_ENV, "")
     odds.setdefault("base_url", "https://api.the-odds-api.com/v4")
-    odds.setdefault("regions", "eu,uk")
+    odds.setdefault("regions", "eu")
     odds.setdefault("markets", "h2h,totals")
     odds.setdefault("odds_format", "decimal")
+    regions_env = os.environ.get(ODDS_API_REGIONS_ENV, "").strip()
+    if regions_env:
+        odds["regions"] = regions_env
+    markets_env = os.environ.get(ODDS_API_MARKETS_ENV, "").strip()
+    if markets_env:
+        odds["markets"] = markets_env
+    sports_env = os.environ.get(ODDS_API_SPORTS_ENV, "").strip()
+    if sports_env:
+        odds["sports"] = [part.strip() for part in sports_env.split(",") if part.strip()]
     football.setdefault("base_url", "https://api.football-data.org/v4")
     model = raw.setdefault("model", {})
     if isinstance(model, dict):

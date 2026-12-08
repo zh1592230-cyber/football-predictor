@@ -45,6 +45,9 @@ python -m src.backtest.walkforward
 | `DATA_SOURCE` | `auto`（默认）、`keys` 或 `public`。环境变量优先于 `config/config.yaml` 的 `data_source` |
 | `THE_ODDS_API_KEY` | The Odds API，实时赔率。`keys` 或 `auto` 且两项密钥都在时使用 |
 | `FOOTBALL_DATA_API_KEY` | football-data.org，请求头 `X-Auth-Token`。赛程在两项密钥都在时使用；赛果在该密钥存在且来源不是 `public` 时使用 |
+| `ODDS_API_REGIONS` | 可选。覆盖 `regions`，默认 `eu` |
+| `ODDS_API_MARKETS` | 可选。覆盖 `markets`，默认 `h2h,totals` |
+| `ODDS_API_SPORTS` | 可选。逗号分隔的 sport key，覆盖 `api.the_odds_api.sports` |
 | `TELEGRAM_BOT_TOKEN` | 预留。当前构建不发送远程消息 |
 | `TELEGRAM_CHAT_ID` | 预留 |
 | `FEISHU_WEBHOOK_URL` | 预留 |
@@ -52,11 +55,31 @@ python -m src.backtest.walkforward
 
 `config/config.yaml` 里的 `api.*.key` 会被忽略。
 
+## The Odds API 额度
+
+一次 `/v4/sports/{sport}/odds` 的费用是 **regions 个数 × markets 个数**。`/v4/sports?all=true` 和 `/v4/sports/{sport}/events` 不计费。官方说明里，赔率响应体为空的那一次也不计费；不过庄家经常提前挂出下一轮，那种非空响应仍会计费，所以采集前会用免费的 events 列表看目标北京日有没有开球。
+
+`reweight_by_totals`（`totals_blend_weight` 0.28）用大小球价格重分配比分矩阵。只有一边的价格不会参与。拿掉 `totals` 不会让预测报错，但密钥路径上的这场大小球混合会整段跳过。因此默认仍请求 `h2h,totals`，并把地区从 `eu,uk` 收成 `eu`。
+
+| 项目 | 默认 |
+| --- | --- |
+| regions | `eu`（1） |
+| markets | `h2h,totals`（2） |
+| 每次 `/odds` | 2 |
+| 联赛 | 英超、西甲、意甲、德甲、法甲、荷甲、葡超、英冠（`soccer_efl_champ`）共 8 个 |
+| 忙日上限 | 2 × 8 = **16** / 次 |
+| 每天 1 次、30 天 | 16 × 30 = **480**，低于免费 Starter 的 500，余 20 |
+| 旧默认 | `eu,uk` × `h2h,totals` × 7 联赛 = 28/次，约 840/月 |
+
+休赛（`/sports` 里 `active: false`）或目标北京日没有 events 的联赛不会打 `/odds`，实际月耗低于这个上限。每次响应的 `x-requests-remaining`、`x-requests-used`、`x-requests-last` 写进 `data/raw/<date>/odds_meta.json`，摘要同时放在报告的 `sources.odds_quota`。这两个文件都不含密钥。`data/raw` 里的 `odds_meta.json` 不进入 git；报告会。
+
+`soccer_japan_j_league`（联赛代码 `J1`）已经在映射里，默认不请求。把它加进第 9 个联赛后，忙日上限是 18/次、约 **540/月**，超过 500。要打开它，把 sport key 追加到 `ODDS_API_SPORTS` 或 `config.yaml` 的 `sports`，并同时拿掉一个联赛，或把 `ODDS_API_MARKETS` 设成 `h2h`（只剩胜平负时 9 个联赛约 270/月）。英冠的书商队名（例如 Derby County、Bolton Wanderers，以及 `data/raw/*/odds.json` 里的 Coventry City、Hull City、Ipswich Town）已经能对上别名表。日职示例里的 `Fagiano Okayama`、`Hiroshima Sanfrecce FC` 也已加入别名。
+
 ## 无密钥公开来源
 
-`DATA_SOURCE=auto` 时，两项密钥都在就保持原来的 The Odds API 与 football-data.org 路径。缺任何一项时，赛前赛程和胜平负 SP 改读中国体育彩票竞彩网公开给浏览器的 JSON（`webapi.sporttery.cn` 的在售计算器）。历史赛果和收盘赔率改读 football-data.co.uk 的免费 CSV，供 Elo 和 Dixon–Coles 的 rho 估计。日终比分在没有 `FOOTBALL_DATA_API_KEY` 时改读竞彩网已公布赛果。
+`DATA_SOURCE=auto` 时，两项密钥都在就先走 The Odds API 与 football-data.org。若赔率鉴权失败、额度用尽，或所有请求的联赛都没有可用赔率，同一次运行改读公开来源，日志写明原因，报告 `odds_route` 记录实际来源（`used`）、原计划（`requested`）、`fallback` 和 `reason`。缺任何一项密钥时，不先打 The Odds API，赛前赛程和胜平负 SP 直接改读中国体育彩票竞彩网公开给浏览器的 JSON（`webapi.sporttery.cn` 的在售计算器）。历史赛果和收盘赔率改读 football-data.co.uk 的免费 CSV，供 Elo 和 Dixon–Coles 的 rho 估计。日终比分在没有 `FOOTBALL_DATA_API_KEY` 时改读竞彩网已公布赛果。
 
-`DATA_SOURCE=keys` 只走原来的密钥路径。密钥缺失时不访问公开页，流水线会像以前一样因缺少密钥而停下来。`DATA_SOURCE=public` 即使密钥存在也只用公开页。
+`DATA_SOURCE=keys` 只走原来的密钥路径，赔率不可用时不改走公开页，进程以非零状态结束并写明原因（不含密钥）。`DATA_SOURCE=public` 即使密钥存在也只用公开页。
 
 公开页读不到时会写明来源并干净跳过：不编造赛程、SP 或比分，工作流以退出码 0 结束。已经有概率的当日报告不会被一份空报告覆盖。每份报告的 `data_source` 和 `sources` 记录实际来源。
 

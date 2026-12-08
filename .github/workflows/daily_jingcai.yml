@@ -9,6 +9,9 @@
 # v0.9.8 在密钥齐全时读取 THE_ODDS_API_KEY 与 FOOTBALL_DATA_API_KEY。
 # 密钥缺失时，定时和默认手动运行改走公开来源（sporttery.cn、football-data.co.uk），
 # 不再因为缺密钥把 analyze 标成失败。
+# 定时和 source=auto 在两项密钥都在时仍是 DATA_SOURCE=auto。若 The Odds API 鉴权失败、
+# 额度用尽，或没有可用赔率，流水线在同一次运行里改走公开来源，并在报告 odds_route 写明原因。
+# 手动 source=keys 且密钥齐全时是 DATA_SOURCE=keys，赔率不可用不改走公开来源，分析步骤失败。
 # GitHub 托管 runner 访问 sporttery.cn 经常得到 HTTP 567。分析仍先请求一次。
 # 若 data/public/jingcai_calculator.json 在 TTL 内，报告用该快照并标明 schedule_fallback。
 # 没有未过期快照时记一笔并 exit 0，不编造场次。快照由能访问竞彩网的环境提交，
@@ -127,6 +130,9 @@ jobs:
               ;;
           esac
           echo "event=${{ github.event_name }} requested=$REQUESTED"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            REQUESTED="auto"
+          fi
           if [ "${{ inputs.offline }}" = "true" ]; then
             echo "mode=offline" >> "$GITHUB_OUTPUT"
             echo "data_source=auto" >> "$GITHUB_OUTPUT"
@@ -137,16 +143,21 @@ jobs:
             echo "data_source=public" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [ -n "${THE_ODDS_API_KEY}" ] && [ -n "${FOOTBALL_DATA_API_KEY}" ]; then
-            echo "mode=live" >> "$GITHUB_OUTPUT"
-            echo "data_source=auto" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ "$REQUESTED" = "keys" ] && [ "${{ github.event_name }}" != "schedule" ]; then
+          if [ "$REQUESTED" = "keys" ]; then
+            if [ -n "${THE_ODDS_API_KEY}" ] && [ -n "${FOOTBALL_DATA_API_KEY}" ]; then
+              echo "mode=live" >> "$GITHUB_OUTPUT"
+              echo "data_source=keys" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "mode=skip" >> "$GITHUB_OUTPUT"
             echo "data_source=keys" >> "$GITHUB_OUTPUT"
             echo "::error::Set secrets THE_ODDS_API_KEY and FOOTBALL_DATA_API_KEY, or rerun with offline or public sources."
             exit 1
+          fi
+          if [ -n "${THE_ODDS_API_KEY}" ] && [ -n "${FOOTBALL_DATA_API_KEY}" ]; then
+            echo "mode=live" >> "$GITHUB_OUTPUT"
+            echo "data_source=auto" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           echo "Keys unset. Using public sources instead of skipping."
           echo "mode=public" >> "$GITHUB_OUTPUT"

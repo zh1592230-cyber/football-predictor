@@ -183,7 +183,9 @@ MORE_ALIASES: dict[str, list[str]] = {
     "Rio Ave": ["Rio Ave", "里奥阿维"],
     "Santa Clara": ["Santa Clara", "圣克拉拉"],
     "Sp Braga": ["Sp Braga", "Braga", "SC Braga", "Sporting Braga", "布拉加", "葡萄牙布拉加"],
-    # Japan J1, matching football-data.co.uk/new/JPN.csv
+    # Japan J1, matching football-data.co.uk/new/JPN.csv.
+    # Fagiano Okayama and Hiroshima Sanfrecce FC are the bookmaker names in
+    # The Odds API J League example (soccer_japan_j_league).
     "Albirex Niigata": ["Albirex Niigata", "新潟天鹅"],
     "Avispa Fukuoka": ["Avispa Fukuoka", "福冈黄蜂"],
     "Cerezo Osaka": ["Cerezo Osaka", "大阪樱花"],
@@ -195,8 +197,8 @@ MORE_ALIASES: dict[str, list[str]] = {
     "Kyoto": ["Kyoto", "京都不死鸟"],
     "Machida": ["Machida", "町田泽维亚"],
     "Nagoya Grampus": ["Nagoya Grampus", "名古屋鲸八"],
-    "Okayama": ["Okayama", "冈山绿雉"],
-    "Sanfrecce Hiroshima": ["Sanfrecce Hiroshima", "广岛三箭"],
+    "Okayama": ["Okayama", "Fagiano Okayama", "冈山绿雉"],
+    "Sanfrecce Hiroshima": ["Sanfrecce Hiroshima", "Hiroshima Sanfrecce FC", "广岛三箭"],
     "Shimizu S-Pulse": ["Shimizu S-Pulse", "清水心跳"],
     "Shonan Bellmare": ["Shonan Bellmare", "湘南比马"],
     "Urawa Reds": ["Urawa Reds", "浦和红钻"],

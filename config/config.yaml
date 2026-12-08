@@ -8,7 +8,9 @@ project:
   timezone: "Asia/Shanghai"
 
 # auto | keys | public. 环境变量 DATA_SOURCE 优先于这里。
-# auto: 两项密钥都在时走原采集；赛果只看 FOOTBALL_DATA_API_KEY。缺密钥则用公开页。
+# auto: 两项密钥都在时先走原采集。赔率鉴权失败、额度用尽或没有可用赔率时，
+# 同一次运行改用公开页，并在报告 odds_route 写明原因。keys 不回退。
+# 赛果只看 FOOTBALL_DATA_API_KEY。缺密钥则用公开页。
 data_source: auto
 
 api:
@@ -17,9 +19,23 @@ api:
   #   FOOTBALL_DATA_API_KEY
   the_odds_api:
     base_url: "https://api.the-odds-api.com/v4"
-    regions: "eu,uk"
+    # 一次 /odds = regions 个数 × markets 个数。eu + h2h,totals = 2。
+    # 下面 8 个联赛若当天都计费：2 × 8 = 16/次，按每天 1 次、30 天约 480，低于免费 500。
+    # /sports 和 /events 不计费。休赛或目标北京日没有场次的联赛不请求 /odds。
+    # soccer_japan_j_league（J1）已在代码映射中，默认不请求。加上它会变成 18/次、约 540/月。
+    # 环境变量 ODDS_API_REGIONS、ODDS_API_MARKETS、ODDS_API_SPORTS 可覆盖这里。
+    regions: "eu"
     markets: "h2h,totals"
     odds_format: "decimal"
+    sports:
+      - soccer_epl
+      - soccer_spain_la_liga
+      - soccer_italy_serie_a
+      - soccer_germany_bundesliga
+      - soccer_france_ligue_one
+      - soccer_netherlands_eredivisie
+      - soccer_portugal_primeira_liga
+      - soccer_efl_champ
   football_data:
     base_url: "https://api.football-data.org/v4"
 

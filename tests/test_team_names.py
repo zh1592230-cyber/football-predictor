@@ -55,6 +55,16 @@ class TeamNameTests(unittest.TestCase):
             ("Olympique Lyon", "Lyon"),
             ("Ath Madrid", "Atletico Madrid"),
             ("PSG", "Paris Saint-Germain"),
+            ("Coventry City", "考文垂"),
+            ("Hull City", "赫尔城"),
+            ("Ipswich Town", "伊普斯维奇"),
+            ("Leeds United", "利兹联"),
+            ("Derby County", "德比郡"),
+            ("Bolton Wanderers", "博尔顿"),
+            ("Fagiano Okayama", "冈山绿雉"),
+            ("Hiroshima Sanfrecce FC", "广岛三箭"),
+            ("Fagiano Okayama", "Okayama"),
+            ("Hiroshima Sanfrecce FC", "Sanfrecce Hiroshima"),
         )
         for left, right in pairs:
             with self.subTest(left=left, right=right):
