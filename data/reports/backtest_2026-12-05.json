@@ -1,11 +1,25 @@
 {
   "date": "2026-12-05",
   "status": "completed",
+  "model_version": "0.9.7",
+  "dc_params_file": null,
   "total_predictions": 9,
   "evaluated": 8,
   "hit_1x2": 1,
   "hit_score_top3": 2,
   "hit_rate": 0.125,
+  "model_scores": {
+    "count": 8,
+    "brier": 0.910052,
+    "log_loss": 1.499533,
+    "rps": 0.384174
+  },
+  "market_scores": {
+    "count": 8,
+    "brier": 0.883836,
+    "log_loss": 1.431169,
+    "rps": 0.381621
+  },
   "results_file": "data/results/2026-12-05.json",
   "final_results": 8,
   "evaluations": [
@@ -19,7 +33,19 @@
       "hit_score_top3": false,
       "stakes": "in_form",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.7",
+      "brier": 0.815127,
+      "log_loss": 1.334841,
+      "rps": 0.346942,
+      "market_brier": 0.790479,
+      "market_log_loss": 1.259133,
+      "market_rps": 0.362752,
+      "market_probabilities": {
+        "home": 0.2839,
+        "draw": 0.2549,
+        "away": 0.4612
+      }
     },
     {
       "match": "Santander vs Deportivo",
@@ -31,7 +57,19 @@
       "hit_score_top3": false,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.7",
+      "brier": 0.93298,
+      "log_loss": 1.533767,
+      "rps": 0.415216,
+      "market_brier": 0.692874,
+      "market_log_loss": 1.119019,
+      "market_rps": 0.313387,
+      "market_probabilities": {
+        "home": 0.4163,
+        "draw": 0.2571,
+        "away": 0.3266
+      }
     },
     {
       "match": "Monza vs Como 1907",
@@ -43,7 +81,19 @@
       "hit_score_top3": false,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.7",
+      "brier": 1.128159,
+      "log_loss": 1.88651,
+      "rps": 0.528033,
+      "market_brier": 1.207253,
+      "market_log_loss": 1.94631,
+      "market_rps": 0.583746,
+      "market_probabilities": {
+        "home": 0.1428,
+        "draw": 0.1994,
+        "away": 0.6578
+      }
     },
     {
       "match": "Freiburg vs Hoffenheim",
@@ -55,7 +105,19 @@
       "hit_score_top3": true,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.7",
+      "brier": 0.808613,
+      "log_loss": 1.20942,
+      "rps": 0.158164,
+      "market_brier": 0.916885,
+      "market_log_loss": 1.441807,
+      "market_rps": 0.166976,
+      "market_probabilities": {
+        "home": 0.5275,
+        "draw": 0.2365,
+        "away": 0.236
+      }
     },
     {
       "match": "Union Berlin vs HSV",
@@ -67,7 +129,19 @@
       "hit_score_top3": false,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.7",
+      "brier": 0.828384,
+      "log_loss": 1.356347,
+      "rps": 0.355539,
+      "market_brier": 0.667613,
+      "market_log_loss": 1.091537,
+      "market_rps": 0.294914,
+      "market_probabilities": {
+        "home": 0.3854,
+        "draw": 0.2789,
+        "away": 0.3357
+      }
     },
     {
       "match": "RB Leipzig vs Mainz",
@@ -79,7 +153,19 @@
       "hit_score_top3": false,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.7",
+      "brier": 1.15403,
+      "log_loss": 1.94631,
+      "rps": 0.54121,
+      "market_brier": 1.085646,
+      "market_log_loss": 1.696731,
+      "market_rps": 0.522405,
+      "market_probabilities": {
+        "home": 0.614639,
+        "draw": 0.20208,
+        "away": 0.183282
+      }
     },
     {
       "match": "Augsburg vs 1. FC Köln",
@@ -91,7 +177,19 @@
       "hit_score_top3": true,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.7",
+      "brier": 0.418239,
+      "log_loss": 0.742127,
+      "rps": 0.158207,
+      "market_brier": 0.407014,
+      "market_log_loss": 0.734594,
+      "market_rps": 0.17509,
+      "market_probabilities": {
+        "home": 0.4797,
+        "draw": 0.2384,
+        "away": 0.2819
+      }
     },
     {
       "match": "Bournemouth vs Hull City",
@@ -103,13 +201,27 @@
       "hit_score_top3": false,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.7",
+      "brier": 1.194887,
+      "log_loss": 1.986945,
+      "rps": 0.570084,
+      "market_brier": 1.302921,
+      "market_log_loss": 2.160218,
+      "market_rps": 0.633694,
+      "market_probabilities": {
+        "home": 0.6962,
+        "draw": 0.1885,
+        "away": 0.1153
+      }
     },
     {
       "match": "Man United vs Coventry City",
       "status": "not_final",
-      "result_status": "NO_RESULT_YET"
+      "result_status": "NO_RESULT_YET",
+      "model_version": "0.9.7"
     }
   ],
-  "generated_at": "2026-12-07T04:49:13.160321+00:00"
+  "generated_at": "2026-12-08T09:34:02.154167+00:00",
+  "run_started_at": "2026-12-08T09:33:49+00:00"
 }

@@ -1,11 +1,25 @@
 {
   "date": "2026-12-06",
   "status": "completed",
+  "model_version": "0.9.8",
+  "dc_params_file": null,
   "total_predictions": 12,
   "evaluated": 11,
   "hit_1x2": 5,
   "hit_score_top3": 5,
   "hit_rate": 0.455,
+  "model_scores": {
+    "count": 11,
+    "brier": 0.611311,
+    "log_loss": 1.025976,
+    "rps": 0.1972
+  },
+  "market_scores": {
+    "count": 11,
+    "brier": 0.630216,
+    "log_loss": 1.052628,
+    "rps": 0.198751
+  },
   "results_file": "data/results/2026-12-06.json",
   "final_results": 11,
   "evaluations": [
@@ -19,7 +33,19 @@
       "hit_score_top3": true,
       "stakes": "in_form",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.8",
+      "brier": 0.23776,
+      "log_loss": 0.499986,
+      "rps": 0.087786,
+      "market_brier": 0.253676,
+      "market_log_loss": 0.529669,
+      "market_rps": 0.104683,
+      "market_probabilities": {
+        "home": 0.5888,
+        "draw": 0.2105,
+        "away": 0.2007
+      }
     },
     {
       "match": "Genoa vs Torino",
@@ -31,7 +57,19 @@
       "hit_score_top3": false,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.8",
+      "brier": 0.691697,
+      "log_loss": 1.080871,
+      "rps": 0.127586,
+      "market_brier": 0.7245,
+      "market_log_loss": 1.172474,
+      "market_rps": 0.123924,
+      "market_probabilities": {
+        "home": 0.4142,
+        "draw": 0.3096,
+        "away": 0.2762
+      }
     },
     {
       "match": "Osasuna vs Elche",
@@ -43,7 +81,19 @@
       "hit_score_top3": true,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.8",
+      "brier": 0.380584,
+      "log_loss": 0.684782,
+      "rps": 0.137512,
+      "market_brier": 0.392667,
+      "market_log_loss": 0.715393,
+      "market_rps": 0.157775,
+      "market_probabilities": {
+        "home": 0.489,
+        "draw": 0.2777,
+        "away": 0.2333
+      }
     },
     {
       "match": "Go Ahead vs Twente",
@@ -55,7 +105,19 @@
       "hit_score_top3": false,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.8",
+      "brier": 0.975598,
+      "log_loss": 1.593465,
+      "rps": 0.445624,
+      "market_brier": 1.090943,
+      "market_log_loss": 1.71591,
+      "market_rps": 0.523881,
+      "market_probabilities": {
+        "home": 0.1798,
+        "draw": 0.2078,
+        "away": 0.6124
+      }
     },
     {
       "match": "Ajax vs Utrecht",
@@ -67,7 +129,19 @@
       "hit_score_top3": false,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.8",
+      "brier": 0.168213,
+      "log_loss": 0.405165,
+      "rps": 0.064875,
+      "market_brier": 0.113148,
+      "market_log_loss": 0.319792,
+      "market_rps": 0.044312,
+      "market_probabilities": {
+        "home": 0.7263,
+        "draw": 0.1566,
+        "away": 0.1171
+      }
     },
     {
       "match": "Newcastle vs Sunderland",
@@ -79,7 +153,19 @@
       "hit_score_top3": false,
       "stakes": "weakened",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.8",
+      "brier": 1.121946,
+      "log_loss": 1.940027,
+      "rps": 0.508776,
+      "market_brier": 0.99958,
+      "market_log_loss": 1.610538,
+      "market_rps": 0.465893,
+      "market_probabilities": {
+        "home": 0.539846,
+        "draw": 0.260374,
+        "away": 0.19978
+      }
     },
     {
       "match": "Troyes vs Olympique Lyon",
@@ -91,7 +177,19 @@
       "hit_score_top3": true,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.8",
+      "brier": 0.59694,
+      "log_loss": 0.992632,
+      "rps": 0.236659,
+      "market_brier": 0.415419,
+      "market_log_loss": 0.74697,
+      "market_rps": 0.171314,
+      "market_probabilities": {
+        "home": 0.2564,
+        "draw": 0.2698,
+        "away": 0.4738
+      }
     },
     {
       "match": "Lazio vs Atalanta",
@@ -103,7 +201,19 @@
       "hit_score_top3": false,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.8",
+      "brier": 0.752023,
+      "log_loss": 1.157944,
+      "rps": 0.140804,
+      "market_brier": 0.879934,
+      "market_log_loss": 1.401611,
+      "market_rps": 0.15586,
+      "market_probabilities": {
+        "home": 0.4944,
+        "draw": 0.2462,
+        "away": 0.2594
+      }
     },
     {
       "match": "Everton vs Fulham",
@@ -115,7 +225,19 @@
       "hit_score_top3": false,
       "stakes": "weakened",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.8",
+      "brier": 0.603606,
+      "log_loss": 0.979497,
+      "rps": 0.106803,
+      "market_brier": 0.761484,
+      "market_log_loss": 1.238909,
+      "market_rps": 0.128479,
+      "market_probabilities": {
+        "home": 0.4036,
+        "draw": 0.2897,
+        "away": 0.3067
+      }
     },
     {
       "match": "Schalke vs Dortmund",
@@ -127,7 +249,19 @@
       "hit_score_top3": true,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.8",
+      "brier": 0.468865,
+      "log_loss": 0.811931,
+      "rps": 0.180378,
+      "market_brier": 0.274154,
+      "market_log_loss": 0.556944,
+      "market_rps": 0.110414,
+      "market_probabilities": {
+        "home": 0.19612,
+        "draw": 0.230923,
+        "away": 0.572957
+      }
     },
     {
       "match": "Athletic vs Real Madrid",
@@ -139,13 +273,27 @@
       "hit_score_top3": true,
       "stakes": "normal",
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.8",
+      "brier": 0.727192,
+      "log_loss": 1.139434,
+      "rps": 0.132396,
+      "market_brier": 1.026873,
+      "market_log_loss": 1.570698,
+      "market_rps": 0.199725,
+      "market_probabilities": {
+        "home": 0.189,
+        "draw": 0.2079,
+        "away": 0.6031
+      }
     },
     {
       "match": "Den Haag vs Excelsior",
       "status": "not_final",
-      "result_status": "POSTPONED"
+      "result_status": "POSTPONED",
+      "model_version": "0.9.8"
     }
   ],
-  "generated_at": "2026-12-07T04:49:13.335831+00:00"
+  "generated_at": "2026-12-08T09:34:02.156731+00:00",
+  "run_started_at": "2026-12-08T09:33:49+00:00"
 }

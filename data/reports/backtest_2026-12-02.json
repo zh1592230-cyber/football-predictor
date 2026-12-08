@@ -1,11 +1,25 @@
 {
   "date": "2026-12-02",
   "status": "completed",
+  "model_version": "0.9.5",
+  "dc_params_file": null,
   "total_predictions": 8,
   "evaluated": 8,
   "hit_1x2": 6,
   "hit_score_top3": 4,
   "hit_rate": 0.75,
+  "model_scores": {
+    "count": 8,
+    "brier": 0.40749,
+    "log_loss": 0.72988,
+    "rps": 0.119412
+  },
+  "market_scores": {
+    "count": 8,
+    "brier": 0.424253,
+    "log_loss": 0.756535,
+    "rps": 0.126771
+  },
   "results_file": "data/results/2026-12-02.json",
   "final_results": 8,
   "evaluations": [
@@ -19,7 +33,19 @@
       "hit_score_top3": false,
       "stakes": null,
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.5",
+      "brier": 0.254852,
+      "log_loss": 0.524925,
+      "rps": 0.095548,
+      "market_brier": 0.149339,
+      "market_log_loss": 0.378628,
+      "market_rps": 0.060203,
+      "market_probabilities": {
+        "home": 0.1451,
+        "draw": 0.1701,
+        "away": 0.6848
+      }
     },
     {
       "match": "Man City vs Leeds United",
@@ -31,7 +57,19 @@
       "hit_score_top3": true,
       "stakes": null,
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.5",
+      "brier": 0.301207,
+      "log_loss": 0.580354,
+      "rps": 0.107884,
+      "market_brier": 0.277359,
+      "market_log_loss": 0.561417,
+      "market_rps": 0.111999,
+      "market_probabilities": {
+        "home": 0.5704,
+        "draw": 0.231,
+        "away": 0.1986
+      }
     },
     {
       "match": "Hull City vs Nottingham",
@@ -43,7 +81,19 @@
       "hit_score_top3": true,
       "stakes": null,
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.5",
+      "brier": 0.641755,
+      "log_loss": 1.054404,
+      "rps": 0.108586,
+      "market_brier": 0.829722,
+      "market_log_loss": 1.310716,
+      "market_rps": 0.148139,
+      "market_probabilities": {
+        "home": 0.243624,
+        "draw": 0.269627,
+        "away": 0.486749
+      }
     },
     {
       "match": "Liverpool vs Sunderland",
@@ -55,7 +105,19 @@
       "hit_score_top3": false,
       "stakes": null,
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.5",
+      "brier": 0.175544,
+      "log_loss": 0.415667,
+      "rps": 0.06737,
+      "market_brier": 0.108582,
+      "market_log_loss": 0.30911,
+      "market_rps": 0.040095,
+      "market_probabilities": {
+        "home": 0.7341,
+        "draw": 0.1685,
+        "away": 0.0974
+      }
     },
     {
       "match": "Chelsea vs Crystal Palace",
@@ -67,7 +129,19 @@
       "hit_score_top3": false,
       "stakes": null,
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.5",
+      "brier": 0.292418,
+      "log_loss": 0.569161,
+      "rps": 0.104938,
+      "market_brier": 0.252213,
+      "market_log_loss": 0.527463,
+      "market_rps": 0.10308,
+      "market_probabilities": {
+        "home": 0.5901,
+        "draw": 0.2146,
+        "away": 0.1953
+      }
     },
     {
       "match": "Aston Villa vs Everton",
@@ -79,7 +153,19 @@
       "hit_score_top3": false,
       "stakes": null,
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.5",
+      "brier": 0.401815,
+      "log_loss": 0.716316,
+      "rps": 0.148279,
+      "market_brier": 0.393715,
+      "market_log_loss": 0.718055,
+      "market_rps": 0.162927,
+      "market_probabilities": {
+        "home": 0.4877,
+        "draw": 0.2605,
+        "away": 0.2518
+      }
     },
     {
       "match": "Brentford vs Arsenal",
@@ -91,7 +177,19 @@
       "hit_score_top3": true,
       "stakes": null,
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.5",
+      "brier": 0.649818,
+      "log_loss": 1.063821,
+      "rps": 0.110485,
+      "market_brier": 0.842159,
+      "market_log_loss": 1.334841,
+      "market_rps": 0.149643,
+      "market_probabilities": {
+        "home": 0.2504,
+        "draw": 0.2632,
+        "away": 0.4864
+      }
     },
     {
       "match": "Newcastle vs Man United",
@@ -103,8 +201,21 @@
       "hit_score_top3": true,
       "stakes": null,
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.5",
+      "brier": 0.542513,
+      "log_loss": 0.914393,
+      "rps": 0.212203,
+      "market_brier": 0.540932,
+      "market_log_loss": 0.91205,
+      "market_rps": 0.238081,
+      "market_probabilities": {
+        "home": 0.4017,
+        "draw": 0.2545,
+        "away": 0.3438
+      }
     }
   ],
-  "generated_at": "2026-12-07T04:49:13.017624+00:00"
+  "generated_at": "2026-12-08T09:34:02.149973+00:00",
+  "run_started_at": "2026-12-08T09:33:49+00:00"
 }

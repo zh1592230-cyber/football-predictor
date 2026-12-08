@@ -1,11 +1,25 @@
 {
   "date": "2026-12-01",
   "status": "completed",
+  "model_version": "0.9.5",
+  "dc_params_file": null,
   "total_predictions": 1,
   "evaluated": 1,
   "hit_1x2": 1,
   "hit_score_top3": 0,
   "hit_rate": 1.0,
+  "model_scores": {
+    "count": 1,
+    "brier": 0.523176,
+    "log_loss": 0.885277,
+    "rps": 0.201488
+  },
+  "market_scores": {
+    "count": 1,
+    "brier": 0.535495,
+    "log_loss": 0.907975,
+    "rps": 0.23102
+  },
   "results_file": "data/results/2026-12-01.json",
   "final_results": 1,
   "evaluations": [
@@ -19,8 +33,21 @@
       "hit_score_top3": false,
       "stakes": null,
       "confidence": "medium",
-      "result_source": "override"
+      "result_source": "override",
+      "model_version": "0.9.5",
+      "brier": 0.523176,
+      "log_loss": 0.885277,
+      "rps": 0.201488,
+      "market_brier": 0.535495,
+      "market_log_loss": 0.907975,
+      "market_rps": 0.23102,
+      "market_probabilities": {
+        "home": 0.40334,
+        "draw": 0.271027,
+        "away": 0.325633
+      }
     }
   ],
-  "generated_at": "2026-12-07T04:49:12.944851+00:00"
+  "generated_at": "2026-12-08T09:34:02.148236+00:00",
+  "run_started_at": "2026-12-08T09:33:49+00:00"
 }
