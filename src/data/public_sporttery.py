@@ -9,6 +9,7 @@ cancelled, or unpublished match.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from datetime import datetime, timedelta, timezone
@@ -409,14 +410,69 @@ def _detail(
     }
 
 
+def body_sha256(body: dict[str, Any]) -> str:
+    """Stable hash of a calculator document. Key order does not change the digest."""
+    canonical = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _hash_ok(cached: dict[str, Any]) -> bool:
+    digest = cached.get("sha256")
+    body = cached.get("body")
+    if not isinstance(digest, str) or not digest:
+        return True
+    if not isinstance(body, dict):
+        return False
+    return body_sha256(body) == digest
+
+
 def _within_ttl(cached: dict[str, Any] | None, ttl_seconds: float) -> bool:
     if ttl_seconds <= 0 or not cached or not isinstance(cached.get("body"), dict):
+        return False
+    if not _hash_ok(cached):
         return False
     try:
         _success(cached["body"])
     except PublicSourceError:
         return False
     return float(cached.get("_age_seconds", 1e18)) <= ttl_seconds
+
+
+def build_snapshot_document(payload: dict[str, Any], *, fetched_at: datetime | None = None) -> dict[str, Any]:
+    """Validated calculator snapshot: UTC and Beijing timestamps, source URL, hash."""
+    _success(payload)
+    if not isinstance(payload.get("value"), dict):
+        raise PublicSourceError("calculator value missing")
+    fetched = fetched_at or utc_now()
+    if fetched.tzinfo is None:
+        fetched = fetched.replace(tzinfo=timezone.utc)
+    fetched_utc = fetched.astimezone(timezone.utc)
+    beijing = fetched_utc.astimezone(_BEIJING)
+    return {
+        "fetched_at": fetched_utc.isoformat(),
+        "fetched_at_utc": fetched_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fetched_at_beijing": beijing.isoformat(),
+        "source": SOURCE,
+        "source_url": CALCULATOR_URL,
+        "sha256": body_sha256(payload),
+        "body": payload,
+    }
+
+
+def save_snapshot_document(payload: dict[str, Any]) -> dict[str, Any]:
+    """Write the committed snapshot. Callers that fail validation write nothing."""
+    document = build_snapshot_document(payload)
+    path = snapshot_path()
+    save_json(document, path)
+    return {
+        "path": str(path),
+        "fetched_at": document["fetched_at"],
+        "fetched_at_utc": document["fetched_at_utc"],
+        "fetched_at_beijing": document["fetched_at_beijing"],
+        "source": document["source"],
+        "source_url": document["source_url"],
+        "sha256": document["sha256"],
+    }
 
 
 def _live_label(error: PublicSourceError) -> str:
@@ -461,7 +517,7 @@ def load_calculator_detail(
     if isinstance(payload, dict):
         if use_cache:
             _write_cache(path, payload)
-        _write_cache(snapshot_path(), payload)
+        save_snapshot_document(payload)
         return _detail(payload, "fresh", live_fetch="ok")
 
     fallbacks: list[tuple[str, dict[str, Any]]] = []
@@ -543,11 +599,7 @@ def write_snapshot(*, transport=None) -> dict[str, Any]:
     """Fetch the calculator and write the committed snapshot. Failure writes nothing."""
     text = fetch_text(CALCULATOR_URL, headers=_calculator_headers(), transport=transport)
     payload = _loads(text)
-    _success(payload)
-    path = snapshot_path()
-    fetched_at = utc_now().isoformat()
-    save_json({"fetched_at": fetched_at, "source": SOURCE, "body": payload}, path)
-    return {"path": str(path), "fetched_at": fetched_at, "source": SOURCE}
+    return save_snapshot_document(payload)
 
 
 def main(argv: list[str] | None = None) -> int:

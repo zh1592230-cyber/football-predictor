@@ -103,7 +103,7 @@ demo 只在 `workflow_dispatch` 的输入里赋值，cron 到不了那个分支�
 
 GitHub 托管 runner 读取 sporttery.cn 时经常得到 HTTP 567（腾讯 EdgeOne）。`daily-jingcai` 的分析作业仍先请求一次。失败时若 `data/public/jingcai_calculator.json` 的 `fetched_at` 在 TTL 内（默认 36 小时），报告用这份快照并写 `sources.schedule_fallback=committed_snapshot`。没有未过期快照时，分析空跑并 exit 0。定时任务的结果提交名单不包含这份快照。
 
-要更新快照，在能打开竞彩网的机器上运行 `python -m src.data.public_sporttery --write-snapshot`，再提交 `data/public/jingcai_calculator.json`。也可以手动触发 `refresh-jingcai-snapshot`。该工作流在托管 runner 上通常同样收到 HTTP 567，这时不写文件、不提交，退出码为 0。
+要更新快照，在能打开竞彩网的机器上运行 `python scripts/refresh_jingcai_snapshot.py --commit --push`。脚本和 `refresh-jingcai-snapshot` 都调用 `write_snapshot`：校验在售 JSON，写入 `fetched_at`（UTC 与北京时间）、`source_url` 和 `sha256`。该工作流在托管 runner 上通常同样收到 HTTP 567，这时不写文件、不提交，退出码为 0。手工赛程和赔率放在 `data/manual/<日期>/`，说明见 `data/manual/README.md`。`DATA_SOURCE=manual` 只读这些文件；`auto` 只在更高优先级来源没有胜平负价格时才补上。
 
 客户端使用浏览器 User-Agent，超时 12 秒。只有超时和 HTTP 429/500/502/503/504 会再试一次，间隔 0.8 秒。HTTP 403/567 这类拒绝立即停止，避免对着拦截页反复请求。同日赛程、赔率、赛果缓存在 `data/cache/public/`，CSV 默认缓存 12 小时。联赛文件之间间隔 0.5 秒。这些缓存不进入 git。已提交快照在 `data/public/`。
 

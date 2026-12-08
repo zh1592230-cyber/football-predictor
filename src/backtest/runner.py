@@ -153,7 +153,6 @@ def evaluate_prediction(
         "hit_1x2": hit_1x2,
         "hit_score_top3": hit_score,
         "stakes": pred_item.get("stakes"),
-        "confidence": pred_item.get("prediction", {}).get("confidence"),
         "result_source": actual.get("source"),
         "model_version": model_version,
         "brier": None if model_scores is None else model_scores["brier"],

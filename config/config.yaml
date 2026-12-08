@@ -7,11 +7,18 @@ project:
   version: "0.9.8"
   timezone: "Asia/Shanghai"
 
-# auto | keys | public. 环境变量 DATA_SOURCE 优先于这里。
+# auto | keys | public | manual. 环境变量 DATA_SOURCE 优先于这里。
 # auto: 两项密钥都在时先走原采集。赔率鉴权失败、额度用尽或没有可用赔率时，
 # 同一次运行改用公开页，并在报告 odds_route 写明原因。keys 不回退。
+# auto 在密钥和公开页之后，再用 data/manual/<日期>/ 补上还没有的场次，优先级最低。
+# manual 只读手工文件，不访问网络。
 # 赛果只看 FOOTBALL_DATA_API_KEY。缺密钥则用公开页。
 data_source: auto
+
+# 手工 λ 调整的绝对值上限。超出部分截断，并写进报告的调整出处。
+# 不改模型参数文件。
+injury:
+  max_lambda_adjustment: 0.40
 
 api:
   # Credentials are not stored here. Collectors read:

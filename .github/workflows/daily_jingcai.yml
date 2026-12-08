@@ -45,7 +45,7 @@ on:
         type: boolean
         default: false
       source:
-        description: "数据源 auto、keys 或 public。定时任务忽略此项，按 auto 处理"
+        description: "数据源 auto、keys、public 或 manual。定时任务忽略此项，按 auto 处理"
         required: false
         default: "auto"
 
@@ -123,9 +123,9 @@ jobs:
             REQUESTED="auto"
           fi
           case "$REQUESTED" in
-            auto|keys|public) ;;
+            auto|keys|public|manual) ;;
             *)
-              echo "::error::source must be auto, keys, or public"
+              echo "::error::source must be auto, keys, public, or manual"
               exit 1
               ;;
           esac
@@ -141,6 +141,11 @@ jobs:
           if [ "$REQUESTED" = "public" ]; then
             echo "mode=public" >> "$GITHUB_OUTPUT"
             echo "data_source=public" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$REQUESTED" = "manual" ]; then
+            echo "mode=manual" >> "$GITHUB_OUTPUT"
+            echo "data_source=manual" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [ "$REQUESTED" = "keys" ]; then

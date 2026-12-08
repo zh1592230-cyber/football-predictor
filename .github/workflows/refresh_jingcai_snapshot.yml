@@ -31,7 +31,7 @@ jobs:
         id: fetch
         run: |
           set +e
-          python -m src.data.public_sporttery --write-snapshot
+          python scripts/refresh_jingcai_snapshot.py
           code=$?
           set -e
           if [ "$code" -ne 0 ]; then

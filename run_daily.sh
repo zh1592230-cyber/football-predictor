@@ -51,6 +51,9 @@ SOURCE_MODE="${DATA_SOURCE:-auto}"
 if [ "$OFFLINE" -eq 1 ]; then
   echo "==== $(date -Is) pipeline offline date=$DAY ===="
   python -m src.pipeline --date "$DAY" --offline 2>&1 | tee "data/logs/pipeline_${DAY}.log"
+elif [ "$SOURCE_MODE" = "manual" ]; then
+  echo "==== $(date -Is) pipeline manual date=$DAY ===="
+  DATA_SOURCE=manual python -m src.pipeline --date "$DAY" 2>&1 | tee "data/logs/pipeline_${DAY}.log"
 elif [ "$SOURCE_MODE" = "keys" ] && { [ -z "${THE_ODDS_API_KEY:-}" ] || [ -z "${FOOTBALL_DATA_API_KEY:-}" ]; }; then
   echo "Skipping live pipeline: THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset."
 elif [ "$SOURCE_MODE" = "public" ] || { [ "$SOURCE_MODE" = "auto" ] && { [ -z "${THE_ODDS_API_KEY:-}" ] || [ -z "${FOOTBALL_DATA_API_KEY:-}" ]; }; }; then
