@@ -395,9 +395,12 @@ class OddsQuotaTests(unittest.TestCase):
                 return _Resp({"matches": []}, {})
             if odds_mode == "invalid" and parsed.path == "/v4/sports":
                 _http_error(url, 401, "INVALID_KEY", "nope " + KEY, _headers("0", "0", "0"))
+            quota = _headers("0", "500", "0") if odds_mode == "no_events" else _headers("500", "0", "0")
             if parsed.path == "/v4/sports":
-                return _Resp(_sports({"soccer_epl": True}), _headers("500", "0", "0"))
+                return _Resp(_sports({"soccer_epl": True}), quota)
             if parsed.path.endswith("/events"):
+                if odds_mode == "no_events":
+                    return _Resp([], quota)
                 return _Resp(_events(), _headers("500", "0", "0"))
             if parsed.path.endswith("/odds"):
                 if odds_mode == "empty":
@@ -489,6 +492,39 @@ class OddsQuotaTests(unittest.TestCase):
         meta = json.loads(Path(self._tmp.name, "raw", DAY, "odds_meta.json").read_text(encoding="utf-8"))
         self.assertEqual(meta["unusable_reason"], "zero_odds")
         self.assertNotIn(KEY, json.dumps(meta))
+
+    def test_keys_mode_no_events_exits_cleanly(self) -> None:
+        report, log, paths, hosts, exc = self._run_pipeline("keys", "no_events")
+        self.assertIsNone(exc)
+        assert report is not None
+        self.assertEqual(report["status"], "no_events")
+        self.assertEqual(report["data_source"], "keys")
+        self.assertEqual(report["predictions_count"], 0)
+        self.assertFalse(report["odds_route"]["fallback"])
+        self.assertEqual(report["odds_route"]["used"], "the-odds-api")
+        self.assertEqual(self.public_calls, 0)
+        self.assertNotIn("api.football-data.org", hosts)
+        self.assertFalse(any(path.endswith("/odds") for path in paths))
+        self.assertIn("no_events", log)
+        self.assertIn("Clean exit", log)
+        self.assertIn("does not fall back", log)
+        self.assertIn("remaining=0", log)
+        self.assertIn("used=500", log)
+        self.assertNotIn("公开来源", log)
+        self.assertFalse((Path(self._tmp.name) / "reports" / f"report_{DAY}.json").is_file())
+        self.assertNotIn(KEY, log)
+        self.assertNotIn(KEY, json.dumps(report))
+
+    def test_auto_no_events_still_falls_back_to_public(self) -> None:
+        report, log, _paths, hosts, exc = self._run_pipeline("auto", "no_events")
+        self.assertIsNone(exc)
+        assert report is not None
+        self.assertEqual(report["odds_route"]["reason"], "no_events")
+        self.assertTrue(report["odds_route"]["fallback"])
+        self.assertEqual(report["data_source"], "public")
+        self.assertGreater(self.public_calls, 0)
+        self.assertNotIn("api.football-data.org", hosts)
+        self.assertIn("公开来源", log)
 
     def test_keys_mode_invalid_key_does_not_fall_back(self) -> None:
         report, _log, paths, hosts, exc = self._run_pipeline("keys", "invalid")

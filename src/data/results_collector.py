@@ -261,10 +261,7 @@ def _attach_fixture_ids(date_str: str, records: list[dict[str, Any]]) -> None:
                 break
 
 
-def _api_records(date_str: str) -> list[dict[str, Any]]:
-    from src.data.fixture_collector import FixtureCollector
-
-    matches = FixtureCollector().get_matches(date_str, date_str, status="FINISHED") or []
+def _records_from_api_matches(matches: list[Any]) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     for match in matches:
         if not isinstance(match, dict):
@@ -300,26 +297,109 @@ def _api_records(date_str: str) -> list[dict[str, Any]]:
     return records
 
 
-def collect_results(date_str: str, *, network: bool = True) -> dict[str, Any]:
+def _api_records(date_str: str) -> list[dict[str, Any]]:
+    from src.data.fixture_collector import FixtureCollector
+
+    matches = FixtureCollector().get_matches(date_str, date_str, status="FINISHED")
+    return _records_from_api_matches(matches)
+
+
+def load_finished_matches(dates: list[str]) -> dict[str, Any]:
+    """Fetch finished matches for every date with as few requests as possible.
+
+    A 7-day lookback is one ``/v4/matches`` call (``dateTo`` exclusive, so the
+    window is ``dateFrom=first&dateTo=last+1``). Spans longer than the free
+    plan's 10-day cap are chunked. Days that share a failed chunk record that
+    error instead of being reported as fetched.
+
+    Returns ``skipped`` when this run should not call football-data.org.
+    """
+    from src.data.fixture_collector import FixtureCollector, FixtureHttpError, inclusive_chunks
+    from src.data.source_select import resolve_results_source
+
+    ordered = sorted({validate_date(day) for day in dates})
+    if resolve_results_source() != "keys" or not api_key_present() or not ordered:
+        return {"skipped": True, "by_day": {}, "errors": {}}
+    by_day: dict[str, list[Any]] = {day: [] for day in ordered}
+    errors: dict[str, Exception] = {}
+    wanted = set(ordered)
+    collector = FixtureCollector()
+    for start, end in inclusive_chunks(ordered[0], ordered[-1]):
+        covered = [day for day in ordered if start <= day <= end]
+        try:
+            matches = collector.get_matches(start, end, status="FINISHED")
+        except FixtureHttpError as exc:
+            for day in covered:
+                errors[day] = exc
+            continue
+        except Exception as exc:
+            for day in covered:
+                errors[day] = exc
+            continue
+        for match in matches:
+            if not isinstance(match, dict):
+                continue
+            day = str(match.get("utcDate") or "")[:10]
+            if day in wanted and day not in errors:
+                by_day[day].append(match)
+    return {"skipped": False, "by_day": by_day, "errors": errors}
+
+
+def _failure_fields(error: Exception) -> tuple[str, int | None, str | None]:
+    from src.data.fixture_collector import FixtureHttpError
+
+    if isinstance(error, FixtureHttpError) and error.http_status is not None:
+        return "error", error.http_status, error.message
+    if isinstance(error, FixtureHttpError):
+        return "unavailable", None, error.message
+    return "unavailable", None, str(error)
+
+
+def collect_results(
+    date_str: str,
+    *,
+    network: bool = True,
+    finished_matches: list[Any] | None = None,
+    fetch_error: Exception | None = None,
+) -> dict[str, Any]:
     """Ingest local overrides and, when requested and configured, official finals."""
     date_str = validate_date(date_str)
     existing = load_results(date_str)["matches"]
     incoming = _override_records(date_str)
     _attach_fixture_ids(date_str, incoming)
     api_status = "not_requested"
+    http_status: int | None = None
+    error_message: str | None = None
     if network:
+        from src.data.fixture_collector import FixtureHttpError
         from src.data.source_select import resolve_results_source
 
         source = resolve_results_source()
         if source == "keys":
             if not api_key_present():
                 api_status = "skipped_missing_key"
+            elif fetch_error is not None:
+                api_status, http_status, error_message = _failure_fields(fetch_error)
+                print(
+                    f"[results] football-data.org {api_status} for {date_str}: "
+                    f"HTTP {http_status}: {error_message}"
+                )
+            elif finished_matches is not None:
+                incoming.extend(_records_from_api_matches(finished_matches))
+                api_status = "fetched"
             else:
                 try:
                     incoming.extend(_api_records(date_str))
                     api_status = "fetched"
+                except FixtureHttpError as error:
+                    api_status, http_status, error_message = _failure_fields(error)
+                    print(
+                        f"[results] football-data.org {api_status} for {date_str}: "
+                        f"HTTP {http_status}: {error_message}"
+                    )
                 except Exception as error:
                     api_status = "unavailable"
+                    error_message = str(error)
                     print(f"[results] football-data.org fetch failed for {date_str}: {error}")
         else:
             try:
@@ -335,6 +415,8 @@ def collect_results(date_str: str, *, network: bool = True) -> dict[str, Any]:
     return {
         "date": date_str,
         "api_status": api_status,
+        "http_status": http_status,
+        "error": error_message,
         "path": path,
         "match_count": len(merged),
         "final_count": sum(1 for item in merged if is_final(item)),
