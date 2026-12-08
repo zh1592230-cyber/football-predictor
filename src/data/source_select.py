@@ -8,6 +8,10 @@ optional ``data_source`` field in ``config/config.yaml`` is used.
 present. The pre-match slate needs both ``THE_ODDS_API_KEY`` and
 ``FOOTBALL_DATA_API_KEY``. Final scores need only ``FOOTBALL_DATA_API_KEY``.
 A missing key selects the public source for that job.
+
+When both keys are set, ``resolve_pipeline_source`` still returns ``keys``.
+If that odds call then fails auth, runs out of credits, or returns no
+usable prices, ``auto`` falls back inside the pipeline. ``keys`` does not.
 """
 
 from __future__ import annotations

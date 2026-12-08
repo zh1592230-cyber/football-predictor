@@ -30,10 +30,10 @@ from src.daily_slot import current_run_started_at, keep_existing_run, parse_run_
 from src.data.fixture_collector import FixtureCollector
 from src.data.form_collector import FormCollector
 from src.data.injury_collector import InjuryCollector
-from src.data.odds_collector import OddsCollector
+from src.data.odds_collector import OddsCollector, OddsSourceError
 from src.data.public_http import PublicSourceError
 from src.data.sentiment_collector import SentimentCollector
-from src.data.source_select import resolve_pipeline_source
+from src.data.source_select import configured_data_source, resolve_pipeline_source
 from src.model.dixon_coles import match_rates
 from src.notify.pusher import ReportPusher
 from src.predict import load_settings, predict
@@ -405,6 +405,36 @@ def _align_odds(home_name: str, away_name: str, home_short: str, away_short: str
     return matched, reason
 
 
+def _odds_quota_for_report(meta: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Compact quota block for the saved report. Omits per-call bodies."""
+    if not isinstance(meta, dict):
+        return None
+    quota = meta.get("quota") if isinstance(meta.get("quota"), dict) else {}
+    return {
+        "requests_remaining": quota.get("requests_remaining"),
+        "requests_used": quota.get("requests_used"),
+        "requests_last": quota.get("requests_last"),
+        "regions": meta.get("regions"),
+        "markets": meta.get("markets"),
+        "credits_per_odds_call": meta.get("credits_per_odds_call"),
+        "odds_calls": meta.get("odds_calls"),
+        "configured_sports": meta.get("configured_sports"),
+        "skipped_inactive": meta.get("skipped_inactive") or [],
+        "skipped_no_events": meta.get("skipped_no_events") or [],
+        "stopped_reason": meta.get("stopped_reason"),
+        "unusable_reason": meta.get("unusable_reason"),
+    }
+
+
+def _odds_route(used: str) -> Dict[str, Any]:
+    return {
+        "used": used,
+        "requested": used,
+        "fallback": False,
+        "reason": None,
+    }
+
+
 def run_pipeline(
     target_date: str | None = None,
     save_report: bool = True,
@@ -427,6 +457,13 @@ def run_pipeline(
     project_config = None if offline else load_project_config()
     pipeline_source = "offline" if offline else resolve_pipeline_source(project_config)
     print(f"数据来源: {pipeline_source}")
+    if offline:
+        odds_route = _odds_route("offline")
+    elif pipeline_source == "keys":
+        odds_route = _odds_route("the-odds-api")
+    else:
+        odds_route = _odds_route("sporttery.cn")
+    odds_quota_report = None
 
     public_error = None
     public_freshness = None
@@ -443,10 +480,7 @@ def run_pipeline(
             )
         print(f"  → offline fixtures: {fixtures.get('count', len(fixtures.get('matches', [])))} 场")
     elif pipeline_source == "keys":
-        fixture_col = FixtureCollector(project_config)
-        fixtures = fixture_col.collect_today(target_date)
-        fixture_path = fixture_col.save(fixtures, target_date)
-        print(f"  → {fixtures['count']} 场, 已保存 {fixture_path}")
+        print("  → 密钥路径先确认 The Odds API，可用后再请求 football-data.org")
     else:
         fixtures, odds_data, public_error, public_freshness, history_meta, elo_table, public_meta = _collect_public(
             target_date, project_config
@@ -462,15 +496,57 @@ def run_pipeline(
         print(f"  → offline odds: {len(odds_data.get('matches', []))} 场")
     elif pipeline_source == "keys":
         odds_col = OddsCollector(project_config)
-        odds_data = odds_col.collect_today_major()
-        odds_path = odds_col.save(odds_data, target_date)
-        print(f"  → {len(odds_data['matches'])} 场赔率, 已保存 {odds_path}")
-        snap_path = odds_col.record_snapshot(odds_data, target_date, tag="prematch")
-        print(f"  → 赔率快照已记录: {snap_path}")
+        odds_data = odds_col.collect_today_major(target_date=target_date)
+        meta_path = odds_col.save_meta(odds_data, target_date)
+        print(f"  → 赔率额度已保存 {meta_path}")
+        meta = odds_data.get("meta") if isinstance(odds_data.get("meta"), dict) else {}
+        odds_quota_report = _odds_quota_for_report(meta)
+        usable = bool(odds_data.get("matches"))
+        reason = meta.get("unusable_reason") or "zero_odds"
+        if not usable and configured_data_source(project_config) == "auto":
+            print(f"[pipeline] 密钥路径没有可用赔率（{reason}），auto 改用公开来源")
+            odds_route = {
+                "used": "sporttery.cn",
+                "requested": "the-odds-api",
+                "fallback": True,
+                "reason": reason,
+            }
+            pipeline_source = "public"
+            (
+                fixtures,
+                odds_data,
+                public_error,
+                public_freshness,
+                history_meta,
+                elo_table,
+                public_meta,
+            ) = _collect_public(target_date, project_config)
+        elif not usable:
+            odds_path = odds_col.save(odds_data, target_date)
+            print(f"  → {len(odds_data.get('matches', []))} 场赔率, 已保存 {odds_path}")
+            raise OddsSourceError(
+                "The Odds API returned no usable odds "
+                f"({reason}). DATA_SOURCE=keys does not fall back to public sources."
+            )
+        else:
+            fixture_col = FixtureCollector(project_config)
+            fixtures = fixture_col.collect_today(target_date)
+            fixture_path = fixture_col.save(fixtures, target_date)
+            print(f"  → {fixtures['count']} 场, 已保存 {fixture_path}")
+            odds_path = odds_col.save(odds_data, target_date)
+            print(f"  → {len(odds_data['matches'])} 场赔率, 已保存 {odds_path}")
+            snap_path = odds_col.record_snapshot(odds_data, target_date, tag="prematch")
+            print(f"  → 赔率快照已记录: {snap_path}")
     elif public_error:
         print(f"  → 公开赔率未采集: {public_error}")
     else:
         print(f"  → {len(odds_data.get('matches', []))} 场公开 SP, freshness={public_freshness}")
+
+    if odds_route.get("fallback"):
+        if public_error:
+            print(f"  → 公开赔率未采集: {public_error}")
+        else:
+            print(f"  → {len(odds_data.get('matches', []))} 场公开 SP, freshness={public_freshness}")
 
     print("\n[3/5] 战绩 + 伤停采集 + 模型预测...")
     form_col = FormCollector(project_config) if pipeline_source == "keys" else None
@@ -637,6 +713,9 @@ def run_pipeline(
 
     print("\n[4/5] 生成报告...")
     started = current_run_started_at()
+    sources = _source_block(pipeline_source, history_meta, public_freshness, public_meta)
+    if odds_quota_report is not None:
+        sources["odds_quota"] = odds_quota_report
     report = {
         "date": target_date,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -649,7 +728,8 @@ def run_pipeline(
         "pipeline_version": PIPELINE_VERSION,
         "offline": offline,
         "data_source": pipeline_source,
-        "sources": _source_block(pipeline_source, history_meta, public_freshness, public_meta),
+        "odds_route": odds_route,
+        "sources": sources,
         "status": "skipped_public_unavailable" if public_error else "completed",
         "fixtures_count": fixtures.get("count", len(fixtures.get("matches", []))),
         "max_fixtures": fixture_limit,
@@ -712,6 +792,22 @@ def run_pipeline(
                 )
             elif public_error:
                 handle.write("公开来源未读到，且没有未过期的竞彩快照，本份报告没有新的概率。\n\n")
+            route = report.get("odds_route") or {}
+            if route.get("fallback"):
+                handle.write(
+                    f"赔率实际使用 `{route.get('used')}`。"
+                    f"原计划 `{route.get('requested')}`，原因 `{route.get('reason')}`。\n\n"
+                )
+            elif route.get("used"):
+                handle.write(f"赔率实际使用 `{route.get('used')}`。\n\n")
+            quota = sources.get("odds_quota") or {}
+            if quota.get("requests_remaining") is not None or quota.get("requests_used") is not None:
+                handle.write(
+                    "The Odds API 额度: "
+                    f"remaining={quota.get('requests_remaining')} "
+                    f"used={quota.get('requests_used')} "
+                    f"last={quota.get('requests_last')}\n\n"
+                )
             handle.write(f"共分析 **{len(predictions)}** 场\n\n")
             if skipped_fixtures:
                 handle.write(f"未写入概率 **{len(skipped_fixtures)}** 场\n\n")

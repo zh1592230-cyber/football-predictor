@@ -90,9 +90,12 @@ demo 只在 `workflow_dispatch` 的输入里赋值，cron 到不了那个分支�
 
 - **schedule**，且 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 为空：`DATA_SOURCE=public`，读取竞彩网在售赛程/SP 和 football-data.co.uk 历史 CSV。公开页不可达时 exit 0。`results` 仍刷新赛果和回测，并在内容有变化时提交回当前分支。
 - **workflow_dispatch**，勾选 offline：运行 `python -m src.pipeline --offline`。
-- **workflow_dispatch**，source 为 `auto` 或留空，且密钥齐全：实时采集并使用 v0.9.8 模型。
+- **workflow_dispatch**，source 为 `auto` 或留空，且密钥齐全：`DATA_SOURCE=auto`，使用 v0.9.8。若 The Odds API 鉴权失败、额度用尽或没有可用赔率，同一次运行改用公开来源，报告 `odds_route.fallback=true` 并写明 `reason`。公开来源不可达时 exit 0。
 - **workflow_dispatch**，source 为 `auto`、`public`，或定时任务，且密钥缺失：公开来源。不可达则 exit 0。
+- **workflow_dispatch**，source 为 `keys` 且密钥齐全：`DATA_SOURCE=keys`。赔率不可用时不改走公开来源，分析步骤失败，便于确认密钥。
 - **workflow_dispatch**，source 为 `keys` 且密钥缺失：exit 1，便于手动排查。`results` 仍会跑完并保存有变化的赛果刷新。
+
+密钥路径的默认额度是 `regions=eu`、`markets=h2h,totals`、8 个联赛（含英冠，不含日职）。忙日 16 分，按每天 1 次、30 天约 480，低于免费 500。响应头 `x-requests-remaining` / `x-requests-used` / `x-requests-last` 写在当次 `data/raw/<date>/odds_meta.json` 和报告 `sources.odds_quota`。见 README 的额度一节。
 
 ### 公开来源与请求节制
 
