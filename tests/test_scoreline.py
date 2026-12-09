@@ -15,6 +15,7 @@ from src.backtest.scoreline import (
     select_configuration,
     top_score_keys,
 )
+from src.backtest.scoreline_study import _closing_row, _top_parts
 from src.backtest.walkforward import walk_forward
 from src.data.public_sporttery import CALCULATOR_URL, map_calculator
 from src.predict import (
@@ -218,6 +219,42 @@ class ScorelineMetricTests(unittest.TestCase):
         over = matrix_over_probability(score_matrix(1.2, 1.0, -0.105))
         self.assertGreater(over, 0.0)
         self.assertLess(over, 1.0)
+
+
+class ForwardJoinTests(unittest.TestCase):
+    def test_top_parts_accept_pairs_and_score_objects(self) -> None:
+        self.assertEqual(_top_parts(["1-1", 0.149]), ("1-1", 0.149))
+        self.assertEqual(_top_parts({"score": "2-1", "probability": 0.12}), ("2-1", 0.12))
+        self.assertEqual(_top_parts({"score": "0-0"}), ("0-0", None))
+
+    def test_closing_join_crosses_a_month_boundary(self) -> None:
+        history = [
+            {
+                "date": "2026-02-28",
+                "home": "Arsenal",
+                "away": "Chelsea",
+                "closing_totals_odds": {"over": 1.8, "under": 2.0},
+            },
+            {
+                "date": "2026-03-04",
+                "home": "Arsenal",
+                "away": "Chelsea",
+                "closing_totals_odds": {"over": 2.4, "under": 1.55},
+            },
+        ]
+        joined = _closing_row(
+            {"match": "Arsenal vs Chelsea", "utcDate": "2026-03-01T15:00:00Z"},
+            history,
+        )
+        self.assertIsNotNone(joined)
+        assert joined is not None
+        self.assertEqual(joined["date"], "2026-02-28")
+        self.assertIsNone(
+            _closing_row(
+                {"match": "Arsenal vs Chelsea", "utcDate": "2026-03-08T15:00:00Z"},
+                history,
+            )
+        )
 
 
 if __name__ == "__main__":

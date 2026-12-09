@@ -218,12 +218,30 @@ def _goals(actual: dict[str, Any]) -> tuple[int, int] | None:
     return home_goals, away_goals
 
 
-def _day_number(value: str) -> int | None:
+def _parse_day(value: Any) -> date | None:
+    text = str(value or "")[:10]
     try:
-        year, month, day = (int(part) for part in str(value)[:10].split("-"))
-        return year * 372 + month * 31 + day
-    except (TypeError, ValueError):
+        return date.fromisoformat(text)
+    except ValueError:
         return None
+
+
+def _top_parts(entry: Any) -> tuple[str, float | None]:
+    """Label and probability from a list pair or a ``{"score", "probability"}`` object."""
+    label = ""
+    raw: Any = None
+    if isinstance(entry, dict):
+        label = str(entry.get("score") or "")
+        raw = entry.get("probability", entry.get("prob"))
+    elif isinstance(entry, (list, tuple)) and entry:
+        label = str(entry[0])
+        raw = entry[1] if len(entry) > 1 else None
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return label, None
+    number = float(raw)
+    if number != number:
+        return label, None
+    return label, number
 
 
 def _closing_row(item: dict[str, Any], history_rows: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -233,13 +251,13 @@ def _closing_row(item: dict[str, Any], history_rows: list[dict[str, Any]]) -> di
     home, _, away = str(item.get("match") or "").partition(" vs ")
     if not home or not away:
         return None
-    kick = _day_number(str(item.get("utcDate") or ""))
+    kick = _parse_day(item.get("utcDate"))
     best: tuple[int, dict[str, Any]] | None = None
     for row in history_rows:
         if not teams_match(home, str(row.get("home") or "")) or not teams_match(away, str(row.get("away") or "")):
             continue
-        played = _day_number(str(row.get("date") or ""))
-        distance = 99 if kick is None or played is None else abs(played - kick)
+        played = _parse_day(row.get("date"))
+        distance = 99 if kick is None or played is None else abs((played - kick).days)
         if distance > 2:
             continue
         if best is None or distance < best[0]:
@@ -277,7 +295,6 @@ def score_forward_samples(
     walk-forward. Dixon-Coles rates still come from the frozen params file.
     """
     from src.backtest.scoreline import ScorelineBatch, market_over_probability, matrix_from_labels
-    from src.model.dixon_coles import match_rates_for_clubs
 
     batch = ScorelineBatch(SCORELINE_VARIANTS)
     compared = 0
@@ -338,12 +355,8 @@ def score_forward_samples(
             batch.add_naive(empirical_forecast(before), home_goals, away_goals)
             stored_top = (item.get("prediction") or {}).get("top_scores") or []
             actual_label = f"{home_goals}-{away_goals}"
-            labels = []
-            for entry in stored_top:
-                if isinstance(entry, (list, tuple)) and entry:
-                    labels.append(str(entry[0]))
-                elif isinstance(entry, dict) and entry.get("score"):
-                    labels.append(str(entry["score"]))
+            labels = [_top_parts(entry)[0] for entry in stored_top]
+            labels = [label for label in labels if label]
             if labels and labels[0] == actual_label:
                 issued_top1 += 1
             if actual_label in labels[:3]:
@@ -355,9 +368,13 @@ def score_forward_samples(
                 matrix = matrix_from_labels(result["intermediate"]["matrix"])
                 batch.add_model(name, result["outcomes"], matrix, home_goals, away_goals)
             current = _replay(replay_item, variant_settings["v098"], params)
-            if stored_top and current.get("top_scores") and str(stored_top[0][0]) == str(current["top_scores"][0][0]):
+            stored_label, stored_prob = _top_parts(stored_top[0]) if stored_top else ("", None)
+            replay_top = current.get("top_scores") or []
+            replay_label, replay_prob = _top_parts(replay_top[0]) if replay_top else ("", None)
+            if stored_label and stored_label == replay_label:
                 compared += 1
-                max_gap = max(max_gap, abs(float(stored_top[0][1]) - float(current["top_scores"][0][1])))
+                if stored_prob is not None and replay_prob is not None:
+                    max_gap = max(max_gap, abs(stored_prob - replay_prob))
     return {
         "metrics": batch.summary(),
         "n_matches": used,
