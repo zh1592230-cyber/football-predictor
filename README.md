@@ -77,7 +77,7 @@ python -m src.backtest.walkforward
 
 ## 无密钥公开来源
 
-`DATA_SOURCE=auto` 时，两项密钥都在就先走 The Odds API 与 football-data.org。若赔率鉴权失败、额度用尽，或所有请求的联赛都没有可用赔率，同一次运行改读公开来源，日志写明原因，报告 `odds_route` 记录实际来源（`used`）、原计划（`requested`）、`fallback` 和 `reason`。缺任何一项密钥时，不先打 The Odds API，赛前赛程和胜平负 SP 直接改读中国体育彩票竞彩网公开给浏览器的 JSON（`webapi.sporttery.cn` 的在售计算器）。历史赛果和收盘赔率改读 football-data.co.uk 的免费 CSV，供 Elo 和 Dixon–Coles 的 rho 估计。公开模式下的近期战绩也用这些已经踢完的比分：近 5 场、最旧的一场在字符串左边，沿用原来的 λ 权重（胜 ×1.04、负 ×0.96，限制在 0.85–1.15）。报告战绩来源写 `football-data.co.uk`。CSV 里没有的球队保持缺失，不编造战绩。日终比分在没有 `FOOTBALL_DATA_API_KEY` 时改读竞彩网已公布赛果。
+`DATA_SOURCE=auto` 时，两项密钥都在就先走 The Odds API 与 football-data.org。若赔率鉴权失败、额度用尽，或所有请求的联赛都没有可用赔率，同一次运行改读公开来源，日志写明原因，报告 `odds_route` 记录实际来源（`used`）、原计划（`requested`）、`fallback` 和 `reason`。缺任何一项密钥时，不先打 The Odds API，赛前赛程和胜平负 SP 直接改读中国体育彩票竞彩网公开给浏览器的 JSON（`webapi.sporttery.cn` 的在售计算器）。历史赛果和收盘赔率改读 football-data.co.uk 的免费 CSV，供 Elo 和 Dixon–Coles 的 rho 估计。公开模式下的近期战绩也用这些已经踢完的比分：近 5 场、最旧的一场在字符串左边，窗口停在开球的 UTC 日期之前；同一对阵在 UTC 前一天的记录也丢掉，避免把欧洲深夜或美洲当晚的本场比分算进去。权重仍是原来的 λ 权重（胜 ×1.04、负 ×0.96，限制在 0.85–1.15）。报告战绩来源写 `football-data.co.uk`。CSV 里没有的球队保持缺失，不编造战绩。日终比分在没有 `FOOTBALL_DATA_API_KEY` 时改读竞彩网已公布赛果。
 
 `DATA_SOURCE=keys` 只走原来的密钥路径，赔率不可用时不改走公开页，进程以非零状态结束并写明原因（不含密钥）。`DATA_SOURCE=public` 即使密钥存在也只用公开页。
 

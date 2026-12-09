@@ -544,7 +544,8 @@ def recent_form(
     """Last finished matches for one club, oldest of that window first.
 
     ``before`` is an exclusive ISO date. Rows on that day or later are left
-    out, so a pre-match report does not use the match itself or a later score.
+    out. Callers pass the kickoff's UTC date, not the next Beijing date, so a
+    local-dated row for the match itself stays out.
     The string matches FormCollector: ``W`` / ``D`` / ``L``, at most ``limit``
     results, oldest first. A club with no earlier scored row returns an empty
     string. Unknown names are not filled in.

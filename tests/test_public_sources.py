@@ -624,6 +624,32 @@ class PublicSourceTests(unittest.TestCase):
         self.assertEqual(recent_form(rows, "博德闪耀", before="2026-12-10")["played"], 0)
         self.assertEqual(recent_form(rows, "Southampton", before="2026-12-01")["form_string"], "WWD")
 
+    def test_form_cutoff_leaves_out_the_match_on_its_local_date(self) -> None:
+        from src.pipeline import _public_form
+
+        rows = [
+            {"date": "2026-12-05", "home": "Southampton", "away": "QPR", "home_goals": 1, "away_goals": 0},
+            {"date": "2026-12-08", "home": "Preston", "away": "Southampton", "home_goals": 0, "away_goals": 0},
+            {"date": "2026-12-09", "home": "Southampton", "away": "Burnley", "home_goals": 5, "away_goals": 0},
+            {"date": "2026-12-09", "home": "Wolves", "away": "Southampton", "home_goals": 0, "away_goals": 1},
+            {"date": "2026-12-08", "home": "Toluca", "away": "Atlas", "home_goals": 2, "away_goals": 1},
+            {"date": "2026-12-09", "home": "Palmeiras", "away": "Toluca", "home_goals": 3, "away_goals": 0},
+            {"date": "2026-11-20", "home": "Palmeiras", "away": "Toluca", "home_goals": 1, "away_goals": 1},
+        ]
+        # 2026-12-09 20:00Z is 2026-12-10 04:00 in Beijing. The CSV date is still Dec 9.
+        europe = _public_form(
+            rows, "南安普敦", "南安普敦", "伯恩利", "伯恩利", "2026-12-09T20:00:00Z", "2026-12-09"
+        )
+        self.assertEqual(europe["home"]["form_string"], "WD")
+        self.assertNotIn("5-0", [item["score"] for item in europe["home"]["recent"]])
+        # 2026-12-10 03:00Z is still 2026-12-09 evening in Mexico. That pairing is this match.
+        americas = _public_form(
+            rows, "帕尔梅拉斯", "帕梅拉斯", "托卢卡", "托卢卡", "2026-12-10T03:00:00Z", "2026-12-10"
+        )
+        self.assertEqual(americas["home"]["form_string"], "D")
+        self.assertEqual(americas["away"]["form_string"], "DW")
+        self.assertNotIn("3-0", [item["score"] for item in americas["home"]["recent"] + americas["away"]["recent"]])
+
     def test_public_form_changes_lambda_and_missing_had_is_not_scored(self) -> None:
         document = json.loads((ROOT / "data" / "public" / "jingcai_calculator.json").read_text(encoding="utf-8"))
         save_json(
@@ -671,13 +697,13 @@ class PublicSourceTests(unittest.TestCase):
         self.assertEqual(report9["sources"]["history"], "football-data.co.uk")
         by_match = {item["match"]: item for item in report9["predictions"]}
         southampton = by_match["南安普敦 vs 伯恩利"]
-        self.assertEqual(southampton["form"]["home"], "WDW")
+        self.assertEqual(southampton["form"]["home"], "WD")
         self.assertEqual(southampton["form"]["away"], "L")
         self.assertEqual(southampton["form"]["source"], "football-data.co.uk")
         self.assertTrue(southampton["data_coverage"]["form_present"])
         self.assertTrue(southampton["data_coverage"]["history_present"])
         self.assertEqual(southampton["elo"]["blend"], "applied")
-        expected = estimate_lambda(southampton["market_probs"], "WDW", "L")
+        expected = estimate_lambda(southampton["market_probs"], "WD", "L")
         self.assertEqual((southampton["lambda"]["home"], southampton["lambda"]["away"]), expected)
         bare = estimate_lambda(southampton["market_probs"], "", "")
         self.assertNotEqual(expected, bare)

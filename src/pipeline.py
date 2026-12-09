@@ -303,10 +303,12 @@ def _empty_form() -> Dict[str, Any]:
 
 
 def _form_before(utc_date: str | None, target_date: str) -> str:
-    """Exclusive cutoff: the kickoff's Beijing calendar date.
+    """Exclusive cutoff: the kickoff's UTC calendar date.
 
-    Historical CSV dates are local match dates. Rows on the kickoff's Beijing
-    day are left out. A missing kickoff uses the sales day.
+    football-data.co.uk stores the league's local date. A European evening
+    kickoff is still that local day in UTC, and already the next day in
+    Beijing. Cutting on the Beijing date would keep the match's own row.
+    A missing kickoff uses the sales day.
     """
     text = (utc_date or "").strip()
     if text:
@@ -317,8 +319,39 @@ def _form_before(utc_date: str | None, target_date: str) -> str:
         if parsed is not None:
             if parsed.tzinfo is None:
                 parsed = parsed.replace(tzinfo=timezone.utc)
-            return parsed.astimezone(timezone(timedelta(hours=8))).date().isoformat()
+            return parsed.astimezone(timezone.utc).date().isoformat()
     return target_date
+
+
+def _without_this_fixture(rows: list, home_names: list[str], away_names: list[str], utc_day: str) -> list:
+    """Drop this pairing on the local day before the UTC date.
+
+    An Americas evening kickoff is dated the previous calendar day in the
+    CSV. Older meetings of the same clubs stay in the form.
+    """
+    try:
+        earliest = (datetime.fromisoformat(utc_day).date() - timedelta(days=1)).isoformat()
+    except ValueError:
+        return list(rows)
+    homes = [name for name in home_names if name]
+    aways = [name for name in away_names if name]
+    kept = []
+    for row in rows:
+        if not isinstance(row, dict):
+            kept.append(row)
+            continue
+        day = str(row.get("date") or "")
+        if len(day) != 10 or day < earliest:
+            kept.append(row)
+            continue
+        home = str(row.get("home") or "")
+        away = str(row.get("away") or "")
+        home_hit = any(teams_match(name, side) for name in homes for side in (home, away) if side)
+        away_hit = any(teams_match(name, side) for name in aways for side in (home, away) if side)
+        if home_hit and away_hit:
+            continue
+        kept.append(row)
+    return kept
 
 
 def _recent_side(rows: list, name: str, short: str, before: str) -> Dict[str, Any]:
@@ -341,8 +374,9 @@ def _public_form(
 ) -> Dict[str, Any]:
     """Recent W/D/L from football-data.co.uk rows. Clubs with no row stay blank."""
     before = _form_before(utc_date, target_date)
-    home = _recent_side(rows, home_name, home_short, before)
-    away = _recent_side(rows, away_name, away_short, before)
+    usable = _without_this_fixture(rows, [home_name, home_short], [away_name, away_short], before)
+    home = _recent_side(usable, home_name, home_short, before)
+    away = _recent_side(usable, away_name, away_short, before)
     present = bool(home["form_string"] or away["form_string"])
     return {
         "home": {"form_string": home["form_string"], "recent": home["recent"]},
