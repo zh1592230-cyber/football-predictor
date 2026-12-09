@@ -241,6 +241,16 @@ MORE_ALIASES: dict[str, list[str]] = {
     "Gwangju FC": ["Gwangju FC", "光州FC"],
     "Incheon United": ["Incheon United", "仁川联"],
     "Daejeon Hana Citizen": ["Daejeon Hana Citizen", "大田市民"],
+    # Turkey T1, Belgium B1, Austria new/AUT.csv, Norway new/NOR.csv,
+    # Poland new/POL.csv. Spellings are the football-data.co.uk cells.
+    "LASK": ["LASK", "LASK Linz", "LASK林茨"],
+    "Fenerbahce": ["Fenerbahce", "Fenerbahçe", "费内巴切"],
+    "Besiktas": ["Besiktas", "Beşiktaş", "贝西克塔斯", "贝西克塔"],
+    "Bodo/Glimt": ["Bodo/Glimt", "Bodø/Glimt", "Bodo Glimt", "博德闪耀"],
+    "Anderlecht": ["Anderlecht", "安德莱赫特", "安德莱"],
+    "St. Gilloise": ["St. Gilloise", "Union Saint-Gilloise", "Union SG", "圣吉尔联合", "圣吉联合"],
+    "Sturm Graz": ["Sturm Graz", "格拉茨风暴", "格风暴"],
+    "Jagiellonia": ["Jagiellonia", "Jagiellonia Bialystok", "比亚韦斯托克", "比亚韦"],
 }
 
 
@@ -497,4 +507,17 @@ CN_PAIRS: tuple[tuple[str, str], ...] = (
     ("光州FC", "Gwangju FC"),
     ("仁川联", "Incheon United"),
     ("大田市民", "Daejeon Hana Citizen"),
+    ("LASK林茨", "LASK"),
+    ("费内巴切", "Fenerbahce"),
+    ("博德闪耀", "Bodo/Glimt"),
+    ("贝西克塔斯", "Besiktas"),
+    ("贝西克塔", "Besiktas"),
+    ("安德莱赫特", "Anderlecht"),
+    ("安德莱", "Anderlecht"),
+    ("圣吉尔联合", "St. Gilloise"),
+    ("圣吉联合", "St. Gilloise"),
+    ("格拉茨风暴", "Sturm Graz"),
+    ("格风暴", "Sturm Graz"),
+    ("比亚韦斯托克", "Jagiellonia"),
+    ("比亚韦", "Jagiellonia"),
 )

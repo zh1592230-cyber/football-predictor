@@ -421,7 +421,20 @@ class PublicSourceTests(unittest.TestCase):
         self.assertEqual(csv_url("JPN", "2627"), "https://www.football-data.co.uk/new/JPN.csv")
         self.assertEqual(csv_url("E0", "2627"), "https://www.football-data.co.uk/mmz4281/2627/E0.csv")
         self.assertIn(("J1", "JPN"), EXTRA_LEAGUES)
-        self.assertEqual([code for _league, code in LEAGUES], ["E0", "E1", "SP1", "I1", "D1", "F1", "N1", "P1"])
+        self.assertIn(("AUT", "AUT"), EXTRA_LEAGUES)
+        self.assertIn(("NOR", "NOR"), EXTRA_LEAGUES)
+        self.assertIn(("POL", "POL"), EXTRA_LEAGUES)
+        self.assertNotIn("CZE", {code for _league, code in EXTRA_LEAGUES})
+        self.assertEqual(
+            [code for _league, code in LEAGUES],
+            ["E0", "E1", "SP1", "I1", "D1", "F1", "N1", "P1", "T1", "B1", "G1"],
+        )
+        self.assertEqual(csv_url("T1", "2627"), "https://www.football-data.co.uk/mmz4281/2627/T1.csv")
+        self.assertEqual(csv_url("B1", "2627"), "https://www.football-data.co.uk/mmz4281/2627/B1.csv")
+        self.assertEqual(csv_url("G1", "2627"), "https://www.football-data.co.uk/mmz4281/2627/G1.csv")
+        self.assertEqual(csv_url("AUT", "2627"), "https://www.football-data.co.uk/new/AUT.csv")
+        self.assertEqual(csv_url("NOR", "2627"), "https://www.football-data.co.uk/new/NOR.csv")
+        self.assertEqual(csv_url("POL", "2627"), "https://www.football-data.co.uk/new/POL.csv")
 
     def test_default_history_requests_extra_files_without_dropping_main_ones(self) -> None:
         seen: list[str] = []
@@ -619,7 +632,10 @@ class PublicSourceTests(unittest.TestCase):
         self.assertEqual(found["recent"][0]["date"], "2026-11-08")
         self.assertNotIn("2026-12-10", {row["date"] for row in found["recent"]})
         self.assertEqual(recent_form(rows, "南安普敦", before="2026-12-10", limit=5)["played"], 5)
-        self.assertEqual(recent_form(rows, "LASK林茨", before="2026-12-10")["form_string"], "")
+        lask = recent_form(rows, "LASK林茨", before="2026-12-10")
+        self.assertEqual(lask["form_string"], "W")
+        self.assertEqual(lask["source"], "football-data.co.uk")
+        self.assertEqual(lask["recent"][0]["score"], "1-0")
         self.assertIsNone(recent_form(rows, "费内巴切", before="2026-12-10")["source"])
         self.assertEqual(recent_form(rows, "博德闪耀", before="2026-12-10")["played"], 0)
         self.assertEqual(recent_form(rows, "Southampton", before="2026-12-01")["form_string"], "WWD")
@@ -667,6 +683,12 @@ class PublicSourceTests(unittest.TestCase):
             {"date": "2026-11-28", "home": "Flamengo", "away": "Palmeiras", "home_goals": 1, "away_goals": 0},
             {"date": "2026-11-20", "home": "Toluca", "away": "Atlas", "home_goals": 1, "away_goals": 1},
             {"date": "2026-12-01", "home": "Lens", "away": "Lille", "home_goals": 1, "away_goals": 0},
+            {"date": "2026-12-01", "home": "LASK", "away": "Sturm Graz", "home_goals": 1, "away_goals": 0},
+            {"date": "2026-12-05", "home": "Salzburg", "away": "LASK", "home_goals": 1, "away_goals": 1},
+            {"date": "2026-12-09", "home": "LASK", "away": "Fenerbahce", "home_goals": 5, "away_goals": 0},
+            {"date": "2026-11-20", "home": "Fenerbahce", "away": "Besiktas", "home_goals": 2, "away_goals": 0},
+            {"date": "2026-12-01", "home": "Besiktas", "away": "Fenerbahce", "home_goals": 0, "away_goals": 1},
+            {"date": "2026-11-28", "home": "Bodo/Glimt", "away": "Brann", "home_goals": 3, "away_goals": 1},
         ]
 
         def history(**kwargs):
@@ -713,21 +735,23 @@ class PublicSourceTests(unittest.TestCase):
         self.assertEqual(palms["elo"]["blend"], "applied")
         self.assertEqual(palms["elo"]["source"], "football-data.co.uk")
         lask = by_match["LASK林茨 vs 费内巴切"]
-        self.assertEqual(lask["form"]["home"], "")
-        self.assertEqual(lask["form"]["away"], "")
+        self.assertEqual(lask["form"]["home"], "WD")
+        self.assertEqual(lask["form"]["away"], "WW")
         self.assertEqual(lask["form"]["source"], "football-data.co.uk")
-        self.assertFalse(lask["data_coverage"]["form_present"])
-        self.assertEqual(lask["elo"]["blend"], "skipped")
-        self.assertIsNone(lask["elo"]["home"])
-        self.assertIsNone(lask["elo"]["away"])
+        self.assertTrue(lask["data_coverage"]["form_present"])
+        self.assertTrue(lask["data_coverage"]["history_present"])
+        self.assertEqual(lask["elo"]["blend"], "applied")
+        self.assertEqual(lask["elo"]["source"], "football-data.co.uk")
+        self.assertIsNotNone(lask["elo"]["home"])
+        self.assertIsNotNone(lask["elo"]["away"])
         lens = by_match["朗斯 vs 博德闪耀"]
         self.assertEqual(lens["form"]["home"], "W")
-        self.assertEqual(lens["form"]["away"], "")
+        self.assertEqual(lens["form"]["away"], "W")
         self.assertTrue(lens["data_coverage"]["form_present"])
-        self.assertFalse(lens["data_coverage"]["history_present"])
-        self.assertEqual(lens["elo"]["blend"], "skipped")
+        self.assertTrue(lens["data_coverage"]["history_present"])
+        self.assertEqual(lens["elo"]["blend"], "applied")
         self.assertIsNotNone(lens["elo"]["home"])
-        self.assertIsNone(lens["elo"]["away"])
+        self.assertIsNotNone(lens["elo"]["away"])
 
         self.assertEqual(report10["fixtures_count"], 8)
         self.assertEqual(report10["predictions_count"], 7)
@@ -750,6 +774,99 @@ class PublicSourceTests(unittest.TestCase):
         self.assertIn("数据不足，不输出概率", tenth)
         self.assertIn("伯恩茅斯 vs 比尔森: no_odds", tenth)
         self.assertNotIn("## 伯恩茅斯 vs 比尔森", tenth)
+
+    def test_new_league_files_feed_elo_and_form_when_one_download_fails(self) -> None:
+        from src.pipeline import _public_form
+
+        turkey = (
+            "Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,AvgCH,AvgCD,AvgCA\n"
+            "T1,14/08/2026,19:00,Fenerbahce,Besiktas,2,1,1.80,3.40,4.50\n"
+            "T1,22/08/2026,19:00,Galatasaray,Fenerbahce,1,1,2.10,3.30,3.40\n"
+        )
+        belgium = (
+            "Div,Date,HomeTeam,AwayTeam,FTHG,FTAG\n"
+            "B1,29/11/2026,Anderlecht,St. Gilloise,1,2\n"
+        )
+        extra = (
+            "Country,League,Season,Date,Time,Home,Away,HG,AG,Res,AvgCH,AvgCD,AvgCA\n"
+            "Austria,Bundesliga,2026/2027,21/11/2026,17:00,LASK,Sturm Graz,2,1,H,1.90,3.40,4.00\n"
+            "Austria,Bundesliga,2026/2027,29/11/2026,17:00,Sturm Graz,LASK,0,0,D,2.20,3.20,3.30\n"
+            "Austria,Bundesliga,2026/2027,05/12/2026,17:00,Salzburg,LASK,1,1,D,1.70,3.80,4.60\n"
+            "Austria,Bundesliga,2012/2013,01/08/2012,17:00,LASK,Salzburg,9,0,H,1.50,4.00,6.00\n"
+            "Norway,Eliteserien,2026,28/11/2026,18:00,Bodo/Glimt,Brann,3,1,H,1.50,4.00,6.00\n"
+            "Norway,Eliteserien,2026,05/12/2026,18:00,Aalesund,Bodo/Glimt,1,4,A,4.50,3.80,1.70\n"
+            "Poland,Ekstraklasa,2026/2027,29/11/2026,18:00,Jagiellonia,Legia,1,0,H,2.00,3.20,3.80\n"
+            "Poland,Ekstraklasa,2026/2027,06/12/2026,18:00,Piast Gliwice,Jagiellonia,0,1,A,2.40,3.20,2.90\n"
+        )
+        parsed_turkey = parse_csv(turkey, league="T1", division="T1")
+        self.assertEqual(parsed_turkey[0]["closing_odds_source"], "AvgC")
+        self.assertEqual(parsed_turkey[0]["league"], "T1")
+        parsed_extra = parse_csv(extra, league="AUT", division="AUT")
+        by_pair = {(row["date"], row["home"]) for row in parsed_extra}
+        self.assertIn(("2012-08-01", "LASK"), by_pair)
+        self.assertEqual({row["league"] for row in parsed_extra if row["home"] == "LASK" or row["away"] == "LASK"}, {"AUT"})
+        self.assertIn("NOR", {row["league"] for row in parsed_extra})
+        self.assertIn("POL", {row["league"] for row in parsed_extra})
+
+        def transport(url, headers, timeout):
+            if url.endswith("/T1.csv"):
+                return 404, "missing"
+            if url.endswith("/new/AUT.csv"):
+                return 200, extra
+            if url.endswith("/E0.csv"):
+                return 200, E0_CSV
+            if url.endswith("/B1.csv"):
+                return 200, belgium
+            return 200, "Div,Date,HomeTeam,AwayTeam,FTHG,FTAG\n"
+
+        loaded = load_historical_matches(
+            leagues=(("PL", "E0"), ("T1", "T1"), ("B1", "B1"), ("AUT", "AUT")),
+            seasons=("2627",),
+            transport=transport,
+            pause_seconds=0,
+        )
+        self.assertTrue(any(item["division"] == "T1" for item in loaded["errors"]))
+        self.assertGreater(loaded["match_count"], 0)
+        homes = {row["home"] for row in loaded["matches"]}
+        self.assertIn("Arsenal", homes)
+        self.assertIn("LASK", homes)
+        self.assertIn("Anderlecht", homes)
+        self.assertNotIn("Fenerbahce", homes)
+        lask_days = [row["date"] for row in loaded["matches"] if row["home"] == "LASK" or row["away"] == "LASK"]
+        self.assertNotIn("2012-08-01", lask_days)
+        rows = [*parsed_turkey, *parse_csv(belgium, league="B1", division="B1"), *parsed_extra]
+        rows = [row for row in rows if row["date"] >= "2026-08-01"]
+        table = elo_ratings(rows)
+        self.assertEqual(lookup_elo("费内巴切", table), table["Fenerbahce"]["rating"])
+        self.assertEqual(lookup_elo("贝西克塔", table), table["Besiktas"]["rating"])
+        self.assertEqual(lookup_elo("博德闪耀", table), table["Bodo/Glimt"]["rating"])
+        self.assertEqual(lookup_elo("LASK林茨", table), table["LASK"]["rating"])
+        self.assertEqual(lookup_elo("格风暴", table), table["Sturm Graz"]["rating"])
+        self.assertEqual(lookup_elo("安德莱赫特", table), table["Anderlecht"]["rating"])
+        self.assertEqual(lookup_elo("圣吉联合", table), table["St. Gilloise"]["rating"])
+        self.assertEqual(lookup_elo("比亚韦", table), table["Jagiellonia"]["rating"])
+        self.assertNotEqual(lookup_elo("费内巴切", table), lookup_elo("贝西克塔", table))
+        self.assertEqual(recent_form(rows, "LASK林茨", before="2026-12-10")["form_string"], "WDD")
+        self.assertEqual(recent_form(rows, "费内巴切", before="2026-12-10")["form_string"], "WD")
+        self.assertEqual(recent_form(rows, "博德闪耀", before="2026-12-10")["form_string"], "WW")
+        self.assertEqual(recent_form(rows, "比亚韦斯托克", before="2026-12-10")["form_string"], "WW")
+        self.assertEqual(recent_form(rows, "安德莱", before="2026-12-10")["form_string"], "L")
+        self.assertEqual(recent_form(rows, "圣吉尔联合", before="2026-12-10")["form_string"], "W")
+        same_day = rows + [
+            {"date": "2026-12-09", "home": "LASK", "away": "Fenerbahce", "home_goals": 5, "away_goals": 0}
+        ]
+        formed = _public_form(
+            same_day,
+            "LASK",
+            "LASK林茨",
+            "Fenerbahce",
+            "费内巴切",
+            "2026-12-09T20:00:00Z",
+            "2026-12-09",
+        )
+        self.assertEqual(formed["home"]["form_string"], "WDD")
+        self.assertEqual(formed["away"]["form_string"], "WD")
+        self.assertNotIn("5-0", [item["score"] for item in formed["home"]["recent"] + formed["away"]["recent"]])
 
 
 if __name__ == "__main__":

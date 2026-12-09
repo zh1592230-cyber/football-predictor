@@ -1,6 +1,7 @@
 {
   "date": "2026-12-06",
-  "updated_at": "2026-12-07T04:49:13.334998+00:00",
+  "updated_at": "2026-12-09T07:12:50.308263+00:00",
+  "run_started_at": "2026-12-09T07:12:50.308184+00:00",
   "matches": [
     {
       "match_id": "558815",
@@ -13,8 +14,9 @@
       "winner": "HOME_TEAM",
       "status": "FINISHED",
       "competition": "DED",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-06T11:15:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/N1.csv"
     },
     {
       "match_id": "558499",
@@ -27,8 +29,9 @@
       "winner": "DRAW",
       "status": "FINISHED",
       "competition": "SA",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-06T11:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv"
     },
     {
       "match_id": "564768",
@@ -41,8 +44,9 @@
       "winner": "HOME_TEAM",
       "status": "FINISHED",
       "competition": "PD",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-06T13:00:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv"
     },
     {
       "match_id": "558818",
@@ -69,8 +73,9 @@
       "winner": "HOME_TEAM",
       "status": "FINISHED",
       "competition": "DED",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-06T13:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/N1.csv"
     },
     {
       "match_id": "560675",
@@ -83,8 +88,9 @@
       "winner": "AWAY_TEAM",
       "status": "FINISHED",
       "competition": "PL",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-06T14:00:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv"
     },
     {
       "match_id": "559603",
@@ -97,8 +103,9 @@
       "winner": "AWAY_TEAM",
       "status": "FINISHED",
       "competition": "FL1",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-06T14:00:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/F1.csv"
     },
     {
       "match_id": "558504",
@@ -111,8 +118,9 @@
       "winner": "DRAW",
       "status": "FINISHED",
       "competition": "SA",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-06T14:00:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv"
     },
     {
       "match_id": "560681",
@@ -125,8 +133,9 @@
       "winner": "DRAW",
       "status": "FINISHED",
       "competition": "PL",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-06T14:00:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv"
     },
     {
       "match_id": "565876",
@@ -139,8 +148,9 @@
       "winner": "AWAY_TEAM",
       "status": "FINISHED",
       "competition": "BL1",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-06T14:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/D1.csv"
     },
     {
       "match_id": "564775",
@@ -153,8 +163,9 @@
       "winner": "DRAW",
       "status": "FINISHED",
       "competition": "PD",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-06T15:15:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv"
     },
     {
       "match_id": "558810",
@@ -169,6 +180,141 @@
       "competition": "DED",
       "kickoff": null,
       "source": "override"
+    },
+    {
+      "match_id": "567366",
+      "match": "Amadora vs Gil Vicente",
+      "home": "Amadora",
+      "away": "Gil Vicente",
+      "home_goals": 1,
+      "away_goals": 0,
+      "score": "1-0",
+      "winner": "HOME_TEAM",
+      "status": "FINISHED",
+      "competition": "PPL",
+      "kickoff": "2026-12-06T15:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/P1.csv"
+    },
+    {
+      "match_id": "567371",
+      "match": "Rio Ave vs Casa Pia",
+      "home": "Rio Ave",
+      "away": "Casa Pia",
+      "home_goals": 2,
+      "away_goals": 2,
+      "score": "2-2",
+      "winner": "DRAW",
+      "status": "FINISHED",
+      "competition": "PPL",
+      "kickoff": "2026-12-06T15:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/P1.csv"
+    },
+    {
+      "match_id": "560672",
+      "match": "Tottenham vs Arsenal",
+      "home": "Tottenham",
+      "away": "Arsenal",
+      "home_goals": 1,
+      "away_goals": 1,
+      "score": "1-1",
+      "winner": "DRAW",
+      "status": "FINISHED",
+      "competition": "PL",
+      "kickoff": "2026-12-06T16:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv"
+    },
+    {
+      "match_id": "565880",
+      "match": "Elversberg vs Stuttgart",
+      "home": "Elversberg",
+      "away": "Stuttgart",
+      "home_goals": 5,
+      "away_goals": 2,
+      "score": "5-2",
+      "winner": "HOME_TEAM",
+      "status": "FINISHED",
+      "competition": "BL1",
+      "kickoff": "2026-12-06T16:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/D1.csv"
+    },
+    {
+      "match_id": "558500",
+      "match": "Juventus vs Udinese",
+      "home": "Juventus",
+      "away": "Udinese",
+      "home_goals": 4,
+      "away_goals": 0,
+      "score": "4-0",
+      "winner": "HOME_TEAM",
+      "status": "FINISHED",
+      "competition": "SA",
+      "kickoff": "2026-12-06T17:00:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv"
+    },
+    {
+      "match_id": "564774",
+      "match": "Getafe vs Valencia",
+      "home": "Getafe",
+      "away": "Valencia",
+      "home_goals": 0,
+      "away_goals": 3,
+      "score": "0-3",
+      "winner": "AWAY_TEAM",
+      "status": "FINISHED",
+      "competition": "PD",
+      "kickoff": "2026-12-06T17:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv"
+    },
+    {
+      "match_id": "559607",
+      "match": "Marseille vs Nice",
+      "home": "Marseille",
+      "away": "Nice",
+      "home_goals": 1,
+      "away_goals": 0,
+      "score": "1-0",
+      "winner": "HOME_TEAM",
+      "status": "FINISHED",
+      "competition": "FL1",
+      "kickoff": "2026-12-06T19:45:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/F1.csv"
+    },
+    {
+      "match_id": "558505",
+      "match": "Milan vs Parma",
+      "home": "Milan",
+      "away": "Parma",
+      "home_goals": 1,
+      "away_goals": 0,
+      "score": "1-0",
+      "winner": "HOME_TEAM",
+      "status": "FINISHED",
+      "competition": "SA",
+      "kickoff": "2026-12-06T19:45:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv"
+    },
+    {
+      "match_id": "564771",
+      "match": "Atleti vs Real Betis",
+      "home": "Atleti",
+      "away": "Real Betis",
+      "home_goals": 5,
+      "away_goals": 6,
+      "score": "5-6",
+      "winner": "AWAY_TEAM",
+      "status": "FINISHED",
+      "competition": "PD",
+      "kickoff": "2026-12-06T20:00:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv"
     }
   ]
 }

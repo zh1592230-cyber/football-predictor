@@ -12,11 +12,14 @@ from unittest.mock import patch
 
 from src.backtest.runner import main, run_backtest_for_date, sync_dates, update_weekly_summary
 from src.backtest.settle import settle_predictions
+from src.data.public_http import PublicSourceError
 from src.data.results_collector import (
     _record,
     collect_results,
     find_result,
+    is_final,
     load_results,
+    select_history_score,
     to_settlement_results,
 )
 from src.runtime_config import FOOTBALL_DATA_KEY_ENV
@@ -255,6 +258,177 @@ class ResultsLoopTests(unittest.TestCase):
         dec6 = next(item for item in summary["days"] if item["date"] == "2026-12-06")
         self.assertEqual((dec6["hit_1x2"], dec6["evaluated"]), (5, 11))
         self.assertEqual(summary["evaluated"], 28)
+
+    def test_csv_history_settles_saved_fixtures_and_keeps_a_postponement(self) -> None:
+        day = "2026-12-04"
+        raw = self.root / "raw" / day
+        raw.mkdir(parents=True)
+        (raw / "fixtures.json").write_text(
+            json.dumps(
+                {
+                    "matches": [
+                        {
+                            "id": 558812,
+                            "utcDate": "2026-12-04T19:00:00Z",
+                            "competition": {"code": "DED"},
+                            "homeTeam": {"shortName": "Telstar", "name": "Telstar 1963"},
+                            "awayTeam": {"shortName": "Groningen", "name": "FC Groningen"},
+                        },
+                        {
+                            "id": 565882,
+                            "utcDate": "2026-12-04T19:30:00Z",
+                            "competition": {"code": "BL1"},
+                            "homeTeam": {"shortName": "Bayern"},
+                            "awayTeam": {"shortName": "SC Paderborn"},
+                        },
+                        {
+                            "id": 10,
+                            "utcDate": "2026-12-10T03:00:00Z",
+                            "competition": {"code": "MEX"},
+                            "homeTeam": {"shortName": "Club America"},
+                            "awayTeam": {"shortName": "Chivas"},
+                        },
+                        {
+                            "id": 558810,
+                            "utcDate": "2026-12-04T13:30:00Z",
+                            "competition": {"code": "DED"},
+                            "homeTeam": {"shortName": "Den Haag"},
+                            "awayTeam": {"shortName": "Excelsior"},
+                        },
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        (raw / "results_override.json").write_text(
+            json.dumps(
+                {
+                    "matches": [
+                        {
+                            "home": "Den Haag",
+                            "away": "Excelsior",
+                            "score": "",
+                            "status": "POSTPONED",
+                            "competition": "DED",
+                        }
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        (self.root / "reports").mkdir(parents=True)
+        (self.root / "reports" / f"report_{day}.json").write_text(
+            json.dumps(
+                {
+                    "model_version": "0.9.8",
+                    "predictions": [
+                        {
+                            "match": "Telstar vs Groningen",
+                            "prediction": {
+                                "outcomes": {"home": 0.3, "draw": 0.3, "away": 0.4},
+                                "top_scores": [["1-1", 0.14]],
+                            },
+                        }
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        rows = [
+            {
+                "date": "2026-12-04",
+                "league": "DED",
+                "division": "N1",
+                "season": "2627",
+                "home": "Telstar",
+                "away": "Groningen",
+                "home_goals": 1,
+                "away_goals": 1,
+            },
+            {
+                "date": "2026-12-03",
+                "league": "DED",
+                "division": "N1",
+                "season": "2627",
+                "home": "Telstar",
+                "away": "Groningen",
+                "home_goals": 9,
+                "away_goals": 9,
+            },
+            {
+                "date": "2026-12-04",
+                "league": "BL1",
+                "division": "D1",
+                "season": "2627",
+                "home": "Bayern Munich",
+                "away": "Paderborn",
+                "home_goals": 1,
+                "away_goals": 0,
+            },
+            {
+                "date": "2026-12-09",
+                "league": "MEX",
+                "division": "MEX",
+                "season": "2627",
+                "home": "Club America",
+                "away": "Chivas",
+                "home_goals": 2,
+                "away_goals": 1,
+            },
+        ]
+        self.assertIsNone(
+            select_history_score(
+                "Telstar",
+                "Groningen",
+                "2026-12-05",
+                [
+                    rows[0],
+                    {
+                        "date": "2026-12-06",
+                        "home": "Telstar",
+                        "away": "Groningen",
+                        "home_goals": 2,
+                        "away_goals": 2,
+                    },
+                ],
+            )
+        )
+        self.assertIsNone(
+            select_history_score(
+                "Groningen",
+                "Telstar",
+                "2026-12-04",
+                rows[:1],
+            )
+        )
+        os.environ["DATA_SOURCE"] = "public"
+
+        def blocked(url, **kwargs):
+            raise PublicSourceError("HTTP 567")
+
+        with patch("src.data.public_sporttery.fetch_text", side_effect=blocked), patch(
+            "urllib.request.urlopen"
+        ) as urlopen:
+            collected = collect_results(day, network=True, history_rows=rows)
+            urlopen.assert_not_called()
+        self.assertEqual(collected["api_status"], "fetched_csv")
+        stored = {item["match"]: item for item in load_results(day)["matches"]}
+        self.assertEqual(stored["Telstar vs Groningen"]["score"], "1-1")
+        self.assertEqual(stored["Telstar vs Groningen"]["source"], "football-data.co.uk")
+        self.assertIn("/mmz4281/2627/N1.csv", stored["Telstar vs Groningen"]["source_url"])
+        self.assertEqual(stored["Bayern vs SC Paderborn"]["score"], "1-0")
+        self.assertEqual(stored["Club America vs Chivas"]["score"], "2-1")
+        self.assertEqual(stored["Den Haag vs Excelsior"]["status"], "POSTPONED")
+        self.assertFalse(is_final(stored["Den Haag vs Excelsior"]))
+        again = collect_results(day, network=False)
+        kept = {item["match"]: item for item in load_results(day)["matches"]}
+        self.assertEqual(again["final_count"], 3)
+        self.assertEqual(kept["Telstar vs Groningen"]["score"], "1-1")
+        self.assertEqual(kept["Telstar vs Groningen"]["source"], "football-data.co.uk")
+        self.assertEqual(kept["Den Haag vs Excelsior"]["status"], "POSTPONED")
+        backtest = run_backtest_for_date(day)
+        self.assertEqual(backtest["evaluated"], 1)
+        self.assertEqual(backtest["evaluations"][0]["actual_score"], "1-1")
 
 
 if __name__ == "__main__":

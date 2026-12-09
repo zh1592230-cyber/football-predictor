@@ -77,7 +77,7 @@ python -m src.backtest.walkforward
 
 ## 无密钥公开来源
 
-`DATA_SOURCE=auto` 时，两项密钥都在就先走 The Odds API 与 football-data.org。若赔率鉴权失败、额度用尽，或所有请求的联赛都没有可用赔率，同一次运行改读公开来源，日志写明原因，报告 `odds_route` 记录实际来源（`used`）、原计划（`requested`）、`fallback` 和 `reason`。缺任何一项密钥时，不先打 The Odds API，赛前赛程和胜平负 SP 直接改读中国体育彩票竞彩网公开给浏览器的 JSON（`webapi.sporttery.cn` 的在售计算器）。历史赛果和收盘赔率改读 football-data.co.uk 的免费 CSV，供 Elo 和 Dixon–Coles 的 rho 估计。公开模式下的近期战绩也用这些已经踢完的比分：近 5 场、最旧的一场在字符串左边，窗口停在开球的 UTC 日期之前；同一对阵在 UTC 前一天的记录也丢掉，避免把欧洲深夜或美洲当晚的本场比分算进去。权重仍是原来的 λ 权重（胜 ×1.04、负 ×0.96，限制在 0.85–1.15）。报告战绩来源写 `football-data.co.uk`。CSV 里没有的球队保持缺失，不编造战绩。日终比分在没有 `FOOTBALL_DATA_API_KEY` 时改读竞彩网已公布赛果。
+`DATA_SOURCE=auto` 时，两项密钥都在就先走 The Odds API 与 football-data.org。若赔率鉴权失败、额度用尽，或所有请求的联赛都没有可用赔率，同一次运行改读公开来源，日志写明原因，报告 `odds_route` 记录实际来源（`used`）、原计划（`requested`）、`fallback` 和 `reason`。缺任何一项密钥时，不先打 The Odds API，赛前赛程和胜平负 SP 直接改读中国体育彩票竞彩网公开给浏览器的 JSON（`webapi.sporttery.cn` 的在售计算器）。历史赛果和收盘赔率改读 football-data.co.uk 的免费 CSV，供 Elo 和 Dixon–Coles 的 rho 估计。公开模式下的近期战绩也用这些已经踢完的比分：近 5 场、最旧的一场在字符串左边，窗口停在开球的 UTC 日期之前；同一对阵在 UTC 前一天的记录也丢掉，避免把欧洲深夜或美洲当晚的本场比分算进去。权重仍是原来的 λ 权重（胜 ×1.04、负 ×0.96，限制在 0.85–1.15）。报告战绩来源写 `football-data.co.uk`。CSV 里没有的球队保持缺失，不编造战绩。日终比分在没有 `FOOTBALL_DATA_API_KEY` 时先读竞彩网已公布赛果；竞彩没有终场比分时，再用当天已保存赛程对上 football-data.co.uk 的全场比分。对不上的场次保持未结算。手工 `results_override.json` 只在 CSV 没有这场已赛比分时作为后备。
 
 `DATA_SOURCE=keys` 只走原来的密钥路径，赔率不可用时不改走公开页，进程以非零状态结束并写明原因（不含密钥）。`DATA_SOURCE=public` 即使密钥存在也只用公开页。
 
@@ -115,7 +115,7 @@ Windows 可以用 `py scripts/refresh_jingcai_snapshot.py --commit --push`。脚
 - 竞彩没有单独的 2.5 大小球价格。只有总进球 SP 八档都在时，才把去水后的 3 球及以上概率写入 `totals.over_implied`，否则该字段为缺失。
 - 队名是竞彩中文简称。Elo 只在能对上 football-data.co.uk 队名时填入，对不上就记为缺失，模型用自己的默认 Elo，不另造评分。中文别名是整名对照，不会把 city / united 从队名里剥掉。
 - Dixon–Coles 的 rho 估计只写在报告里，不改 `configs/MODEL_settings_v0.9.8.json`。
-- football-data.co.uk 的分季文件覆盖英超、英冠、西甲、意甲、德甲、法甲、荷甲、葡超。`/new/` 下的 JPN、ARG、BRA、CHN、MEX、USA 使用另一套表头（`Home` / `HG`），解析后按比赛日期落入所请求的欧洲赛季。韩职仍然没有对应 CSV。同一站点另有土耳其分季文件 `T1`、奥地利 `new/AUT.csv`、挪威 `new/NOR.csv`（以及比利时 `B1`、希腊 `G1`、波兰 `new/POL.csv`），当前加载列表不读这些文件，对应球队的 Elo 和近期战绩保持缺失，不另造评分。
+- football-data.co.uk 的分季文件覆盖英超、英冠、西甲、意甲、德甲、法甲、荷甲、葡超，以及土耳其 `T1`、比利时 `B1`、希腊 `G1`（`mmz4281/<赛季>/`，表头 `HomeTeam` / `FTHG`）。`/new/` 下的 JPN、ARG、BRA、CHN、MEX、USA、AUT、NOR、POL 使用另一套表头（`Home` / `HG`），解析后按比赛日期落入所请求的欧洲赛季。某一个文件下载失败只记入错误，其余联赛继续。`new/CZE.csv` 在 2026-12-09 返回 HTTP 404，捷克不在加载列表里。韩职仍然没有对应 CSV。CSV 里没有的球队，Elo 和近期战绩保持缺失，不另造评分。
 - 请求使用浏览器 User-Agent、12 秒超时、失败最多再试一次（仅超时和 429/5xx），联赛 CSV 之间间隔 0.5 秒。赛程和赛果按日期缓存在 `data/cache/public/`，CSV 缓存 12 小时。该目录已在 `.gitignore` 中。已提交的竞彩快照在 `data/public/`，不在这个缓存目录里。
 
 ## 本地运行
