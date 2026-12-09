@@ -144,26 +144,31 @@ def prefer_record(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[st
     """Keep an official final score when a later manual row is incomplete or older.
 
     football-data.org still outranks every other row. A sporttery.cn final
-    and a finished manual override both stay when a football-data.co.uk row
-    disagrees, including a row from the adjacent local day. The CSV fills a
-    fixture that is not final yet. A manual row still outranks sporttery.cn.
-    Postponed and cancelled rows stay non-final.
+    stays when a football-data.co.uk row disagrees, including a row from the
+    adjacent local day. The CSV fills a fixture that is not final yet, and it
+    also replaces a manual override once the CSV has a played score. A later
+    override does not replace a stored CSV score. A manual row still outranks
+    sporttery.cn when the CSV has no score. Postponed and cancelled rows stay
+    non-final.
     """
     if _source_final(incoming, _OFFICIAL_SOURCE):
         return incoming
     if _source_final(existing, _OFFICIAL_SOURCE):
         return existing
     if _source_final(incoming, _CSV_SOURCE):
-        if is_final(existing) and existing.get("source") != _CSV_SOURCE:
+        if _source_final(existing, "sporttery.cn"):
             _note_score_conflict(existing, incoming)
             return existing
+        if existing.get("source") == "override" and is_final(existing):
+            _note_score_conflict(incoming, existing)
         return incoming
     if _source_final(existing, _CSV_SOURCE):
-        if _source_final(incoming, "sporttery.cn") or (
-            incoming.get("source") == "override" and is_final(incoming)
-        ):
+        if _source_final(incoming, "sporttery.cn"):
             _note_score_conflict(incoming, existing)
             return incoming
+        if incoming.get("source") == "override":
+            _note_score_conflict(existing, incoming)
+            return existing
         return existing
     if existing.get("source") == "override" and incoming.get("source") == "sporttery.cn":
         return existing

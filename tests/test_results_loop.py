@@ -502,7 +502,7 @@ class ResultsLoopTests(unittest.TestCase):
         self.assertIn("keep sporttery.cn 2-1", log)
         self.assertIn("football-data.co.uk has 9-9", log)
 
-    def test_csv_fills_a_missing_score_and_leaves_a_finished_override(self) -> None:
+    def test_csv_score_stays_when_a_later_override_is_reread(self) -> None:
         day = "2026-12-05"
         raw = self.root / "raw" / day
         raw.mkdir(parents=True)
@@ -569,8 +569,8 @@ class ResultsLoopTests(unittest.TestCase):
                 "season": "2627",
                 "home": "Chelsea",
                 "away": "Liverpool",
-                "home_goals": 9,
-                "away_goals": 9,
+                "home_goals": 3,
+                "away_goals": 0,
             },
         ]
         os.environ["DATA_SOURCE"] = "public"
@@ -587,10 +587,46 @@ class ResultsLoopTests(unittest.TestCase):
         stored = {item["match"]: item for item in load_results(day)["matches"]}
         self.assertEqual(stored["Man United vs Coventry City"]["score"], "3-1")
         self.assertEqual(stored["Man United vs Coventry City"]["source"], "football-data.co.uk")
-        self.assertEqual(stored["Chelsea vs Liverpool"]["score"], "3-0")
-        self.assertEqual(stored["Chelsea vs Liverpool"]["source"], "override")
-        self.assertIn("keep override 3-0", buffer.getvalue())
-        self.assertIn("football-data.co.uk has 9-9", buffer.getvalue())
+        self.assertIn("/mmz4281/2627/E0.csv", stored["Man United vs Coventry City"]["source_url"])
+        chelsea = stored["Chelsea vs Liverpool"]
+        self.assertEqual(chelsea["score"], "3-0")
+        self.assertEqual(chelsea["source"], "football-data.co.uk")
+        self.assertEqual(chelsea["kickoff"], "2026-12-05T15:00:00Z")
+        self.assertIn("/mmz4281/2627/E0.csv", chelsea["source_url"])
+        self.assertNotIn("keep override", buffer.getvalue())
+
+        (raw / "results_override.json").write_text(
+            json.dumps(
+                {
+                    "matches": [
+                        {
+                            "home": "Man United",
+                            "away": "Coventry City",
+                            "score": "3-1",
+                            "competition": "PL",
+                        },
+                        {
+                            "home": "Chelsea",
+                            "away": "Liverpool",
+                            "score": "9-9",
+                            "competition": "PL",
+                        },
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        later = io.StringIO()
+        with redirect_stdout(later):
+            collect_results(day, network=False)
+        kept = {item["match"]: item for item in load_results(day)["matches"]}
+        self.assertEqual(kept["Man United vs Coventry City"]["source"], "football-data.co.uk")
+        self.assertIn("/mmz4281/2627/E0.csv", kept["Man United vs Coventry City"]["source_url"])
+        self.assertEqual(kept["Chelsea vs Liverpool"]["score"], "3-0")
+        self.assertEqual(kept["Chelsea vs Liverpool"]["source"], "football-data.co.uk")
+        self.assertEqual(kept["Chelsea vs Liverpool"]["kickoff"], "2026-12-05T15:00:00Z")
+        self.assertIn("keep football-data.co.uk 3-0", later.getvalue())
+        self.assertIn("override has 9-9", later.getvalue())
 
 
 if __name__ == "__main__":
