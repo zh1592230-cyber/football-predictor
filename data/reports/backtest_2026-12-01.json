@@ -32,7 +32,6 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.5",
       "brier": 0.523176,
@@ -48,6 +47,6 @@
       }
     }
   ],
-  "generated_at": "2026-12-08T09:34:02.148236+00:00",
-  "run_started_at": "2026-12-08T09:33:49+00:00"
+  "generated_at": "2026-12-09T04:03:18.563229+00:00",
+  "run_started_at": "2026-12-09T04:02:25+00:00"
 }

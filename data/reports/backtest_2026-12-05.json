@@ -32,7 +32,6 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "in_form",
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.7",
       "brier": 0.815127,
@@ -56,7 +55,6 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.7",
       "brier": 0.93298,
@@ -80,7 +78,6 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.7",
       "brier": 1.128159,
@@ -104,7 +101,6 @@
       "hit_1x2": false,
       "hit_score_top3": true,
       "stakes": "normal",
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.7",
       "brier": 0.808613,
@@ -128,7 +124,6 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.7",
       "brier": 0.828384,
@@ -152,7 +147,6 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.7",
       "brier": 1.15403,
@@ -176,7 +170,6 @@
       "hit_1x2": true,
       "hit_score_top3": true,
       "stakes": "normal",
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.7",
       "brier": 0.418239,
@@ -200,7 +193,6 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.7",
       "brier": 1.194887,
@@ -222,6 +214,6 @@
       "model_version": "0.9.7"
     }
   ],
-  "generated_at": "2026-12-08T09:34:02.154167+00:00",
-  "run_started_at": "2026-12-08T09:33:49+00:00"
+  "generated_at": "2026-12-09T04:03:18.570615+00:00",
+  "run_started_at": "2026-12-09T04:02:25+00:00"
 }

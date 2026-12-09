@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-09",
+  "status": "completed",
+  "model_version": "0.9.8",
+  "dc_params_file": null,
+  "total_predictions": 10,
+  "evaluated": 0,
+  "hit_1x2": 0,
+  "hit_score_top3": 0,
+  "hit_rate": 0,
+  "model_scores": {
+    "count": 0,
+    "brier": null,
+    "log_loss": null,
+    "rps": null
+  },
+  "market_scores": {
+    "count": 0,
+    "brier": null,
+    "log_loss": null,
+    "rps": null
+  },
+  "results_file": "data/results/2026-12-09.json",
+  "final_results": 0,
+  "evaluations": [
+    {
+      "match": "帕梅拉斯 vs 托卢卡",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "贝蒂斯 vs 科莫",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "林肯城 vs 斯托克城",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "埃因霍温 vs 马竞",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "LASK林茨 vs 费内巴切",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "朗斯 vs 博德闪耀",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "斯图加特 vs 里尔",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "利物浦 vs 波尔图",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "多特蒙德 vs 国际米兰",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "南安普敦 vs 伯恩利",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    }
+  ],
+  "generated_at": "2026-12-09T04:03:18.577377+00:00",
+  "run_started_at": "2026-12-09T04:02:25+00:00"
+}

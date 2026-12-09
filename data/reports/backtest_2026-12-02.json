@@ -32,7 +32,6 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.5",
       "brier": 0.254852,
@@ -56,7 +55,6 @@
       "hit_1x2": true,
       "hit_score_top3": true,
       "stakes": null,
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.5",
       "brier": 0.301207,
@@ -80,7 +78,6 @@
       "hit_1x2": false,
       "hit_score_top3": true,
       "stakes": null,
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.5",
       "brier": 0.641755,
@@ -104,7 +101,6 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.5",
       "brier": 0.175544,
@@ -128,7 +124,6 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.5",
       "brier": 0.292418,
@@ -152,7 +147,6 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.5",
       "brier": 0.401815,
@@ -176,7 +170,6 @@
       "hit_1x2": false,
       "hit_score_top3": true,
       "stakes": null,
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.5",
       "brier": 0.649818,
@@ -200,7 +193,6 @@
       "hit_1x2": true,
       "hit_score_top3": true,
       "stakes": null,
-      "confidence": "medium",
       "result_source": "override",
       "model_version": "0.9.5",
       "brier": 0.542513,
@@ -216,6 +208,6 @@
       }
     }
   ],
-  "generated_at": "2026-12-08T09:34:02.149973+00:00",
-  "run_started_at": "2026-12-08T09:33:49+00:00"
+  "generated_at": "2026-12-09T04:03:18.565243+00:00",
+  "run_started_at": "2026-12-09T04:02:25+00:00"
 }
