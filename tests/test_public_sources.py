@@ -27,6 +27,7 @@ from src.data.public_history import (
     load_historical_matches,
     lookup_elo,
     parse_csv,
+    recent_form,
     season_code,
 )
 from src.data.public_http import PublicSourceError, fetch_text
@@ -45,7 +46,7 @@ from src.data.source_select import (
     resolve_pipeline_source,
     resolve_results_source,
 )
-from src.pipeline import run_pipeline
+from src.pipeline import estimate_lambda, run_pipeline
 from src.runtime_config import FOOTBALL_DATA_KEY_ENV, MissingApiCredentials, ODDS_API_KEY_ENV
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,6 +106,8 @@ class PublicSourceTests(unittest.TestCase):
         self.assertNotEqual(brazil["avg_odds"]["home"], 1.6)
         other_day = map_calculator(CALCULATOR, "2026-06-18")[0]
         self.assertEqual(other_day["count"], 0)
+        kickoff_day = map_calculator(CALCULATOR, "2026-06-20")[0]
+        self.assertEqual(kickoff_day["count"], 0)
 
     def test_waf_page_is_not_parsed_as_matches(self) -> None:
         calls = {"n": 0}
@@ -541,6 +544,186 @@ class PublicSourceTests(unittest.TestCase):
         with self.assertRaises(PublicSourceError):
             write_snapshot(transport=blocked_write)
         self.assertFalse(snapshot_path().exists())
+
+    def test_sales_day_keeps_each_match_on_one_date(self) -> None:
+        document = json.loads((ROOT / "data" / "public" / "jingcai_calculator.json").read_text(encoding="utf-8"))
+        body = document["body"]
+        day9, _odds9 = map_calculator(body, "2026-12-09")
+        day10, odds10 = map_calculator(body, "2026-12-10")
+        day11, _odds11 = map_calculator(body, "2026-12-11")
+        ids9 = {row["id"] for row in day9["matches"]}
+        ids10 = {row["id"] for row in day10["matches"]}
+        self.assertEqual(len(ids9), 10)
+        self.assertEqual(len(ids10), 8)
+        self.assertEqual(ids9 & ids10, set())
+        self.assertEqual(day11["count"], 0)
+        homes9 = {row["homeTeam"]["shortName"] for row in day9["matches"]}
+        homes10 = {row["homeTeam"]["shortName"] for row in day10["matches"]}
+        self.assertIn("帕梅拉斯", homes9)
+        self.assertNotIn("伯恩茅斯", homes9)
+        self.assertIn("伯恩茅斯", homes10)
+        self.assertNotIn("帕梅拉斯", homes10)
+        bournemouth = next(row for row in odds10["matches"] if row["home_team"] == "伯恩茅斯")
+        self.assertEqual(bournemouth["away_team"], "比尔森")
+        self.assertEqual(bournemouth["implied_probs"], {})
+        self.assertIsNone(bournemouth["avg_odds"]["home"])
+        self.assertIsNone(bournemouth["sp"]["had"])
+        self.assertIn("had", bournemouth["missing"])
+        self.assertEqual(bournemouth["sp"]["hhad"]["goal_line"], "-2")
+        self.assertNotEqual(bournemouth["avg_odds"]["home"], bournemouth["sp"]["hhad"]["home"])
+
+        bare = {
+            "success": True,
+            "errorCode": "0",
+            "value": {
+                "matchInfoList": [
+                    {
+                        "subMatchList": [
+                            {
+                                "matchId": 1,
+                                "matchDate": "2026-12-10",
+                                "matchTime": "20:00:00",
+                                "homeTeamAbbName": "主队",
+                                "homeTeamAllName": "主队",
+                                "awayTeamAbbName": "客队",
+                                "awayTeamAllName": "客队",
+                                "leagueAbbName": "英超",
+                                "had": {"h": "2.00", "d": "3.00", "a": "4.00"},
+                            }
+                        ]
+                    }
+                ]
+            },
+        }
+        self.assertEqual(map_calculator(bare, "2026-12-10")[0]["count"], 1)
+        self.assertEqual(map_calculator(bare, "2026-12-09")[0]["count"], 0)
+        bare["value"]["matchInfoList"][0]["businessDate"] = "2026-12-09"
+        bare["value"]["matchInfoList"][0]["subMatchList"][0]["businessDate"] = "2026-12-09"
+        self.assertEqual(map_calculator(bare, "2026-12-09")[0]["count"], 1)
+        self.assertEqual(map_calculator(bare, "2026-12-10")[0]["count"], 0)
+
+    def test_recent_form_uses_earlier_scores_only(self) -> None:
+        rows = [
+            {"date": "2026-12-01", "home": "Southampton", "away": "QPR", "home_goals": 2, "away_goals": 0},
+            {"date": "2026-12-03", "home": "Hull", "away": "Southampton", "home_goals": 1, "away_goals": 1},
+            {"date": "2026-12-05", "home": "Southampton", "away": "Stoke", "home_goals": 0, "away_goals": 1},
+            {"date": "2026-11-01", "home": "Southampton", "away": "Old", "home_goals": 1, "away_goals": 0},
+            {"date": "2026-11-08", "home": "Old", "away": "Southampton", "home_goals": 0, "away_goals": 2},
+            {"date": "2026-11-15", "home": "Southampton", "away": "Older", "home_goals": 0, "away_goals": 0},
+            {"date": "2026-12-10", "home": "Southampton", "away": "Burnley", "home_goals": 5, "away_goals": 0},
+            {"date": "2026-12-01", "home": "LASK", "away": "Salzburg", "home_goals": 1, "away_goals": 0},
+        ]
+        found = recent_form(rows, "南安普敦", before="2026-12-10")
+        self.assertEqual(found["form_string"], "WDWDL")
+        self.assertEqual(found["source"], "football-data.co.uk")
+        self.assertEqual(found["recent"][0]["date"], "2026-11-08")
+        self.assertNotIn("2026-12-10", {row["date"] for row in found["recent"]})
+        self.assertEqual(recent_form(rows, "南安普敦", before="2026-12-10", limit=5)["played"], 5)
+        self.assertEqual(recent_form(rows, "LASK林茨", before="2026-12-10")["form_string"], "")
+        self.assertIsNone(recent_form(rows, "费内巴切", before="2026-12-10")["source"])
+        self.assertEqual(recent_form(rows, "博德闪耀", before="2026-12-10")["played"], 0)
+        self.assertEqual(recent_form(rows, "Southampton", before="2026-12-01")["form_string"], "WWD")
+
+    def test_public_form_changes_lambda_and_missing_had_is_not_scored(self) -> None:
+        document = json.loads((ROOT / "data" / "public" / "jingcai_calculator.json").read_text(encoding="utf-8"))
+        save_json(
+            {"fetched_at": utc_now().isoformat(), "source": "sporttery.cn", "body": document["body"]},
+            snapshot_path(),
+        )
+        os.environ["DATA_SOURCE"] = "public"
+        rows = [
+            {"date": "2026-12-01", "home": "Southampton", "away": "QPR", "home_goals": 2, "away_goals": 0},
+            {"date": "2026-12-05", "home": "Preston", "away": "Southampton", "home_goals": 1, "away_goals": 1},
+            {"date": "2026-12-09", "home": "Wolves", "away": "Southampton", "home_goals": 0, "away_goals": 1},
+            {"date": "2026-12-10", "home": "Southampton", "away": "Burnley", "home_goals": 5, "away_goals": 0},
+            {"date": "2026-12-02", "home": "Burnley", "away": "Hull", "home_goals": 0, "away_goals": 1},
+            {"date": "2026-11-20", "home": "Palmeiras", "away": "Santos", "home_goals": 3, "away_goals": 1},
+            {"date": "2026-11-28", "home": "Flamengo", "away": "Palmeiras", "home_goals": 1, "away_goals": 0},
+            {"date": "2026-11-20", "home": "Toluca", "away": "Atlas", "home_goals": 1, "away_goals": 1},
+            {"date": "2026-12-01", "home": "Lens", "away": "Lille", "home_goals": 1, "away_goals": 0},
+        ]
+
+        def history(**kwargs):
+            return {
+                "source": "football-data.co.uk",
+                "matches": rows,
+                "match_count": len(rows),
+                "leagues": ["ELC:2627", "BRA:2627"],
+                "errors": [],
+            }
+
+        def blocked(url, **kwargs):
+            raise PublicSourceError("HTTP 567")
+
+        banned = ("推荐", "主推", "串关", "建议投注", "置信度", "投注")
+        with patch("src.data.public_sporttery.fetch_text", side_effect=blocked), patch(
+            "src.data.public_history.load_historical_matches",
+            side_effect=history,
+        ), patch("urllib.request.urlopen") as urlopen:
+            report9 = run_pipeline("2026-12-09")
+            report10 = run_pipeline("2026-12-10")
+            urlopen.assert_not_called()
+
+        self.assertEqual(report9["fixtures_count"], 10)
+        self.assertEqual(report9["predictions_count"], 10)
+        self.assertEqual(report9["skipped_count"], 0)
+        self.assertEqual(report9["sources"]["form"], "football-data.co.uk")
+        self.assertEqual(report9["sources"]["history"], "football-data.co.uk")
+        by_match = {item["match"]: item for item in report9["predictions"]}
+        southampton = by_match["南安普敦 vs 伯恩利"]
+        self.assertEqual(southampton["form"]["home"], "WDW")
+        self.assertEqual(southampton["form"]["away"], "L")
+        self.assertEqual(southampton["form"]["source"], "football-data.co.uk")
+        self.assertTrue(southampton["data_coverage"]["form_present"])
+        self.assertTrue(southampton["data_coverage"]["history_present"])
+        self.assertEqual(southampton["elo"]["blend"], "applied")
+        expected = estimate_lambda(southampton["market_probs"], "WDW", "L")
+        self.assertEqual((southampton["lambda"]["home"], southampton["lambda"]["away"]), expected)
+        bare = estimate_lambda(southampton["market_probs"], "", "")
+        self.assertNotEqual(expected, bare)
+        palms = by_match["帕梅拉斯 vs 托卢卡"]
+        self.assertEqual(palms["form"]["home"], "WL")
+        self.assertEqual(palms["form"]["away"], "D")
+        self.assertEqual(palms["elo"]["blend"], "applied")
+        self.assertEqual(palms["elo"]["source"], "football-data.co.uk")
+        lask = by_match["LASK林茨 vs 费内巴切"]
+        self.assertEqual(lask["form"]["home"], "")
+        self.assertEqual(lask["form"]["away"], "")
+        self.assertEqual(lask["form"]["source"], "football-data.co.uk")
+        self.assertFalse(lask["data_coverage"]["form_present"])
+        self.assertEqual(lask["elo"]["blend"], "skipped")
+        self.assertIsNone(lask["elo"]["home"])
+        self.assertIsNone(lask["elo"]["away"])
+        lens = by_match["朗斯 vs 博德闪耀"]
+        self.assertEqual(lens["form"]["home"], "W")
+        self.assertEqual(lens["form"]["away"], "")
+        self.assertTrue(lens["data_coverage"]["form_present"])
+        self.assertFalse(lens["data_coverage"]["history_present"])
+        self.assertEqual(lens["elo"]["blend"], "skipped")
+        self.assertIsNotNone(lens["elo"]["home"])
+        self.assertIsNone(lens["elo"]["away"])
+
+        self.assertEqual(report10["fixtures_count"], 8)
+        self.assertEqual(report10["predictions_count"], 7)
+        self.assertEqual(report10["skipped_count"], 1)
+        skipped = report10["skipped_fixtures"][0]
+        self.assertEqual(skipped["match"], "伯恩茅斯 vs 比尔森")
+        self.assertEqual(skipped["reason"], "no_odds")
+        self.assertNotIn("伯恩茅斯 vs 比尔森", {item["match"] for item in report10["predictions"]})
+
+        for day in ("2026-12-09", "2026-12-10"):
+            markdown = Path(self._tmp.name, "reports", f"report_{day}.md").read_text(encoding="utf-8")
+            stored = Path(self._tmp.name, "reports", f"report_{day}.json").read_text(encoding="utf-8")
+            pushed = Path(self._tmp.name, "reports", f"push_{day}.txt").read_text(encoding="utf-8")
+            self.assertIn("战绩 `football-data.co.uk`", markdown)
+            self.assertIn("（football-data.co.uk）", markdown)
+            for text in (markdown, stored, pushed):
+                for word in banned:
+                    self.assertNotIn(word, text)
+        tenth = Path(self._tmp.name, "reports", "report_2026-12-10.md").read_text(encoding="utf-8")
+        self.assertIn("数据不足，不输出概率", tenth)
+        self.assertIn("伯恩茅斯 vs 比尔森: no_odds", tenth)
+        self.assertNotIn("## 伯恩茅斯 vs 比尔森", tenth)
 
 
 if __name__ == "__main__":
