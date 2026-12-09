@@ -532,3 +532,46 @@ def match_rates(
 
 def iter_rows(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
     return [row for row in rows if isinstance(row, dict)]
+
+
+def match_rates_for_clubs(
+    params: dict[str, Any] | None,
+    league: str,
+    home_names: Sequence[str],
+    away_names: Sequence[str],
+) -> tuple[float, float, float] | None:
+    """Rates when both clubs resolve in one league block.
+
+    ``league`` is tried first. If that misses, a single other league that
+    contains both clubs is used. Two different leagues are not mixed: their
+    attack parameters are not on one scale.
+    """
+    if not isinstance(params, dict):
+        return None
+    homes = [str(name) for name in home_names if name]
+    aways = [str(name) for name in away_names if name]
+    if not homes or not aways:
+        return None
+
+    def _search(league_name: str) -> tuple[float, float, float] | None:
+        for home in homes:
+            for away in aways:
+                rates = match_rates(params, league_name, home, away)
+                if rates is not None:
+                    return rates
+        return None
+
+    preferred = str(league or "")
+    found = _search(preferred)
+    if found is not None:
+        return found
+    hits: list[tuple[float, float, float]] = []
+    for name in params.get("leagues") or {}:
+        if name == preferred:
+            continue
+        rates = _search(str(name))
+        if rates is not None:
+            hits.append(rates)
+    if len(hits) == 1:
+        return hits[0]
+    return None

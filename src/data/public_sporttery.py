@@ -17,11 +17,12 @@ from typing import Any, Callable
 from urllib.parse import urlencode
 
 from src.data.public_http import PublicSourceError, fetch_text
+from src.predict import parse_correct_score_prices
 from src.utils import get_data_dir, save_json, utc_now, validate_date
 
 CALCULATOR_URL = (
     "https://webapi.sporttery.cn/gateway/jc/football/getMatchCalculatorV1.qry"
-    "?poolCode=hhad,had,ttg&channel=c"
+    "?poolCode=hhad,had,ttg,crs&channel=c"
 )
 RESULT_URL = "https://webapi.sporttery.cn/gateway/jc/football/getMatchResultV1.qry"
 CALCULATOR_REFERER = "https://m.sporttery.cn/mjc/jsq/zqspf/"
@@ -289,6 +290,8 @@ def map_calculator(payload: dict[str, Any], target_date: str) -> tuple[dict[str,
             odds_missing.append("had")
         totals, totals_missing = _totals(match)
         odds_missing.extend(totals_missing)
+        crs_pool = match.get("crs") if isinstance(match.get("crs"), dict) else match.get("CRS")
+        correct_score = parse_correct_score_prices(crs_pool if isinstance(crs_pool, dict) else None)
         hhad = _pool(match, "hhad")
         hhad_prices = _had_prices(hhad)
         handicap = hhad.get("goalLine")
@@ -317,11 +320,13 @@ def map_calculator(payload: dict[str, Any], target_date: str) -> tuple[dict[str,
                 "avg_odds": avg,
                 "implied_probs": implied,
                 "totals": totals,
+                "correct_score": correct_score,
                 "bookmaker_count": 1 if implied else None,
                 "source": SOURCE,
                 "sp": {
                     "had": None if not implied else avg,
                     "hhad": hhad_out,
+                    "crs": correct_score,
                 },
                 "missing": odds_missing,
                 "match_id": None if match_id in (None, "") else str(match_id),

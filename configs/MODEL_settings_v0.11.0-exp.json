@@ -1,0 +1,119 @@
+{
+  "version": "0.11.0-exp",
+  "parent": "0.9.8",
+  "released": "2026-12-09",
+  "updated": "2026-12-09",
+  "summary": "Opt-in scoreline experiment. The reported score matrix does not stack the v0.9.8 draw corrections when score_matrix_without_draw_inflation is true. 1X2 keeps those corrections only when keep_stacked_1x2 is true.",
+  "upset_floor": 0.145,
+  "draw_protect": 1.3,
+  "base_rho": -0.105,
+  "international_variance_multiplier": 1.26,
+  "deep_favorite_odds": 1.22,
+  "deep_favorite_floor_extra": 0.025,
+  "deep_handicap_penalty": 0.055,
+  "confidence_high_threshold": 0.7,
+  "market_blend_weight": 0.28,
+  "elo_blend_weight": 0.16,
+  "totals_blend_weight": 0.27,
+  "recent_form_weight": 0.18,
+  "extreme_total_decay": {
+    "domestic": {
+      "6": 0.62,
+      "7": 0.4,
+      "8": 0.27
+    },
+    "international": {
+      "6": 0.5,
+      "7": 0.32,
+      "8": 0.2
+    }
+  },
+  "deep_extreme_extra": 0.82,
+  "stakes_multipliers": {
+    "normal": {
+      "home": 1.0,
+      "away": 1.0
+    },
+    "must_win": {
+      "home": 1.09,
+      "away": 1.06
+    },
+    "already_qualified": {
+      "home": 0.88,
+      "away": 0.88
+    },
+    "already_out": {
+      "home": 0.89,
+      "away": 0.89
+    },
+    "dead_rubber": {
+      "home": 0.86,
+      "away": 0.86
+    },
+    "cup_lead": {
+      "home": 0.91,
+      "away": 0.93
+    },
+    "cup_trail": {
+      "home": 1.08,
+      "away": 1.11
+    },
+    "weakened": {
+      "home": 0.92,
+      "away": 0.92
+    }
+  },
+  "stakes_supported": [
+    "normal",
+    "must_win",
+    "already_qualified",
+    "already_out",
+    "dead_rubber",
+    "cup_lead",
+    "cup_trail",
+    "weakened"
+  ],
+  "league_draw_boost": {
+    "UNL": 1.25,
+    "FRIENDLY": 1.23,
+    "INT": 1.21,
+    "domestic": 1.06,
+    "continental": 1.07,
+    "PL": 1.2,
+    "BL1": 1.08,
+    "SA": 1.04,
+    "PD": 1.07,
+    "FL1": 1.14,
+    "ELC": 1.18,
+    "DED": 0.95
+  },
+  "main_push_threshold": {
+    "domestic": 0.68,
+    "continental": 0.69,
+    "international": 0.71,
+    "UNL": 0.72,
+    "FRIENDLY": 0.72
+  },
+  "score_refinement": {
+    "high_score_decay": 0.85,
+    "extreme_score_decay": 0.7,
+    "low_score_boost": 1.12,
+    "extreme_total_enabled": true
+  },
+  "common_score_strength": 0.27,
+  "notes": [
+    "Opt-in research settings. Production remains v0.9.8 until this file is selected with FOOTBALL_MODEL_SETTINGS or model.settings_file.",
+    "Walk-forward selection on the eight leagues in the 2026-12-07 report chose hybrid_clean_cal by scoreline log-loss. Its 1X2 Brier, log-loss, and RPS match v0.9.8. The 34 settled forward reports do not yet show the same scoreline gain.",
+    "correct_score_blend_weight is 0. Jingcai 比分 prices can be blended when a future snapshot contains them. They are not in the historical walk-forward.",
+    "These are research probabilities. They are not a recommendation."
+  ],
+  "correct_score_blend_weight": 0.0,
+  "selected_variant": "hybrid_clean_cal",
+  "calibrate_lambda_to_totals": true,
+  "lambda_totals_weight": 1.0,
+  "score_matrix_without_draw_inflation": true,
+  "keep_stacked_1x2": true,
+  "score_matrix_source": "market_lambda_dc_rho",
+  "dc_params_file": "configs/dc_params_2026-12-07.json",
+  "fallback_rho": -0.040104
+}

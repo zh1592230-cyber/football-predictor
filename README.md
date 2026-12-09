@@ -32,6 +32,17 @@ python -m src.backtest.walkforward
 
 `python -m src.fit_dc` 把攻击、防守、主场、rho 和时间衰减 xi 写到 `configs/dc_params_<日期>.json`，并记下样本区间、场次数和联赛。历史 CSV 读不到时只记日志，不编造参数，退出码为 0。每份赛前报告和回测摘要都有 `model_version` 与 `dc_params_file`。v0.9.8 的 `dc_params_file` 为空，表示没有把这份拟合写进概率。
 
+## v0.11.0-exp 比分矩阵试验
+
+`configs/MODEL_settings_v0.11.0-exp.json` 仍是可选项，默认报告继续用 v0.9.8。它保留 v0.9.8 的 1X2 修正，比分矩阵不再叠那些平局放大，并在有大小球价格时把 λ 乘到去水后的大 2.5 上。ρ 来自 `configs/dc_params_2026-12-07.json` 里两队同属的联赛；对不上时用文件中各位 ρ 的中位数。竞彩比分 SP 的混合权重是 0，历史走步里没有这项价格。
+
+选择依据是八个联赛走步样本上的比分对数损失，同时要求 1X2 的 Brier、对数损失和 RPS 不差于 v0.9.8。数字在 `data/reports/scoreline_2026-12-09.md`。34 场已结算前向样本还没有复现这项比分收益，所以不要把这份文件改成默认。
+
+```bash
+FOOTBALL_MODEL_SETTINGS=configs/MODEL_settings_v0.11.0-exp.json python -m src.pipeline
+python -m src.backtest.scoreline_study
+```
+
 ## 旧适配器
 
 `src/model/predict.py` 里的 `run_daily`、`src/data/schedule.py` 和 `src/data/nowgoal.py` 是早先的赛程适配器，只保留给现有单元测试。每日任务不要调用它们。`python -m src.model.predict` 会退出。现行参数是 `configs/MODEL_settings_v0.9.8.json`（或显式选中的 v0.10.0）。`load_params()` 在不给路径时只返回代码里的适配器默认值，不会再读取已经删掉的旧参数文件。

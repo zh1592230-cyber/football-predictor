@@ -9,19 +9,47 @@ Nothing in a scored match, including its result, is used to fit that match.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Sequence
 
 from src.backtest.metrics import aggregate_scores, unit_probabilities
+from src.backtest.scoreline import (
+    ScorelineBatch,
+    choose_lambda_scale,
+    empirical_forecast,
+    format_scoreline_table,
+    market_over_probability,
+    matrix_from_labels,
+)
 from src.backtest.settle import score_probabilities
 from src.config import BASE_DIR
 from src.data.public_history import de_vig, prematch_elo
 from src.data.public_http import PublicSourceError
 from src.model.dixon_coles import XI_GRID, fit_league, match_rates
 from src.pipeline import estimate_lambda
-from src.predict import load_settings, outcomes_from_matrix, predict, score_matrix
+from src.predict import calibrate_lambdas_to_over, load_settings, outcomes_from_matrix, predict, score_matrix
 from src.utils import save_json
+
+SCORELINE_VARIANTS = (
+    "market",
+    "naive",
+    "v098",
+    "blend",
+    "dc",
+    "v098_lambda_cal",
+    "v098_lambda_cal_reweight",
+    "dc_lambda_cal",
+    "dc_league_scale",
+    "dc_league_scale_cal",
+    "clean_market_lambda",
+    "clean_market_lambda_cal",
+    "hybrid_dc",
+    "hybrid_dc_cal",
+    "hybrid_dc_scale",
+    "hybrid_clean_cal",
+)
 
 MARKET_WEIGHTS: tuple[float, ...] = (0.0, 0.25, 0.5, 0.75, 1.0)
 V098_SETTINGS = "configs/MODEL_settings_v0.9.8.json"
@@ -77,7 +105,7 @@ def _v098_probability(
     elo_home: float | None,
     elo_away: float | None,
     settings: dict[str, Any],
-) -> dict[str, float]:
+) -> dict[str, Any]:
     lam_home, lam_away = estimate_lambda(market)
     totals = None
     closing_totals = row.get("closing_totals_odds")
@@ -97,9 +125,89 @@ def _v098_probability(
         market_probs=market,
         market_totals=totals,
         settings_override=settings,
+        return_intermediate=True,
         **kwargs,
     )
-    return result["outcomes"]
+    return result
+
+
+def _scaled_matrix(
+    lam: float,
+    mu: float,
+    rho: float,
+    scale: float,
+    over_probability: float | None,
+) -> tuple[dict[tuple[int, int], float], dict[str, float]]:
+    """Dixon-Coles matrix after an optional rate scale and a market-total scale."""
+    scaled_home = lam * scale
+    scaled_away = mu * scale
+    if over_probability is not None:
+        scaled_home, scaled_away = calibrate_lambdas_to_over(
+            scaled_home, scaled_away, rho, over_probability, 1.0
+        )
+    matrix = score_matrix(scaled_home, scaled_away, rho)
+    return matrix, outcomes_from_matrix(matrix)
+
+
+def _add_scoreline(
+    batch: ScorelineBatch,
+    row: dict[str, Any],
+    market: dict[str, float],
+    market_weight: float,
+    rates: tuple[float, float, float],
+    v098_result: dict[str, Any],
+    naive: dict[str, Any] | None,
+    league_scale: float,
+    elo_home: float | None,
+    elo_away: float | None,
+    cal_settings: dict[str, Any],
+    cal_keep_settings: dict[str, Any],
+) -> None:
+    """Score every opt-in matrix on one match. The fit and the scale are already in the past."""
+    home_goals = int(row["home_goals"])
+    away_goals = int(row["away_goals"])
+    over = market_over_probability(row)
+    lam, mu, rho = rates
+    v098_matrix = matrix_from_labels(v098_result["intermediate"]["matrix"])
+    v098_probs = v098_result["outcomes"]
+    batch.add_market(market, over, home_goals, away_goals)
+    batch.add_naive(naive, home_goals, away_goals)
+    batch.add_model("v098", v098_probs, v098_matrix, home_goals, away_goals)
+
+    lam_market, mu_market = estimate_lambda(market)
+    weight = min(1.0, max(0.0, float(market_weight)))
+    blend_matrix = score_matrix(
+        weight * lam_market + (1.0 - weight) * lam,
+        weight * mu_market + (1.0 - weight) * mu,
+        rho,
+    )
+    batch.add_model("blend", outcomes_from_matrix(blend_matrix), blend_matrix, home_goals, away_goals)
+    dc_matrix = score_matrix(lam, mu, rho)
+    batch.add_model("dc", outcomes_from_matrix(dc_matrix), dc_matrix, home_goals, away_goals)
+
+    def _add(name: str, matrix: dict[tuple[int, int], float], probabilities: dict[str, float]) -> None:
+        batch.add_model(name, probabilities, matrix, home_goals, away_goals)
+
+    cal_result = _v098_probability(row, market, elo_home, elo_away, cal_settings)
+    cal_keep = _v098_probability(row, market, elo_home, elo_away, cal_keep_settings)
+    _add("v098_lambda_cal", matrix_from_labels(cal_result["intermediate"]["matrix"]), cal_result["outcomes"])
+    _add("v098_lambda_cal_reweight", matrix_from_labels(cal_keep["intermediate"]["matrix"]), cal_keep["outcomes"])
+
+    dc_cal, dc_cal_probs = _scaled_matrix(lam, mu, rho, 1.0, over)
+    dc_scale, dc_scale_probs = _scaled_matrix(lam, mu, rho, league_scale, None)
+    dc_both, dc_both_probs = _scaled_matrix(lam, mu, rho, league_scale, over)
+    _add("dc_lambda_cal", dc_cal, dc_cal_probs)
+    _add("dc_league_scale", dc_scale, dc_scale_probs)
+    _add("dc_league_scale_cal", dc_both, dc_both_probs)
+
+    clean, clean_probs = _scaled_matrix(lam_market, mu_market, rho, 1.0, None)
+    clean_cal, clean_cal_probs = _scaled_matrix(lam_market, mu_market, rho, 1.0, over)
+    _add("clean_market_lambda", clean, clean_probs)
+    _add("clean_market_lambda_cal", clean_cal, clean_cal_probs)
+    _add("hybrid_dc", dc_matrix, v098_probs)
+    _add("hybrid_dc_cal", dc_cal, v098_probs)
+    _add("hybrid_dc_scale", dc_scale, v098_probs)
+    _add("hybrid_clean_cal", clean_cal, v098_probs)
 
 
 def _mean_score(probabilities: list[dict[str, float]], actuals: list[str]) -> dict[str, float] | None:
@@ -195,6 +303,14 @@ def walk_forward(
 
     predictions: list[dict[str, Any]] = []
     windows: list[dict[str, Any]] = []
+    scorelines = ScorelineBatch(SCORELINE_VARIANTS)
+    scale_choices: list[dict[str, Any]] = []
+    cal_settings = dict(settings)
+    cal_settings["calibrate_lambda_to_totals"] = True
+    cal_settings["lambda_totals_weight"] = 1.0
+    cal_settings["totals_blend_weight"] = 0.0
+    cal_keep_settings = dict(cal_settings)
+    cal_keep_settings["totals_blend_weight"] = float(settings.get("totals_blend_weight", 0.27) or 0.0)
     for league in sorted(grouped):
         ordered = sorted(grouped[league], key=lambda item: (str(item.get("date")), str(item.get("home")), str(item.get("away"))))
         if len(ordered) <= min_train:
@@ -206,6 +322,7 @@ def walk_forward(
         if origin is None or last is None:
             continue
         market_weight = 0.5
+        league_scale = 1.0
         previous_fit: dict[str, Any] | None = None
         window_start = origin
         while window_start <= last:
@@ -232,11 +349,13 @@ def walk_forward(
                     init=previous_fit,
                     max_iter=max_iter,
                 )
+                weight_params = {"leagues": {league: weight_fit}}
                 market_weight = _choose_market_weight(
-                    {"leagues": {league: weight_fit}},
+                    weight_params,
                     validation,
                     market_weights,
                 )
+                league_scale = choose_lambda_scale(weight_params, league, validation)
             fitted = fit_league(
                 train,
                 xi=xi,
@@ -247,6 +366,13 @@ def walk_forward(
             )
             previous_fit = fitted
             params = {"leagues": {league: fitted}}
+            if os.environ.get("FOOTBALL_WALKFORWARD_PROGRESS"):
+                print(
+                    f"walk-forward {league} {window_start.isoformat()} "
+                    f"n_train={len(train)} n_test={len(test)} scale={league_scale:g}",
+                    flush=True,
+                )
+            naive = empirical_forecast(train)
             for row in test:
                 played = _day(row.get("date"))
                 if played is None or played <= train_end:
@@ -254,6 +380,8 @@ def walk_forward(
                 market = de_vig(row.get("closing_odds"))
                 actual = _actual(int(row["home_goals"]), int(row["away_goals"]))
                 elo_home, elo_away = elo_by_id.get(id(row), (None, None))
+                rates = match_rates(params, league, str(row.get("home") or ""), str(row.get("away") or ""))
+                v098_full = None if market is None else _v098_probability(row, market, elo_home, elo_away, settings)
                 record = {
                     "date": played.isoformat(),
                     "league": league,
@@ -268,8 +396,23 @@ def walk_forward(
                     "dc": _dc_probability(params, row),
                     "market": market,
                     "blend": None if market is None else _blend_probability(params, row, market_weight, market),
-                    "v098": None if market is None else _v098_probability(row, market, elo_home, elo_away, settings),
+                    "v098": None if v098_full is None else v098_full["outcomes"],
                 }
+                if rates is not None and market is not None and v098_full is not None and record["dc"] and record["blend"]:
+                    _add_scoreline(
+                        scorelines,
+                        row,
+                        market,
+                        market_weight,
+                        rates,
+                        v098_full,
+                        naive,
+                        league_scale,
+                        elo_home,
+                        elo_away,
+                        cal_settings,
+                        cal_keep_settings,
+                    )
                 predictions.append(record)
             windows.append(
                 {
@@ -280,11 +423,19 @@ def walk_forward(
                     "n_train": len(train),
                     "n_test": len(test),
                     "market_weight": market_weight,
+                    "lambda_scale": league_scale,
                     "rho": fitted.get("rho"),
                     "xi": fitted.get("xi"),
                     "home_advantage": fitted.get("home_advantage"),
                     "model_version": "0.10.0",
                     "dc_params_file": None,
+                }
+            )
+            scale_choices.append(
+                {
+                    "league": league,
+                    "window_start": window_start.isoformat(),
+                    "lambda_scale": league_scale,
                 }
             )
             window_start = window_end
@@ -314,7 +465,10 @@ def walk_forward(
                 "v0.9.8": _score_rows(paired, "v098"),
             },
             "dc_all_out_of_sample": _score_rows(predictions, "dc"),
+            "scoreline": scorelines.summary(),
         },
+        "lambda_scales": scale_choices,
+        "lambda_scale_objective": "per-league scoreline log-loss on the validation slice before the window",
         "actual_draw_rate": None if not actual_draws else round(sum(actual_draws) / len(actual_draws), 6),
         "last_market_weight": None if not weights_used else weights_used[-1],
         "market_weights": weights_used,
@@ -356,6 +510,21 @@ def _table(report: dict[str, Any]) -> str:
     lines.append(f"Actual draw rate on the paired matches: {draw_rate}")
     lines.append(f"Walk-forward market-weight counts (weight:windows): {weight_text}")
     lines.append("Lower Brier, log-loss, and RPS are better. These are historical out-of-sample scores.")
+    scoreline = (report.get("metrics") or {}).get("scoreline")
+    if isinstance(scoreline, dict) and scoreline:
+        lines.append("")
+        lines.append(
+            "Correct-score and total-goals scores use the same paired matches. "
+            "Scoreline log-loss is the selection metric. Top-1 and top-3 hit rates are reported beside it. "
+            "The market row has 1X2 and over/under 2.5 only, so its correct-score cells are blank."
+        )
+        lines.append("")
+        lines.append(format_scoreline_table(scoreline, SCORELINE_VARIANTS))
+        lines.append("")
+        lines.append(
+            "Per-league lambda scales are chosen on each window's validation slice by scoreline log-loss, "
+            "using Dixon-Coles rates fit only on matches before that slice."
+        )
     return "\n".join(lines)
 
 
