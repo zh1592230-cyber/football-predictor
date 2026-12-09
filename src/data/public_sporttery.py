@@ -155,9 +155,18 @@ def _fixture_status(match: dict[str, Any]) -> str:
 
 
 def _on_date(group: dict[str, Any], match: dict[str, Any], target_date: str) -> bool:
-    match_date = _text(match.get("matchDate"))
+    """Keep a match on its Jingcai sales day.
+
+    ``businessDate`` is the sales day printed on the slip. Kickoff after
+    midnight Beijing time is stored in ``matchDate`` as the next calendar
+    day, so matching either field counts the same match on two dates.
+    A sales day, on the match or on its group, is the only key. ``matchDate``
+    is used only when no sales day was published.
+    """
     business = _text(match.get("businessDate") or group.get("businessDate"))
-    return match_date == target_date or business == target_date
+    if business:
+        return business == target_date
+    return _text(match.get("matchDate")) == target_date
 
 
 def _iter_matches(payload: dict[str, Any]):

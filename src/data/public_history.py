@@ -1,9 +1,10 @@
 """Historical results and closing 1X2 prices from football-data.co.uk CSVs.
 
-The files are the free season CSVs. They feed Elo ratings and a Dixon-Coles
-rho estimate for research. The daily model keeps the rho in its settings file;
-this module does not replace that value. A closing price that is missing or
-not greater than 1 is left missing.
+The files are the free season CSVs. They feed Elo ratings, a Dixon-Coles
+rho estimate, and, in public mode, each club's recent results. The daily
+model keeps the rho in its settings file; this module does not replace that
+value. A closing price that is missing or not greater than 1 is left missing.
+A club with no earlier scored row stays without a form string.
 """
 
 from __future__ import annotations
@@ -531,6 +532,70 @@ def prematch_elo(
             played[home] = played.get(home, 0) + 1
             played[away] = played.get(away, 0) + 1
     return result
+
+
+def recent_form(
+    rows: list[dict[str, Any]],
+    name: str,
+    *,
+    before: str,
+    limit: int = 5,
+) -> dict[str, Any]:
+    """Last finished matches for one club, oldest of that window first.
+
+    ``before`` is an exclusive ISO date. Rows on that day or later are left
+    out. Callers pass the kickoff's UTC date, not the next Beijing date, so a
+    local-dated row for the match itself stays out.
+    The string matches FormCollector: ``W`` / ``D`` / ``L``, at most ``limit``
+    results, oldest first. A club with no earlier scored row returns an empty
+    string. Unknown names are not filled in.
+    """
+    empty: dict[str, Any] = {"form_string": "", "recent": [], "played": 0, "source": None}
+    if not name or not isinstance(before, str) or len(before) != 10 or limit < 1:
+        return empty
+    found: list[dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        day = str(row.get("date") or "")
+        if len(day) != 10 or day >= before:
+            continue
+        home = str(row.get("home") or "")
+        away = str(row.get("away") or "")
+        home_goals = row.get("home_goals")
+        away_goals = row.get("away_goals")
+        if isinstance(home_goals, bool) or isinstance(away_goals, bool):
+            continue
+        if not isinstance(home_goals, int) or not isinstance(away_goals, int):
+            continue
+        home_side = bool(home) and teams_match(name, home)
+        away_side = bool(away) and teams_match(name, away)
+        if home_side == away_side:
+            continue
+        if home_goals == away_goals:
+            result = "D"
+        elif home_side:
+            result = "W" if home_goals > away_goals else "L"
+        else:
+            result = "W" if away_goals > home_goals else "L"
+        found.append(
+            {
+                "date": day,
+                "home": home,
+                "away": away,
+                "score": f"{home_goals}-{away_goals}",
+                "result": result,
+                "is_home": home_side,
+            }
+        )
+    found.sort(key=lambda item: (item["date"], item["home"], item["away"]))
+    chosen = found[-limit:]
+    return {
+        "form_string": "".join(item["result"] for item in chosen),
+        "recent": chosen,
+        "played": len(chosen),
+        "source": SOURCE if chosen else None,
+    }
 
 
 def lookup_elo(name: str, table: dict[str, dict[str, float | int]]) -> float | None:

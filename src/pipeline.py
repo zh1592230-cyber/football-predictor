@@ -302,6 +302,97 @@ def _empty_form() -> Dict[str, Any]:
     return {"home": {"form_string": ""}, "away": {"form_string": ""}}
 
 
+def _form_before(utc_date: str | None, target_date: str) -> str:
+    """Exclusive cutoff: the kickoff's UTC calendar date.
+
+    football-data.co.uk stores the league's local date. A European evening
+    kickoff is still that local day in UTC, and already the next day in
+    Beijing. Cutting on the Beijing date would keep the match's own row.
+    A missing kickoff uses the sales day.
+    """
+    text = (utc_date or "").strip()
+    if text:
+        try:
+            parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            parsed = None
+        if parsed is not None:
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed.astimezone(timezone.utc).date().isoformat()
+    return target_date
+
+
+def _without_this_fixture(rows: list, home_names: list[str], away_names: list[str], utc_day: str) -> list:
+    """Drop this pairing on the local day before the UTC date.
+
+    An Americas evening kickoff is dated the previous calendar day in the
+    CSV. Older meetings of the same clubs stay in the form.
+    """
+    try:
+        earliest = (datetime.fromisoformat(utc_day).date() - timedelta(days=1)).isoformat()
+    except ValueError:
+        return list(rows)
+    homes = [name for name in home_names if name]
+    aways = [name for name in away_names if name]
+    kept = []
+    for row in rows:
+        if not isinstance(row, dict):
+            kept.append(row)
+            continue
+        day = str(row.get("date") or "")
+        if len(day) != 10 or day < earliest:
+            kept.append(row)
+            continue
+        home = str(row.get("home") or "")
+        away = str(row.get("away") or "")
+        home_hit = any(teams_match(name, side) for name in homes for side in (home, away) if side)
+        away_hit = any(teams_match(name, side) for name in aways for side in (home, away) if side)
+        if home_hit and away_hit:
+            continue
+        kept.append(row)
+    return kept
+
+
+def _recent_side(rows: list, name: str, short: str, before: str) -> Dict[str, Any]:
+    from src.data.public_history import recent_form
+
+    found = recent_form(rows, name, before=before)
+    if not found["form_string"] and short and short != name:
+        found = recent_form(rows, short, before=before)
+    return found
+
+
+def _public_form(
+    rows: list,
+    home_name: str,
+    home_short: str,
+    away_name: str,
+    away_short: str,
+    utc_date: str | None,
+    target_date: str,
+) -> Dict[str, Any]:
+    """Recent W/D/L from football-data.co.uk rows. Clubs with no row stay blank."""
+    before = _form_before(utc_date, target_date)
+    usable = _without_this_fixture(rows, [home_name, home_short], [away_name, away_short], before)
+    home = _recent_side(usable, home_name, home_short, before)
+    away = _recent_side(usable, away_name, away_short, before)
+    present = bool(home["form_string"] or away["form_string"])
+    return {
+        "home": {"form_string": home["form_string"], "recent": home["recent"]},
+        "away": {"form_string": away["form_string"], "recent": away["recent"]},
+        "source": "football-data.co.uk",
+        "status": "ok" if present else "missing",
+        "collected_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def _save_form(data: Dict[str, Any], match_key: str, date_str: str) -> None:
+    out_dir = ensure_dir(get_data_dir("raw", date_str))
+    path = out_dir / f"form_{match_key}.json"
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def _lookup_pair(home_name: str, home_short: str, away_name: str, away_short: str, table: Dict[str, Any]):
     if not table:
         return None, None
@@ -340,6 +431,7 @@ def _collect_public(target_date: str, project_config: Dict[str, Any] | None):
 
     history_meta: Dict[str, Any] = {"source": "missing", "match_count": 0, "rho": None, "applied": False}
     elo_table: Dict[str, Any] = {}
+    history_rows: list = []
     try:
         slate = collect_slate(target_date)
     except PublicSourceError as exc:
@@ -351,7 +443,16 @@ def _collect_public(target_date: str, project_config: Dict[str, Any] | None):
             "matches": [],
         }
         empty_odds = {"source": "sporttery.cn", "matches": []}
-        return empty_fixtures, empty_odds, str(exc), None, history_meta, elo_table, _public_meta(None, str(exc))
+        return (
+            empty_fixtures,
+            empty_odds,
+            str(exc),
+            None,
+            history_meta,
+            elo_table,
+            _public_meta(None, str(exc)),
+            history_rows,
+        )
 
     fixtures = slate["fixtures"]
     odds_data = slate["odds"]
@@ -365,8 +466,9 @@ def _collect_public(target_date: str, project_config: Dict[str, Any] | None):
     print(f"  → 赔率快照已记录: {snap_path}")
     try:
         history = load_historical_matches()
-        elo_table = elo_ratings(history["matches"])
-        fit = estimate_rho(history["matches"])
+        history_rows = list(history["matches"])
+        elo_table = elo_ratings(history_rows)
+        fit = estimate_rho(history_rows)
         history_meta = {
             "source": history["source"],
             "match_count": history["match_count"],
@@ -389,7 +491,7 @@ def _collect_public(target_date: str, project_config: Dict[str, Any] | None):
             f"{public_meta['schedule_fallback']}，时间 {public_meta.get('fallback_fetched_at')}，"
             "本次 sporttery.cn 未返回在售 JSON"
         )
-    return fixtures, odds_data, None, slate.get("freshness"), history_meta, elo_table, public_meta
+    return fixtures, odds_data, None, slate.get("freshness"), history_meta, elo_table, public_meta, history_rows
 
 
 def _source_block(
@@ -409,11 +511,12 @@ def _source_block(
             "form": "football-data.org",
             "history": "not_used",
         }
+    history_source = history_meta.get("source") or "missing"
     block = {
         "schedule": "sporttery.cn",
         "odds": "sporttery.cn",
-        "form": "missing",
-        "history": history_meta.get("source") or "missing",
+        "form": "football-data.co.uk" if history_source == "football-data.co.uk" else "missing",
+        "history": history_source,
         "history_matches": history_meta.get("match_count", 0),
         "freshness": public_freshness,
         "dixon_coles_rho_estimate": history_meta.get("rho"),
@@ -569,6 +672,7 @@ def run_pipeline(
     public_meta: Dict[str, Any] = {}
     history_meta: Dict[str, Any] = {"source": "not_used", "match_count": 0, "rho": None, "applied": False}
     elo_table: Dict[str, Any] = {}
+    history_rows: list = []
     manual_meta: Dict[str, Any] = {
         "applied": False,
         "mode": None,
@@ -595,9 +699,16 @@ def run_pipeline(
         fixtures, odds_data, manual_meta = load_manual_slate(target_date)
         print(f"  → manual fixtures: {fixtures.get('count', 0)} 场")
     else:
-        fixtures, odds_data, public_error, public_freshness, history_meta, elo_table, public_meta = _collect_public(
-            target_date, project_config
-        )
+        (
+            fixtures,
+            odds_data,
+            public_error,
+            public_freshness,
+            history_meta,
+            elo_table,
+            public_meta,
+            history_rows,
+        ) = _collect_public(target_date, project_config)
 
     print("\n[2/5] 采集赔率...")
     if offline:
@@ -635,6 +746,7 @@ def run_pipeline(
                 history_meta,
                 elo_table,
                 public_meta,
+                history_rows,
             ) = _collect_public(target_date, project_config)
         elif not usable:
             odds_path = odds_col.save(odds_data, target_date)
@@ -748,6 +860,17 @@ def run_pipeline(
             form_data = _read_json(get_data_dir("raw", target_date, f"form_{form_key}.json"))
             if form_data is None:
                 form_data = _empty_form()
+        elif pipeline_source == "public" and history_rows:
+            form_data = _public_form(
+                history_rows,
+                home_name,
+                home_short,
+                away_name,
+                away_short,
+                fx.get("utcDate"),
+                target_date,
+            )
+            _save_form(form_data, form_key, target_date)
         elif form_col is None:
             form_data = _empty_form()
             form_data["status"] = "missing"
@@ -844,6 +967,7 @@ def run_pipeline(
             "form": {
                 "home": form_data.get("home", {}).get("form_string"),
                 "away": form_data.get("away", {}).get("form_string"),
+                "source": form_data.get("source"),
             },
             "injury": {
                 "status": injury_data.get("status"),
@@ -1075,7 +1199,11 @@ def run_pipeline(
                 out = item["prediction"]["outcomes"]
                 handle.write(f"## {item['match']} ({item['competition']})\n\n")
                 handle.write(f"- **时间**: {item['utcDate']}\n")
-                handle.write(f"- **近期状态**: 主 {item['form']['home']} / 客 {item['form']['away']}\n")
+                form_source = (item.get("form") or {}).get("source")
+                form_label = f"（{form_source}）" if form_source else ""
+                handle.write(
+                    f"- **近期状态**: 主 {item['form']['home']} / 客 {item['form']['away']}{form_label}\n"
+                )
                 handle.write(f"- **λ**: {item['lambda']['home']} / {item['lambda']['away']}\n")
                 elo = item.get("elo") or {}
                 if elo.get("blend") == "applied":

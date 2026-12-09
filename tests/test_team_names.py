@@ -241,6 +241,35 @@ class TeamNameTests(unittest.TestCase):
         self.assertTrue(teams_match("谢周三", "Sheffield Weds"))
         self.assertTrue(teams_match("布里斯托尔流浪", "Bristol Rvs"))
 
+    def test_snapshot_spellings_match_loaded_csv_names_only(self) -> None:
+        table = {
+            "Palmeiras": {"rating": 1600.0, "played": 10},
+            "Toluca": {"rating": 1550.0, "played": 8},
+            "Southampton": {"rating": 1490.0, "played": 12},
+            "Burnley": {"rating": 1510.0, "played": 12},
+            "Lens": {"rating": 1540.0, "played": 11},
+            "LASK": {"rating": 1400.0, "played": 9},
+            "Fenerbahce": {"rating": 1700.0, "played": 9},
+            "Bodo/Glimt": {"rating": 1650.0, "played": 9},
+        }
+        self.assertTrue(teams_match("南安普敦", "Southampton"))
+        self.assertTrue(teams_match("南安普敦", "南安普顿"))
+        self.assertTrue(teams_match("帕梅拉斯", "帕尔梅拉斯"))
+        self.assertTrue(teams_match("帕梅拉斯", "Palmeiras"))
+        self.assertTrue(teams_match("托卢卡", "Toluca"))
+        self.assertEqual(lookup_elo("帕梅拉斯", table), 1600.0)
+        self.assertEqual(lookup_elo("帕尔梅拉斯", table), 1600.0)
+        self.assertEqual(lookup_elo("托卢卡", table), 1550.0)
+        self.assertEqual(lookup_elo("南安普敦", table), 1490.0)
+        self.assertEqual(lookup_elo("南安普顿", table), 1490.0)
+        self.assertEqual(lookup_elo("朗斯", table), 1540.0)
+        for missing in ("LASK林茨", "费内巴切", "博德闪耀"):
+            self.assertNotIn(missing, CN_TEAM_NAMES)
+            self.assertIsNone(lookup_elo(missing, table))
+            self.assertFalse(teams_match(missing, "LASK"))
+            self.assertFalse(teams_match(missing, "Fenerbahce"))
+            self.assertFalse(teams_match(missing, "Bodo/Glimt"))
+
 
 if __name__ == "__main__":
     unittest.main()
