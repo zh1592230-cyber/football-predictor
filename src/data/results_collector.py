@@ -5,7 +5,8 @@ The backtest reads only ``data/results/YYYY-MM-DD.json``. Manual files
 sporttery.cn. ``FOOTBALL_DATA_API_KEY`` selects football-data.org when
 ``DATA_SOURCE`` is ``auto`` or ``keys``. Without that key, ``auto`` and
 ``public`` read sporttery.cn, then full-time scores from the keyless
-football-data.co.uk CSVs for fixtures saved that day. ``keys`` with no key
+football-data.co.uk CSVs only for fixtures that still have no final score.
+A published sporttery.cn score is kept when the CSV disagrees. ``keys`` with no key
 does not send HTTP. A missing CSV does not drop the other leagues. A fixture
 with no verified score stays unsettled. Postponed and cancelled matches stay
 out of the final-score sample unless a played score is actually in the CSV.
@@ -125,21 +126,44 @@ def _source_final(record: dict[str, Any], source: str) -> bool:
     return is_final(record) and record.get("source") == source
 
 
+def _note_score_conflict(kept: dict[str, Any], other: dict[str, Any]) -> None:
+    """Log when two final scores disagree. Matching scores stay quiet."""
+    if not is_final(kept) or not is_final(other):
+        return
+    kept_score = str(kept.get("score") or "")
+    other_score = str(other.get("score") or "")
+    if kept_score == other_score:
+        return
+    print(
+        f"[results] keep {kept.get('source')} {kept_score} for {kept.get('match')}; "
+        f"{other.get('source')} has {other_score}"
+    )
+
+
 def prefer_record(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
     """Keep an official final score when a later manual row is incomplete or older.
 
-    football-data.org still outranks every other row. A football-data.co.uk
-    final outranks a manual override and sporttery.cn, so an override remains
-    the fallback when the CSV has no played score. A manual row outranks a
-    sporttery.cn row. Postponed and cancelled rows stay non-final.
+    football-data.org still outranks every other row. A sporttery.cn final
+    and a finished manual override both stay when a football-data.co.uk row
+    disagrees, including a row from the adjacent local day. The CSV fills a
+    fixture that is not final yet. A manual row still outranks sporttery.cn.
+    Postponed and cancelled rows stay non-final.
     """
     if _source_final(incoming, _OFFICIAL_SOURCE):
         return incoming
     if _source_final(existing, _OFFICIAL_SOURCE):
         return existing
     if _source_final(incoming, _CSV_SOURCE):
+        if is_final(existing) and existing.get("source") != _CSV_SOURCE:
+            _note_score_conflict(existing, incoming)
+            return existing
         return incoming
     if _source_final(existing, _CSV_SOURCE):
+        if _source_final(incoming, "sporttery.cn") or (
+            incoming.get("source") == "override" and is_final(incoming)
+        ):
+            _note_score_conflict(incoming, existing)
+            return incoming
         return existing
     if existing.get("source") == "override" and incoming.get("source") == "sporttery.cn":
         return existing

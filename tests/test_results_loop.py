@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -429,6 +431,166 @@ class ResultsLoopTests(unittest.TestCase):
         backtest = run_backtest_for_date(day)
         self.assertEqual(backtest["evaluated"], 1)
         self.assertEqual(backtest["evaluations"][0]["actual_score"], "1-1")
+
+    def test_csv_score_does_not_replace_a_published_sporttery_final(self) -> None:
+        day = "2026-12-04"
+        raw = self.root / "raw" / day
+        raw.mkdir(parents=True)
+        (raw / "fixtures.json").write_text(
+            json.dumps(
+                {
+                    "matches": [
+                        {
+                            "id": 558812,
+                            "utcDate": "2026-12-04T19:00:00Z",
+                            "competition": {"code": "DED"},
+                            "homeTeam": {"shortName": "Telstar"},
+                            "awayTeam": {"shortName": "Groningen"},
+                        }
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        published = {
+            "success": True,
+            "errorCode": "0",
+            "value": {
+                "pages": 1,
+                "matchResult": [
+                    {
+                        "matchId": 558812,
+                        "matchDate": day,
+                        "homeTeam": "特尔斯达",
+                        "awayTeam": "格罗宁根",
+                        "sectionsNo999": "2:1",
+                        "matchResultStatus": "2",
+                    }
+                ],
+            },
+        }
+        adjacent = [
+            {
+                "date": "2026-12-03",
+                "league": "DED",
+                "division": "N1",
+                "season": "2627",
+                "home": "Telstar",
+                "away": "Groningen",
+                "home_goals": 9,
+                "away_goals": 9,
+            }
+        ]
+        os.environ["DATA_SOURCE"] = "public"
+
+        def transport(url, **kwargs):
+            return json.dumps(published)
+
+        buffer = io.StringIO()
+        with patch("src.data.public_sporttery.fetch_text", side_effect=transport), patch(
+            "urllib.request.urlopen"
+        ) as urlopen, redirect_stdout(buffer):
+            collected = collect_results(day, network=True, history_rows=adjacent)
+            urlopen.assert_not_called()
+        self.assertEqual(collected["api_status"], "fetched_public")
+        stored = load_results(day)["matches"]
+        self.assertEqual(len(stored), 1)
+        self.assertEqual(stored[0]["score"], "2-1")
+        self.assertEqual(stored[0]["source"], "sporttery.cn")
+        self.assertTrue(is_final(stored[0]))
+        log = buffer.getvalue()
+        self.assertIn("keep sporttery.cn 2-1", log)
+        self.assertIn("football-data.co.uk has 9-9", log)
+
+    def test_csv_fills_a_missing_score_and_leaves_a_finished_override(self) -> None:
+        day = "2026-12-05"
+        raw = self.root / "raw" / day
+        raw.mkdir(parents=True)
+        (raw / "fixtures.json").write_text(
+            json.dumps(
+                {
+                    "matches": [
+                        {
+                            "id": 1,
+                            "utcDate": "2026-12-05T15:00:00Z",
+                            "competition": {"code": "PL"},
+                            "homeTeam": {"shortName": "Man United"},
+                            "awayTeam": {"shortName": "Coventry City"},
+                        },
+                        {
+                            "id": 2,
+                            "utcDate": "2026-12-05T15:00:00Z",
+                            "competition": {"code": "PL"},
+                            "homeTeam": {"shortName": "Chelsea"},
+                            "awayTeam": {"shortName": "Liverpool"},
+                        },
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        (raw / "results_override.json").write_text(
+            json.dumps(
+                {
+                    "matches": [
+                        {
+                            "home": "Man United",
+                            "away": "Coventry City",
+                            "score": "",
+                            "status": "NO_RESULT_YET",
+                            "competition": "PL",
+                        },
+                        {
+                            "home": "Chelsea",
+                            "away": "Liverpool",
+                            "score": "3-0",
+                            "competition": "PL",
+                        },
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        rows = [
+            {
+                "date": day,
+                "league": "PL",
+                "division": "E0",
+                "season": "2627",
+                "home": "Man United",
+                "away": "Coventry",
+                "home_goals": 3,
+                "away_goals": 1,
+            },
+            {
+                "date": day,
+                "league": "PL",
+                "division": "E0",
+                "season": "2627",
+                "home": "Chelsea",
+                "away": "Liverpool",
+                "home_goals": 9,
+                "away_goals": 9,
+            },
+        ]
+        os.environ["DATA_SOURCE"] = "public"
+
+        def blocked(url, **kwargs):
+            raise PublicSourceError("HTTP 567")
+
+        buffer = io.StringIO()
+        with patch("src.data.public_sporttery.fetch_text", side_effect=blocked), patch(
+            "urllib.request.urlopen"
+        ) as urlopen, redirect_stdout(buffer):
+            collect_results(day, network=True, history_rows=rows)
+            urlopen.assert_not_called()
+        stored = {item["match"]: item for item in load_results(day)["matches"]}
+        self.assertEqual(stored["Man United vs Coventry City"]["score"], "3-1")
+        self.assertEqual(stored["Man United vs Coventry City"]["source"], "football-data.co.uk")
+        self.assertEqual(stored["Chelsea vs Liverpool"]["score"], "3-0")
+        self.assertEqual(stored["Chelsea vs Liverpool"]["source"], "override")
+        self.assertIn("keep override 3-0", buffer.getvalue())
+        self.assertIn("football-data.co.uk has 9-9", buffer.getvalue())
 
 
 if __name__ == "__main__":
