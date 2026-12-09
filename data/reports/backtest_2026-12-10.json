@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-10",
+  "status": "completed",
+  "model_version": "0.9.8",
+  "dc_params_file": null,
+  "total_predictions": 7,
+  "evaluated": 0,
+  "hit_1x2": 0,
+  "hit_score_top1": 0,
+  "hit_score_top3": 0,
+  "hit_rate": 0,
+  "model_scores": {
+    "count": 0,
+    "brier": null,
+    "log_loss": null,
+    "rps": null
+  },
+  "market_scores": {
+    "count": 0,
+    "brier": null,
+    "log_loss": null,
+    "rps": null
+  },
+  "results_file": "data/results/2026-12-10.json",
+  "final_results": 0,
+  "evaluations": [
+    {
+      "match": "马赛 vs 塞尔塔",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "比亚韦 vs 水晶宫",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "安德莱 vs 霍芬海姆",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "阿尔克马 vs 格风暴",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "AC米兰 vs 桑德兰",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "里昂 vs 圣吉联合",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "勒沃库森 vs 贝西克塔",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    }
+  ],
+  "generated_at": "2026-12-09T23:52:18.514363+00:00",
+  "run_started_at": "2026-12-09T23:51:27+00:00"
+}

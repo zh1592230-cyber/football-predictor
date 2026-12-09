@@ -6,6 +6,7 @@
   "total_predictions": 10,
   "evaluated": 0,
   "hit_1x2": 0,
+  "hit_score_top1": 0,
   "hit_score_top3": 0,
   "hit_rate": 0,
   "model_scores": {
@@ -84,6 +85,6 @@
       "model_version": "0.9.8"
     }
   ],
-  "generated_at": "2026-12-09T04:03:18.577377+00:00",
-  "run_started_at": "2026-12-09T04:02:25+00:00"
+  "generated_at": "2026-12-09T23:52:18.513199+00:00",
+  "run_started_at": "2026-12-09T23:51:27+00:00"
 }
