@@ -141,7 +141,16 @@ def evaluate_prediction(
     hit_1x2 = (best == actual_side) if best and actual_side else False
     top_scores = pred_item.get("prediction", {}).get("top_scores", [])
     actual_score = actual.get("score")
-    hit_score = any(item[0] == actual_score for item in top_scores[:3]) if top_scores else False
+
+    def _top_label(item: Any) -> str:
+        if isinstance(item, (list, tuple)) and item:
+            return str(item[0])
+        if isinstance(item, dict):
+            return str(item.get("score") or "")
+        return ""
+
+    hit_score = any(_top_label(item) == str(actual_score) for item in top_scores[:3]) if top_scores else False
+    hit_top1 = bool(top_scores) and _top_label(top_scores[0]) == str(actual_score or "")
     model_probabilities = unit_probabilities(outcomes)
     model_scores = _rounded_scores(model_probabilities, actual_side)
     market_probabilities = market_baseline(pred_item)
@@ -153,6 +162,7 @@ def evaluate_prediction(
         "actual_score": actual_score,
         "actual_side": actual_side,
         "hit_1x2": hit_1x2,
+        "hit_score_top1": hit_top1,
         "hit_score_top3": hit_score,
         "stakes": pred_item.get("stakes"),
         "result_source": actual.get("source"),
@@ -244,6 +254,7 @@ def run_backtest_for_date(date_str: str) -> dict[str, Any]:
         "total_predictions": len(report.get("predictions", [])),
         "evaluated": len(evaluated),
         "hit_1x2": len(hits),
+        "hit_score_top1": sum(1 for item in evaluated if item.get("hit_score_top1")),
         "hit_score_top3": sum(1 for item in evaluated if item.get("hit_score_top3")),
         "hit_rate": round(len(hits) / len(evaluated), 3) if evaluated else 0,
         "model_scores": scores["model"],
@@ -315,6 +326,7 @@ def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
 
     evaluated = sum(item["evaluated"] for item in days)
     hits = sum(item["hit_1x2"] for item in days)
+    top1 = sum(item.get("hit_score_top1", 0) for item in days)
     top3 = sum(item.get("hit_score_top3", 0) for item in days)
     rate = hits / evaluated if evaluated else 0
     week_scores = proper_score_summary(
@@ -333,6 +345,7 @@ def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
         "DC参数文件: " + ", ".join(sorted({str(item.get("dc_params_file")) for item in days if item.get("dc_params_file")}) or ["未使用"]),
         f"终场样本: n={evaluated}",
         f"最高概率结果与终场 1X2 一致: {hits}/{evaluated} ({rate:.1%})",
+        f"比分最高概率覆盖: {top1}/{evaluated}",
         f"比分前三覆盖: {top3}/{evaluated}",
         *_score_block_lines("模型概率评分", week_scores["model"]),
         *_score_block_lines("市场概率评分", week_scores["market"]),
@@ -395,6 +408,7 @@ def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
                 "path": str(path),
                 "evaluated": evaluated,
                 "hit_1x2": hits,
+                "hit_score_top1": top1,
                 "hit_score_top3": top3,
                 "hit_rate": round(rate, 3) if evaluated else 0,
                 "model_scores": week_scores["model"],
@@ -407,6 +421,7 @@ def update_weekly_summary(week_id: str | None = None) -> dict[str, Any]:
         "path": str(path),
         "evaluated": evaluated,
         "hit_1x2": hits,
+        "hit_score_top1": top1,
         "hit_score_top3": top3,
         "hit_rate": round(rate, 3) if evaluated else 0,
         "model_scores": week_scores["model"],

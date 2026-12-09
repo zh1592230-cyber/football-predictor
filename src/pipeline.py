@@ -40,7 +40,7 @@ from src.data.odds_collector import OddsCollector, OddsSourceError
 from src.data.public_http import PublicSourceError
 from src.data.sentiment_collector import SentimentCollector
 from src.data.source_select import configured_data_source, resolve_pipeline_source
-from src.model.dixon_coles import match_rates
+from src.model.dixon_coles import match_rates, match_rates_for_clubs
 from src.notify.pusher import ReportPusher
 from src.predict import load_settings, predict
 from src.runtime_config import (
@@ -912,17 +912,47 @@ def run_pipeline(
         market_totals = market_totals_from_odds(matched_odds.get("totals"))
 
         context = comp_code if comp_code else "domestic"
-        lam_h, lam_a, match_settings, dc_applied = blend_with_dc(
-            lam_h,
-            lam_a,
-            settings,
-            dc_params,
-            context,
-            home_name,
-            away_name,
-            home_short,
-            away_short,
-        )
+        score_source = str(settings.get("score_matrix_source") or "")
+        score_rates = None
+        score_rho = None
+        if score_source in {"dixon_coles", "market_lambda_dc_rho"}:
+            looked = match_rates_for_clubs(
+                dc_params,
+                context,
+                [home_name, home_short],
+                [away_name, away_short],
+            )
+            if score_source == "dixon_coles" and looked is not None:
+                score_rates = looked
+            elif score_source == "dixon_coles":
+                # Clubs that do not share a fitted league keep the market lambdas.
+                score_rho = settings.get("fallback_rho", settings.get("base_rho"))
+            elif score_source == "market_lambda_dc_rho":
+                if looked is not None:
+                    score_rho = looked[2]
+                else:
+                    score_rho = settings.get("fallback_rho", settings.get("base_rho"))
+            # The 1X2 lambdas stay on the market estimate. Fitted rates, when
+            # both clubs share a league, feed only the score matrix.
+            lam_h, lam_a, match_settings, dc_applied = lam_h, lam_a, dict(settings), looked is not None
+        else:
+            lam_h, lam_a, match_settings, dc_applied = blend_with_dc(
+                lam_h,
+                lam_a,
+                settings,
+                dc_params,
+                context,
+                home_name,
+                away_name,
+                home_short,
+                away_short,
+            )
+        scale_table = match_settings.get("lambda_scale_by_league")
+        if isinstance(scale_table, dict) and scale_table:
+            folded = {str(key).casefold(): value for key, value in scale_table.items()}
+            chosen = folded.get(str(context).casefold(), folded.get("default", match_settings.get("lambda_scale", 1.0)))
+            match_settings = dict(match_settings)
+            match_settings["lambda_scale"] = chosen
         elo_home, elo_away = _lookup_pair(home_name, home_short, away_name, away_short, elo_table)
         elo_ready = elo_home is not None and elo_away is not None
         elo_record = {
@@ -944,6 +974,9 @@ def run_pipeline(
             stakes=stakes,
             settings_override=match_settings,
             dc_params_applied=dc_applied,
+            score_rates=score_rates,
+            score_rho=score_rho,
+            market_correct_scores=matched_odds.get("correct_score"),
             **predict_kwargs,
         )
         pred.pop("confidence", None)

@@ -12,6 +12,7 @@ common_score_strength (0.22 -> 0.27) and extreme_total_decay.domestic.6
 import json
 import math
 import os
+import re
 from typing import Dict, Tuple, List, Optional, Any
 
 from src.model.devig import de_vig_over_under
@@ -144,6 +145,241 @@ def align_matrix_to_outcomes(matrix: Dict, outcomes: Dict) -> Dict:
         aligned[(home_goals, away_goals)] = max(0.0, probability * scale)
     total = sum(aligned.values()) or 1.0
     return {cell: value / total for cell, value in aligned.items()}
+
+
+_SCORE_EXPERIMENT_KEYS = (
+    "score_matrix_without_draw_inflation",
+    "keep_stacked_1x2",
+    "calibrate_lambda_to_totals",
+    "lambda_totals_weight",
+    "lambda_scale",
+    "lambda_scale_by_league",
+    "correct_score_blend_weight",
+    "score_matrix_source",
+    "fallback_rho",
+)
+_CRS_CELL = re.compile(r"^s(\d{1,2})s(\d{1,2})$", re.IGNORECASE)
+_CRS_OTHER = {"s-1sh": "home", "s-1sd": "draw", "s-1sa": "away"}
+
+
+def _settings_without_score_experiments(settings: Dict) -> Dict:
+    """Drop opt-in scoreline keys so a nested call follows the saved 1X2 path."""
+    plain = dict(settings)
+    for key in _SCORE_EXPERIMENT_KEYS:
+        plain.pop(key, None)
+    return plain
+
+
+def matrix_over_probability(matrix: Dict) -> float:
+    return sum(probability for (home_goals, away_goals), probability in matrix.items() if home_goals + away_goals >= 3)
+
+
+def matrix_expected_goals(matrix: Dict) -> float:
+    return sum((home_goals + away_goals) * probability for (home_goals, away_goals), probability in matrix.items())
+
+
+def calibrate_lambdas_to_over(
+    lam: float,
+    mu: float,
+    rho: float,
+    market_over: float,
+    weight: float = 1.0,
+) -> Tuple[float, float]:
+    """Scale both rates so P(total goals >= 3) moves toward ``market_over``.
+
+    The ratio of the two rates stays put. ``weight`` 0 leaves the rates
+    unchanged. ``weight`` 1 aims at the market total. The search is the same
+    Dixon-Coles matrix the scoreline uses, so the target includes rho.
+    """
+    try:
+        share = float(weight)
+    except (TypeError, ValueError):
+        return lam, mu
+    share = min(1.0, max(0.0, share))
+    try:
+        target_market = float(market_over)
+    except (TypeError, ValueError):
+        return lam, mu
+    if share <= 0.0 or not math.isfinite(target_market):
+        return lam, mu
+    target_market = min(0.99, max(0.01, target_market))
+
+    def over_at(scale: float) -> float:
+        matrix = score_matrix(max(0.05, lam * scale), max(0.05, mu * scale), rho)
+        return matrix_over_probability(matrix)
+
+    model_over = over_at(1.0)
+    target = (1.0 - share) * model_over + share * target_market
+    target = min(0.98, max(0.02, target))
+    low, high = 0.35, 2.5
+    over_low, over_high = over_at(low), over_at(high)
+    if target <= over_low:
+        scale = low
+    elif target >= over_high:
+        scale = high
+    else:
+        for _ in range(28):
+            mid = 0.5 * (low + high)
+            if over_at(mid) < target:
+                low = mid
+            else:
+                high = mid
+        scale = 0.5 * (low + high)
+    return max(0.05, lam * scale), max(0.05, mu * scale)
+
+
+def parse_correct_score_prices(pool: Optional[Dict]) -> Optional[Dict]:
+    """Read Jingcai 比分 decimal prices.
+
+    Named cells use ``s01s00`` for 1-0. ``s-1sh``, ``s-1sd`` and ``s-1sa`` are
+    the home, draw, and away "other score" buckets. An empty pool stays None
+    so a calculator snapshot that did not request 比分 keeps working.
+    """
+    if not isinstance(pool, dict) or not pool:
+        return None
+    if "scores" in pool or "other" in pool:
+        scores = pool.get("scores") if isinstance(pool.get("scores"), dict) else {}
+        other = pool.get("other") if isinstance(pool.get("other"), dict) else {}
+        if len(scores) + len(other) < 2:
+            return None
+        return {"scores": dict(scores), "other": dict(other)}
+    scores: Dict[str, float] = {}
+    other: Dict[str, float] = {}
+    for key, value in pool.items():
+        if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+            continue
+        try:
+            price = float(value)
+        except (TypeError, ValueError):
+            continue
+        if not math.isfinite(price) or price <= 1.0:
+            continue
+        side = _CRS_OTHER.get(str(key).strip().lower())
+        if side:
+            other[side] = price
+            continue
+        matched = _CRS_CELL.match(str(key).strip())
+        if not matched:
+            continue
+        scores[f"{int(matched.group(1))}-{int(matched.group(2))}"] = price
+    if len(scores) + len(other) < 2:
+        return None
+    return {"scores": scores, "other": other}
+
+
+def devig_correct_score(book: Optional[Dict]) -> Optional[Dict]:
+    """Turn correct-score decimal prices into a unit distribution.
+
+    The result has ``cells`` for named scorelines and ``other`` for the three
+    leftover buckets. Fewer than two prices cannot be de-vigged.
+    """
+    parsed = parse_correct_score_prices(book)
+    if not parsed:
+        return None
+    labels: List[Tuple[str, str]] = []
+    prices: List[float] = []
+    for label, price in parsed["scores"].items():
+        try:
+            number = float(price)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(number) and number > 1.0:
+            labels.append(("cell", str(label)))
+            prices.append(number)
+    for side in ("home", "draw", "away"):
+        raw = parsed["other"].get(side)
+        if raw is None:
+            continue
+        try:
+            number = float(raw)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(number) and number > 1.0:
+            labels.append(("other", side))
+            prices.append(number)
+    if len(prices) < 2:
+        return None
+    inverse = [1.0 / price for price in prices]
+    total = math.fsum(inverse)
+    if total <= 0.0 or not math.isfinite(total):
+        return None
+    cells: Dict[Tuple[int, int], float] = {}
+    other: Dict[str, float] = {}
+    for (kind, label), weight in zip(labels, inverse):
+        probability = weight / total
+        if kind == "cell":
+            home_goals, away_goals = label.split("-", 1)
+            cells[(int(home_goals), int(away_goals))] = probability
+        else:
+            other[label] = probability
+    return {"cells": cells, "other": other}
+
+
+def blend_matrix_with_correct_score(
+    matrix: Dict,
+    book: Optional[Dict],
+    weight: float,
+) -> Dict:
+    """Mix a de-vigged 比分 book into the score matrix.
+
+    Named prices land on their cells. Each "other" bucket is spread over the
+    unnamed cells of that 1X2 side in proportion to the model. ``weight`` 0
+    returns the model matrix unchanged.
+    """
+    try:
+        share = float(weight)
+    except (TypeError, ValueError):
+        return matrix
+    share = min(1.0, max(0.0, share))
+    if share <= 0.0 or not book:
+        return matrix
+    devigged = devig_correct_score(book)
+    if not devigged:
+        return matrix
+    named: Dict[Tuple[int, int], float] = {}
+    extra = {"home": 0.0, "draw": 0.0, "away": 0.0}
+    for (home_goals, away_goals), probability in devigged["cells"].items():
+        if (home_goals, away_goals) in matrix:
+            named[(home_goals, away_goals)] = probability
+        elif home_goals > away_goals:
+            extra["home"] += probability
+        elif home_goals == away_goals:
+            extra["draw"] += probability
+        else:
+            extra["away"] += probability
+    for side, probability in devigged["other"].items():
+        extra[side] = extra.get(side, 0.0) + probability
+    market = {cell: 0.0 for cell in matrix}
+    for cell, probability in named.items():
+        market[cell] = probability
+
+    def _spread(side: str, pool: List[Tuple[int, int]]) -> None:
+        mass = extra.get(side) or 0.0
+        if mass <= 0.0 or not pool:
+            return
+        base = [matrix[cell] for cell in pool]
+        base_total = math.fsum(base)
+        if base_total <= 0.0:
+            share_each = mass / len(pool)
+            for cell in pool:
+                market[cell] += share_each
+            return
+        for cell, base_probability in zip(pool, base):
+            market[cell] += mass * base_probability / base_total
+
+    _spread("home", [cell for cell in matrix if cell[0] > cell[1] and cell not in named])
+    _spread("draw", [cell for cell in matrix if cell[0] == cell[1] and cell not in named])
+    _spread("away", [cell for cell in matrix if cell[0] < cell[1] and cell not in named])
+    market_total = math.fsum(market.values())
+    if market_total <= 0.0:
+        return matrix
+    market = {cell: probability / market_total for cell, probability in market.items()}
+    mixed = {
+        cell: (1.0 - share) * probability + share * market.get(cell, probability)
+        for cell, probability in matrix.items()
+    }
+    mixed_total = math.fsum(mixed.values()) or 1.0
+    return {cell: probability / mixed_total for cell, probability in mixed.items()}
 
 
 def resolve_over_probability(market_totals: Optional[Dict]) -> Optional[float]:
@@ -296,6 +532,9 @@ def predict(
     return_intermediate: bool = False,
     settings_override: Optional[Dict] = None,
     dc_params_applied: bool = False,
+    score_rates: Optional[Tuple[float, float, float]] = None,
+    score_rho: Optional[float] = None,
+    market_correct_scores: Optional[Dict] = None,
 ) -> Dict[str, Any]:
     """Main pre-match probability entry point.
 
@@ -303,10 +542,23 @@ def predict(
     false so the only low-score adjustment is the Dixon-Coles rho carried in
     ``base_rho``. In both versions the reported 1X2 is the marginal of the
     score matrix that produces ``top_scores``.
+
+    Opt-in keys (absent on v0.9.8, so the default path is unchanged):
+
+    - ``calibrate_lambda_to_totals`` scales both rates toward the de-vigged
+      over/under 2.5 price. It does not run unless that flag is true.
+    - ``lambda_scale`` multiplies both rates. 1.0 is a no-op.
+    - ``score_matrix_without_draw_inflation`` builds the reported score matrix
+      from the Dixon-Coles tau only. ``keep_stacked_1x2`` can still report the
+      v0.9.8 1X2 marginal from a separate call.
+    - ``correct_score_blend_weight`` mixes a de-vigged 比分 book into the
+      score matrix. Weight 0 leaves the matrix alone.
     """
     settings = dict(SETTINGS)
     if settings_override:
         settings.update(settings_override)
+    supplied_home = lam_home
+    supplied_away = lam_away
 
     # Input validation
     lam_home = max(0.05, float(lam_home))
@@ -326,45 +578,131 @@ def predict(
     # Stakes adjustment
     lam_home, lam_away = apply_stakes(lam_home, lam_away, stakes, settings)
 
-    # Matrix pipeline
-    matrix = score_matrix(lam_home, lam_away, rho)
-    matrix = apply_extreme_total_decay(matrix, is_intl=is_intl, is_deep=is_deep_favorite, settings=settings)
-    matrix = reweight_by_totals(matrix, market_totals, settings.get("totals_blend_weight", 0.28))
-    # 常见比分先验，提升 top-3 命中率
-    matrix = reweight_common_scores(matrix, strength=float(settings.get("common_score_strength", 0.27)))
+    clean_matrix = bool(settings.get("score_matrix_without_draw_inflation", False))
+    calibrate = bool(settings.get("calibrate_lambda_to_totals", False))
+    try:
+        lambda_scale = float(settings.get("lambda_scale", 1.0) or 1.0)
+    except (TypeError, ValueError):
+        lambda_scale = 1.0
+    if not math.isfinite(lambda_scale) or lambda_scale <= 0.0:
+        lambda_scale = 1.0
+    try:
+        cs_weight = float(settings.get("correct_score_blend_weight") or 0.0)
+    except (TypeError, ValueError):
+        cs_weight = 0.0
+    cs_weight = min(1.0, max(0.0, cs_weight))
+    keep_stacked = bool(settings.get("keep_stacked_1x2", False))
+    # Flags off: the block below is the historical v0.9.8 / v0.10.0 pipeline.
+    rate_adjustment = calibrate or abs(lambda_scale - 1.0) > 1e-12
+    if not clean_matrix and rate_adjustment and score_rates is None and score_rho is None:
+        adjusted_home, adjusted_away = lam_home, lam_away
+        if abs(lambda_scale - 1.0) > 1e-12:
+            adjusted_home = max(0.05, adjusted_home * lambda_scale)
+            adjusted_away = max(0.05, adjusted_away * lambda_scale)
+        if calibrate:
+            target_over = resolve_over_probability(market_totals)
+            try:
+                totals_weight = float(settings.get("lambda_totals_weight", 1.0))
+            except (TypeError, ValueError):
+                totals_weight = 1.0
+            if target_over is not None and totals_weight > 0.0:
+                adjusted_home, adjusted_away = calibrate_lambdas_to_over(
+                    adjusted_home, adjusted_away, rho, target_over, totals_weight
+                )
+        lam_home, lam_away = adjusted_home, adjusted_away
 
-    outcomes = outcomes_from_matrix(matrix)
-    # Elo blend only when both ratings were supplied. A missing rating is not 1500.
-    elo_applied = bool(stacked and elo_home is not None and elo_away is not None)
-    if stacked:
-        outcomes = apply_context(outcomes, context, settings)
-        if elo_applied:
-            elo_diff = (float(elo_home) - float(elo_away)) / 400.0
-            elo_home_p = 1 / (1 + 10 ** (-elo_diff))
-            elo_draw_p = 0.24
-            elo_away_p = max(0.0, 1 - elo_home_p - elo_draw_p)
-            elo_out = {"home": elo_home_p, "draw": elo_draw_p, "away": elo_away_p}
-            outcomes = blend_with_market(outcomes, elo_out, settings.get("elo_blend_weight", 0.14))
-        if market_probs:
-            outcomes = blend_with_market(outcomes, market_probs, settings.get("market_blend_weight", 0.24))
-        outcomes["draw"] *= settings.get("draw_protect", 1.18)
-        total = sum(outcomes.values()) or 1.0
-        outcomes = {k: v / total for k, v in outcomes.items()}
-        floor = settings.get("upset_floor", 0.160)
-        if is_deep_favorite:
-            floor += settings.get("deep_favorite_floor_extra", 0.030)
-        for side in ["home", "away"]:
-            if outcomes[side] < floor:
-                outcomes[side] = floor
-        total = sum(outcomes.values()) or 1.0
-        outcomes = {k: v / total for k, v in outcomes.items()}
-        matrix = align_matrix_to_outcomes(matrix, outcomes)
-    elif market_probs and float(settings.get("market_blend_weight") or 0) > 0:
-        outcomes = blend_with_market(outcomes, market_probs, settings.get("market_blend_weight", 0))
-        matrix = align_matrix_to_outcomes(matrix, outcomes)
-    outcomes = outcomes_from_matrix(matrix)
+    stacked_result = None
+    if clean_matrix and keep_stacked and stacked:
+        stacked_result = predict(
+            supplied_home,
+            supplied_away,
+            context=context,
+            market_probs=market_probs,
+            elo_home=elo_home,
+            elo_away=elo_away,
+            stakes=stakes,
+            market_totals=market_totals,
+            is_deep_favorite=is_deep_favorite,
+            settings_override=_settings_without_score_experiments(settings),
+            dc_params_applied=dc_params_applied,
+        )
 
-    # Top scores come from the same matrix as the 1X2 marginal.
+    if clean_matrix or score_rates is not None or score_rho is not None:
+        if score_rates is not None:
+            score_lam = max(0.05, float(score_rates[0]))
+            score_mu = max(0.05, float(score_rates[1]))
+            score_rho_value = float(score_rates[2])
+        else:
+            score_lam, score_mu = lam_home, lam_away
+            score_rho_value = float(score_rho) if score_rho is not None else rho
+        if abs(lambda_scale - 1.0) > 1e-12:
+            score_lam = max(0.05, score_lam * lambda_scale)
+            score_mu = max(0.05, score_mu * lambda_scale)
+        if calibrate:
+            target_over = resolve_over_probability(market_totals)
+            try:
+                totals_weight = float(settings.get("lambda_totals_weight", 1.0))
+            except (TypeError, ValueError):
+                totals_weight = 1.0
+            if target_over is not None and totals_weight > 0.0:
+                score_lam, score_mu = calibrate_lambdas_to_over(
+                    score_lam, score_mu, score_rho_value, target_over, totals_weight
+                )
+        matrix = score_matrix(score_lam, score_mu, score_rho_value)
+        if cs_weight > 0.0:
+            matrix = blend_matrix_with_correct_score(matrix, market_correct_scores, cs_weight)
+        if stacked_result is not None:
+            # Already rounded by the stacked call. Rounding again keeps those digits.
+            outcomes = {key: float(stacked_result["outcomes"][key]) for key in ("home", "draw", "away")}
+            elo_applied = stacked_result.get("elo_blend") == "applied"
+        else:
+            outcomes = outcomes_from_matrix(matrix)
+            elo_applied = False
+        lam_home, lam_away = score_lam, score_mu
+        rho = score_rho_value
+    else:
+        # Matrix pipeline
+        matrix = score_matrix(lam_home, lam_away, rho)
+        matrix = apply_extreme_total_decay(matrix, is_intl=is_intl, is_deep=is_deep_favorite, settings=settings)
+        matrix = reweight_by_totals(matrix, market_totals, settings.get("totals_blend_weight", 0.28))
+        # 常见比分先验，提升 top-3 命中率
+        matrix = reweight_common_scores(matrix, strength=float(settings.get("common_score_strength", 0.27)))
+
+        outcomes = outcomes_from_matrix(matrix)
+        # Elo blend only when both ratings were supplied. A missing rating is not 1500.
+        elo_applied = bool(stacked and elo_home is not None and elo_away is not None)
+        if stacked:
+            outcomes = apply_context(outcomes, context, settings)
+            if elo_applied:
+                elo_diff = (float(elo_home) - float(elo_away)) / 400.0
+                elo_home_p = 1 / (1 + 10 ** (-elo_diff))
+                elo_draw_p = 0.24
+                elo_away_p = max(0.0, 1 - elo_home_p - elo_draw_p)
+                elo_out = {"home": elo_home_p, "draw": elo_draw_p, "away": elo_away_p}
+                outcomes = blend_with_market(outcomes, elo_out, settings.get("elo_blend_weight", 0.14))
+            if market_probs:
+                outcomes = blend_with_market(outcomes, market_probs, settings.get("market_blend_weight", 0.24))
+            outcomes["draw"] *= settings.get("draw_protect", 1.18)
+            total = sum(outcomes.values()) or 1.0
+            outcomes = {k: v / total for k, v in outcomes.items()}
+            floor = settings.get("upset_floor", 0.160)
+            if is_deep_favorite:
+                floor += settings.get("deep_favorite_floor_extra", 0.030)
+            for side in ["home", "away"]:
+                if outcomes[side] < floor:
+                    outcomes[side] = floor
+            total = sum(outcomes.values()) or 1.0
+            outcomes = {k: v / total for k, v in outcomes.items()}
+            matrix = align_matrix_to_outcomes(matrix, outcomes)
+        elif market_probs and float(settings.get("market_blend_weight") or 0) > 0:
+            outcomes = blend_with_market(outcomes, market_probs, settings.get("market_blend_weight", 0))
+            matrix = align_matrix_to_outcomes(matrix, outcomes)
+        if cs_weight > 0.0:
+            matrix = blend_matrix_with_correct_score(matrix, market_correct_scores, cs_weight)
+        outcomes = outcomes_from_matrix(matrix)
+
+    # Top scores come from the reported score matrix.
+    # With keep_stacked_1x2 the 1X2 marginal is the separate stacked call.
     top_scores_raw = sorted(matrix.items(), key=lambda x: -x[1])[:6]
     top_scores = [(f"{i}-{j}", round(p, 4)) for (i, j), p in top_scores_raw]
 

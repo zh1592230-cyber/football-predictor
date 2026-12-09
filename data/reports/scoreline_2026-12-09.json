@@ -1,0 +1,1136 @@
+{
+  "generated_at": "2026-12-09T22:21:16.672050+00:00",
+  "selected_variant": "hybrid_clean_cal",
+  "settings_file": "configs/MODEL_settings_v0.11.0-exp.json",
+  "selection_rule": "minimum scoreline log-loss subject to 1X2 Brier, log-loss, and RPS not worse than v0.9.8",
+  "diagnosis": {
+    "n_champions_league": 7,
+    "matches": [
+      {
+        "match": "贝蒂斯 vs 科莫",
+        "lambda": {
+          "home": 1.504,
+          "away": 1.274
+        },
+        "market_over_2_5": 0.6763,
+        "reported_over_2_5": 0.5304,
+        "stages": [
+          {
+            "stage": "independent_poisson",
+            "over_2_5": 0.5253,
+            "p_1_1": 0.1191,
+            "p_0_0": 0.0622,
+            "top_score": "1-1",
+            "mean_goals": 2.7777
+          },
+          {
+            "stage": "dixon_coles_rho",
+            "over_2_5": 0.5253,
+            "p_1_1": 0.1316,
+            "p_0_0": 0.0747,
+            "top_score": "1-1",
+            "mean_goals": 2.7777
+          },
+          {
+            "stage": "extreme_total_decay",
+            "over_2_5": 0.5105,
+            "p_1_1": 0.1357,
+            "p_0_0": 0.077,
+            "top_score": "1-1",
+            "mean_goals": 2.6538
+          },
+          {
+            "stage": "totals_reweight",
+            "over_2_5": 0.5553,
+            "p_1_1": 0.1233,
+            "p_0_0": 0.07,
+            "top_score": "1-1",
+            "mean_goals": 2.766
+          },
+          {
+            "stage": "common_score_prior",
+            "over_2_5": 0.5469,
+            "p_1_1": 0.1289,
+            "p_0_0": 0.0704,
+            "top_score": "1-1",
+            "mean_goals": 2.7309
+          },
+          {
+            "stage": "after_draw_alignment",
+            "over_2_5": 0.5304,
+            "p_1_1": 0.149,
+            "p_0_0": 0.0814,
+            "top_score": "1-1",
+            "mean_goals": 2.6921
+          },
+          {
+            "stage": "league_draw_boost_on_1x2_only",
+            "draw": 0.2712,
+            "draw_before": 0.2712,
+            "league_multiplier": 1.0
+          }
+        ]
+      },
+      {
+        "match": "埃因霍温 vs 马竞",
+        "lambda": {
+          "home": 1.251,
+          "away": 1.468
+        },
+        "market_over_2_5": 0.6966,
+        "reported_over_2_5": 0.5298,
+        "stages": [
+          {
+            "stage": "independent_poisson",
+            "over_2_5": 0.511,
+            "p_1_1": 0.1211,
+            "p_0_0": 0.0659,
+            "top_score": "1-1",
+            "mean_goals": 2.7188
+          },
+          {
+            "stage": "dixon_coles_rho",
+            "over_2_5": 0.511,
+            "p_1_1": 0.1338,
+            "p_0_0": 0.0787,
+            "top_score": "1-1",
+            "mean_goals": 2.7188
+          },
+          {
+            "stage": "extreme_total_decay",
+            "over_2_5": 0.4971,
+            "p_1_1": 0.1376,
+            "p_0_0": 0.0809,
+            "top_score": "1-1",
+            "mean_goals": 2.6042
+          },
+          {
+            "stage": "totals_reweight",
+            "over_2_5": 0.5509,
+            "p_1_1": 0.1229,
+            "p_0_0": 0.0722,
+            "top_score": "1-1",
+            "mean_goals": 2.7386
+          },
+          {
+            "stage": "common_score_prior",
+            "over_2_5": 0.5428,
+            "p_1_1": 0.1285,
+            "p_0_0": 0.0728,
+            "top_score": "1-1",
+            "mean_goals": 2.7047
+          },
+          {
+            "stage": "after_draw_alignment",
+            "over_2_5": 0.5298,
+            "p_1_1": 0.1444,
+            "p_0_0": 0.0817,
+            "top_score": "1-1",
+            "mean_goals": 2.6746
+          },
+          {
+            "stage": "league_draw_boost_on_1x2_only",
+            "draw": 0.2722,
+            "draw_before": 0.2722,
+            "league_multiplier": 1.0
+          }
+        ]
+      },
+      {
+        "match": "LASK林茨 vs 费内巴切",
+        "lambda": {
+          "home": 1.493,
+          "away": 1.375
+        },
+        "market_over_2_5": 0.6684,
+        "reported_over_2_5": 0.5432,
+        "stages": [
+          {
+            "stage": "independent_poisson",
+            "over_2_5": 0.5466,
+            "p_1_1": 0.1166,
+            "p_0_0": 0.0568,
+            "top_score": "1-1",
+            "mean_goals": 2.8677
+          },
+          {
+            "stage": "dixon_coles_rho",
+            "over_2_5": 0.5466,
+            "p_1_1": 0.1289,
+            "p_0_0": 0.0691,
+            "top_score": "1-1",
+            "mean_goals": 2.8677
+          },
+          {
+            "stage": "extreme_total_decay",
+            "over_2_5": 0.5305,
+            "p_1_1": 0.1334,
+            "p_0_0": 0.0715,
+            "top_score": "1-1",
+            "mean_goals": 2.7286
+          },
+          {
+            "stage": "totals_reweight",
+            "over_2_5": 0.5677,
+            "p_1_1": 0.1229,
+            "p_0_0": 0.0658,
+            "top_score": "1-1",
+            "mean_goals": 2.8225
+          },
+          {
+            "stage": "common_score_prior",
+            "over_2_5": 0.5592,
+            "p_1_1": 0.1286,
+            "p_0_0": 0.0664,
+            "top_score": "1-1",
+            "mean_goals": 2.786
+          },
+          {
+            "stage": "after_draw_alignment",
+            "over_2_5": 0.5432,
+            "p_1_1": 0.1484,
+            "p_0_0": 0.0766,
+            "top_score": "1-1",
+            "mean_goals": 2.7489
+          },
+          {
+            "stage": "league_draw_boost_on_1x2_only",
+            "draw": 0.2702,
+            "draw_before": 0.2702,
+            "league_multiplier": 1.0
+          }
+        ]
+      },
+      {
+        "match": "朗斯 vs 博德闪耀",
+        "lambda": {
+          "home": 1.339,
+          "away": 1.342
+        },
+        "market_over_2_5": 0.7178,
+        "reported_over_2_5": 0.527,
+        "stages": [
+          {
+            "stage": "independent_poisson",
+            "over_2_5": 0.5017,
+            "p_1_1": 0.1231,
+            "p_0_0": 0.0685,
+            "top_score": "1-1",
+            "mean_goals": 2.6808
+          },
+          {
+            "stage": "dixon_coles_rho",
+            "over_2_5": 0.5017,
+            "p_1_1": 0.136,
+            "p_0_0": 0.0814,
+            "top_score": "1-1",
+            "mean_goals": 2.6808
+          },
+          {
+            "stage": "extreme_total_decay",
+            "over_2_5": 0.4883,
+            "p_1_1": 0.1397,
+            "p_0_0": 0.0836,
+            "top_score": "1-1",
+            "mean_goals": 2.572
+          },
+          {
+            "stage": "totals_reweight",
+            "over_2_5": 0.5503,
+            "p_1_1": 0.1227,
+            "p_0_0": 0.0735,
+            "top_score": "1-1",
+            "mean_goals": 2.7262
+          },
+          {
+            "stage": "common_score_prior",
+            "over_2_5": 0.5422,
+            "p_1_1": 0.1283,
+            "p_0_0": 0.074,
+            "top_score": "1-1",
+            "mean_goals": 2.693
+          },
+          {
+            "stage": "after_draw_alignment",
+            "over_2_5": 0.527,
+            "p_1_1": 0.1468,
+            "p_0_0": 0.0846,
+            "top_score": "1-1",
+            "mean_goals": 2.6576
+          },
+          {
+            "stage": "league_draw_boost_on_1x2_only",
+            "draw": 0.2735,
+            "draw_before": 0.2735,
+            "league_multiplier": 1.0
+          }
+        ]
+      },
+      {
+        "match": "斯图加特 vs 里尔",
+        "lambda": {
+          "home": 1.919,
+          "away": 0.772
+        },
+        "market_over_2_5": 0.6779,
+        "reported_over_2_5": 0.5071,
+        "stages": [
+          {
+            "stage": "independent_poisson",
+            "over_2_5": 0.5041,
+            "p_1_1": 0.1005,
+            "p_0_0": 0.0678,
+            "top_score": "1-0",
+            "mean_goals": 2.6897
+          },
+          {
+            "stage": "dixon_coles_rho",
+            "over_2_5": 0.5041,
+            "p_1_1": 0.111,
+            "p_0_0": 0.0784,
+            "top_score": "2-0",
+            "mean_goals": 2.6897
+          },
+          {
+            "stage": "extreme_total_decay",
+            "over_2_5": 0.4906,
+            "p_1_1": 0.114,
+            "p_0_0": 0.0805,
+            "top_score": "2-0",
+            "mean_goals": 2.5802
+          },
+          {
+            "stage": "totals_reweight",
+            "over_2_5": 0.5412,
+            "p_1_1": 0.1027,
+            "p_0_0": 0.0725,
+            "top_score": "2-0",
+            "mean_goals": 2.7061
+          },
+          {
+            "stage": "common_score_prior",
+            "over_2_5": 0.5313,
+            "p_1_1": 0.1077,
+            "p_0_0": 0.0732,
+            "top_score": "2-0",
+            "mean_goals": 2.6679
+          },
+          {
+            "stage": "after_draw_alignment",
+            "over_2_5": 0.5071,
+            "p_1_1": 0.1315,
+            "p_0_0": 0.0894,
+            "top_score": "1-1",
+            "mean_goals": 2.5948
+          },
+          {
+            "stage": "league_draw_boost_on_1x2_only",
+            "draw": 0.2271,
+            "draw_before": 0.2271,
+            "league_multiplier": 1.0
+          }
+        ]
+      },
+      {
+        "match": "利物浦 vs 波尔图",
+        "lambda": {
+          "home": 2.289,
+          "away": 0.578
+        },
+        "market_over_2_5": 0.6686,
+        "reported_over_2_5": 0.5246,
+        "stages": [
+          {
+            "stage": "independent_poisson",
+            "over_2_5": 0.5461,
+            "p_1_1": 0.0753,
+            "p_0_0": 0.0569,
+            "top_score": "2-0",
+            "mean_goals": 2.8627
+          },
+          {
+            "stage": "dixon_coles_rho",
+            "over_2_5": 0.5461,
+            "p_1_1": 0.0832,
+            "p_0_0": 0.0648,
+            "top_score": "2-0",
+            "mean_goals": 2.8627
+          },
+          {
+            "stage": "extreme_total_decay",
+            "over_2_5": 0.5302,
+            "p_1_1": 0.0861,
+            "p_0_0": 0.0671,
+            "top_score": "2-0",
+            "mean_goals": 2.7266
+          },
+          {
+            "stage": "totals_reweight",
+            "over_2_5": 0.5676,
+            "p_1_1": 0.0793,
+            "p_0_0": 0.0617,
+            "top_score": "2-0",
+            "mean_goals": 2.8208
+          },
+          {
+            "stage": "common_score_prior",
+            "over_2_5": 0.5558,
+            "p_1_1": 0.0836,
+            "p_0_0": 0.0628,
+            "top_score": "2-0",
+            "mean_goals": 2.7751
+          },
+          {
+            "stage": "after_draw_alignment",
+            "over_2_5": 0.5246,
+            "p_1_1": 0.1067,
+            "p_0_0": 0.0801,
+            "top_score": "2-0",
+            "mean_goals": 2.6646
+          },
+          {
+            "stage": "league_draw_boost_on_1x2_only",
+            "draw": 0.1765,
+            "draw_before": 0.1765,
+            "league_multiplier": 1.0
+          }
+        ]
+      },
+      {
+        "match": "多特蒙德 vs 国际米兰",
+        "lambda": {
+          "home": 1.533,
+          "away": 1.248
+        },
+        "market_over_2_5": 0.7106,
+        "reported_over_2_5": 0.5395,
+        "stages": [
+          {
+            "stage": "independent_poisson",
+            "over_2_5": 0.526,
+            "p_1_1": 0.1186,
+            "p_0_0": 0.062,
+            "top_score": "1-1",
+            "mean_goals": 2.7807
+          },
+          {
+            "stage": "dixon_coles_rho",
+            "over_2_5": 0.526,
+            "p_1_1": 0.131,
+            "p_0_0": 0.0744,
+            "top_score": "1-1",
+            "mean_goals": 2.7807
+          },
+          {
+            "stage": "extreme_total_decay",
+            "over_2_5": 0.5112,
+            "p_1_1": 0.1351,
+            "p_0_0": 0.0768,
+            "top_score": "1-1",
+            "mean_goals": 2.6563
+          },
+          {
+            "stage": "totals_reweight",
+            "over_2_5": 0.565,
+            "p_1_1": 0.1202,
+            "p_0_0": 0.0683,
+            "top_score": "1-1",
+            "mean_goals": 2.7912
+          },
+          {
+            "stage": "common_score_prior",
+            "over_2_5": 0.5566,
+            "p_1_1": 0.1257,
+            "p_0_0": 0.0688,
+            "top_score": "1-1",
+            "mean_goals": 2.7558
+          },
+          {
+            "stage": "after_draw_alignment",
+            "over_2_5": 0.5395,
+            "p_1_1": 0.1463,
+            "p_0_0": 0.08,
+            "top_score": "1-1",
+            "mean_goals": 2.7151
+          },
+          {
+            "stage": "league_draw_boost_on_1x2_only",
+            "draw": 0.2672,
+            "draw_before": 0.2672,
+            "league_multiplier": 1.0
+          }
+        ]
+      }
+    ],
+    "ablation": [
+      {
+        "variant": "v0.9.8",
+        "n": 7,
+        "mean_over_2_5": 0.528799,
+        "mean_p_1_1": 0.139002,
+        "mean_p_0_0": 0.081968,
+        "mean_market_over_2_5": 0.688029
+      },
+      {
+        "variant": "draw_protect_1",
+        "n": 7,
+        "mean_over_2_5": 0.549272,
+        "mean_p_1_1": 0.114897,
+        "mean_p_0_0": 0.067715,
+        "mean_market_over_2_5": 0.688029
+      },
+      {
+        "variant": "no_league_draw_boost",
+        "n": 7,
+        "mean_over_2_5": 0.528799,
+        "mean_p_1_1": 0.139002,
+        "mean_p_0_0": 0.081968,
+        "mean_market_over_2_5": 0.688029
+      },
+      {
+        "variant": "rho_0",
+        "n": 7,
+        "mean_over_2_5": 0.527573,
+        "mean_p_1_1": 0.130946,
+        "mean_p_0_0": 0.072113,
+        "mean_market_over_2_5": 0.688029
+      },
+      {
+        "variant": "no_common_score",
+        "n": 7,
+        "mean_over_2_5": 0.537046,
+        "mean_p_1_1": 0.133912,
+        "mean_p_0_0": 0.081994,
+        "mean_market_over_2_5": 0.688029
+      },
+      {
+        "variant": "no_totals_reweight",
+        "n": 7,
+        "mean_over_2_5": 0.482511,
+        "mean_p_1_1": 0.150438,
+        "mean_p_0_0": 0.088649,
+        "mean_market_over_2_5": 0.688029
+      },
+      {
+        "variant": "no_elo_blend",
+        "n": 7,
+        "mean_over_2_5": 0.529065,
+        "mean_p_1_1": 0.139234,
+        "mean_p_0_0": 0.081883,
+        "mean_market_over_2_5": 0.688029
+      },
+      {
+        "variant": "no_market_blend",
+        "n": 7,
+        "mean_over_2_5": 0.526571,
+        "mean_p_1_1": 0.142015,
+        "mean_p_0_0": 0.083612,
+        "mean_market_over_2_5": 0.688029
+      },
+      {
+        "variant": "no_stacked_draw_corrections",
+        "n": 7,
+        "mean_over_2_5": 0.522957,
+        "mean_p_1_1": 0.122225,
+        "mean_p_0_0": 0.074489,
+        "mean_market_over_2_5": 0.688029
+      },
+      {
+        "variant": "lambda_calibrated_clean_matrix",
+        "n": 7,
+        "mean_over_2_5": 0.688029,
+        "mean_p_1_1": 0.091655,
+        "mean_p_0_0": 0.03755,
+        "mean_market_over_2_5": 0.688029
+      }
+    ],
+    "mechanism": [
+      "estimate_lambda uses a fixed base total of 2.55 and the 1X2 prices only. Market over/under never enters that function.",
+      "Public mode does have a de-vigged over 2.5 at predict time: sporttery total-goals prices become over_implied, then market_totals_from_odds stores over_2.5, and the pipeline passes that dict into predict.",
+      "totals_blend_weight rescales score-matrix cells. It does not change lambda. The ratio is clamped to [0.5, 1.8] and mixed with weight 0.27, and this step runs before the draw alignment.",
+      "draw_protect multiplies the draw probability. align_matrix_to_outcomes then scales every draw cell, including 0-0 and 1-1, up to that probability. That puts mass back on low scores and pulls over 2.5 down.",
+      "base_rho -0.105 raises the Dixon-Coles factors on 0-0 and 1-1. The common-score prior multiplies 1-1 by 1.35 and 0-0 by 1.20 before the alignment.",
+      "league_draw_boost has no 欧冠 key, so that multiplier is 1.0 on these fixtures. The continental 1.07 entry is not used.",
+      "The fixed Elo draw of 0.24 is blended at elo_blend_weight 0.16 when both ratings exist, which on a near-even tie adds another draw push before draw_protect."
+    ]
+  },
+  "walk_forward": {
+    "market": {
+      "n": 10395,
+      "top1": null,
+      "top3": null,
+      "scoreline_log_loss": null,
+      "ou25_brier": 0.237231,
+      "ou25_n": 10395,
+      "mean_predicted_goals": null,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.577118,
+      "log_loss": 0.969724,
+      "rps": 0.195292,
+      "mean_p_1_1": null,
+      "mean_p_0_0": null,
+      "scoreline_n": 0
+    },
+    "naive": {
+      "n": 10395,
+      "top1": 0.118038,
+      "top3": 0.29543,
+      "scoreline_log_loss": 3.03491,
+      "ou25_brier": 0.246849,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.757023,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.650197,
+      "log_loss": 1.07448,
+      "rps": 0.230234,
+      "mean_p_1_1": 0.115953,
+      "mean_p_0_0": 0.064115,
+      "scoreline_n": 10395
+    },
+    "v098": {
+      "n": 10395,
+      "top1": 0.129389,
+      "top3": 0.324868,
+      "scoreline_log_loss": 2.969086,
+      "ou25_brier": 0.249941,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.453982,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.589113,
+      "log_loss": 0.989466,
+      "rps": 0.199505,
+      "mean_p_1_1": 0.150483,
+      "mean_p_0_0": 0.102728,
+      "scoreline_n": 10395
+    },
+    "blend": {
+      "n": 10395,
+      "top1": 0.123425,
+      "top3": 0.332275,
+      "scoreline_log_loss": 2.938515,
+      "ou25_brier": 0.247235,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.673655,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.589676,
+      "log_loss": 0.988745,
+      "rps": 0.200781,
+      "mean_p_1_1": 0.111129,
+      "mean_p_0_0": 0.075629,
+      "scoreline_n": 10395
+    },
+    "dc": {
+      "n": 10395,
+      "top1": 0.123521,
+      "top3": 0.323232,
+      "scoreline_log_loss": 2.953221,
+      "ou25_brier": 0.248271,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.74962,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.597503,
+      "log_loss": 1.001231,
+      "rps": 0.204666,
+      "mean_p_1_1": 0.110072,
+      "mean_p_0_0": 0.077607,
+      "scoreline_n": 10395
+    },
+    "v098_lambda_cal": {
+      "n": 10395,
+      "top1": 0.129485,
+      "top3": 0.332852,
+      "scoreline_log_loss": 2.926868,
+      "ou25_brier": 0.241013,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.554804,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.587813,
+      "log_loss": 0.987666,
+      "rps": 0.199087,
+      "mean_p_1_1": 0.14885,
+      "mean_p_0_0": 0.097171,
+      "scoreline_n": 10395
+    },
+    "v098_lambda_cal_reweight": {
+      "n": 10395,
+      "top1": 0.129966,
+      "top3": 0.332083,
+      "scoreline_log_loss": 2.925891,
+      "ou25_brier": 0.240498,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.564737,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.587661,
+      "log_loss": 0.987448,
+      "rps": 0.199054,
+      "mean_p_1_1": 0.147933,
+      "mean_p_0_0": 0.09663,
+      "scoreline_n": 10395
+    },
+    "dc_lambda_cal": {
+      "n": 10395,
+      "top1": 0.130544,
+      "top3": 0.334007,
+      "scoreline_log_loss": 2.917988,
+      "ou25_brier": 0.237221,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.810523,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.595915,
+      "log_loss": 0.998509,
+      "rps": 0.204259,
+      "mean_p_1_1": 0.109935,
+      "mean_p_0_0": 0.068784,
+      "scoreline_n": 10395
+    },
+    "dc_league_scale": {
+      "n": 10395,
+      "top1": 0.121886,
+      "top3": 0.321597,
+      "scoreline_log_loss": 2.964979,
+      "ou25_brier": 0.251236,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.798078,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.598167,
+      "log_loss": 1.002554,
+      "rps": 0.204779,
+      "mean_p_1_1": 0.108097,
+      "mean_p_0_0": 0.077007,
+      "scoreline_n": 10395
+    },
+    "dc_league_scale_cal": {
+      "n": 10395,
+      "top1": 0.130544,
+      "top3": 0.334007,
+      "scoreline_log_loss": 2.917985,
+      "ou25_brier": 0.237216,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.810492,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.595908,
+      "log_loss": 0.998499,
+      "rps": 0.204258,
+      "mean_p_1_1": 0.109936,
+      "mean_p_0_0": 0.068787,
+      "scoreline_n": 10395
+    },
+    "clean_market_lambda": {
+      "n": 10395,
+      "top1": 0.123617,
+      "top3": 0.327273,
+      "scoreline_log_loss": 2.953816,
+      "ou25_brier": 0.250033,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.631566,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.588486,
+      "log_loss": 0.987192,
+      "rps": 0.200151,
+      "mean_p_1_1": 0.10959,
+      "mean_p_0_0": 0.07562,
+      "scoreline_n": 10395
+    },
+    "clean_market_lambda_cal": {
+      "n": 10395,
+      "top1": 0.126984,
+      "top3": 0.332949,
+      "scoreline_log_loss": 2.915123,
+      "ou25_brier": 0.237231,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.80945,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.588897,
+      "log_loss": 0.988015,
+      "rps": 0.200478,
+      "mean_p_1_1": 0.103999,
+      "mean_p_0_0": 0.068564,
+      "scoreline_n": 10395
+    },
+    "hybrid_dc": {
+      "n": 10395,
+      "top1": 0.123521,
+      "top3": 0.323232,
+      "scoreline_log_loss": 2.953221,
+      "ou25_brier": 0.248271,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.74962,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.589113,
+      "log_loss": 0.989466,
+      "rps": 0.199505,
+      "mean_p_1_1": 0.110072,
+      "mean_p_0_0": 0.077607,
+      "scoreline_n": 10395
+    },
+    "hybrid_dc_cal": {
+      "n": 10395,
+      "top1": 0.130544,
+      "top3": 0.334007,
+      "scoreline_log_loss": 2.917988,
+      "ou25_brier": 0.237221,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.810523,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.589113,
+      "log_loss": 0.989466,
+      "rps": 0.199505,
+      "mean_p_1_1": 0.109935,
+      "mean_p_0_0": 0.068784,
+      "scoreline_n": 10395
+    },
+    "hybrid_dc_scale": {
+      "n": 10395,
+      "top1": 0.121886,
+      "top3": 0.321597,
+      "scoreline_log_loss": 2.964979,
+      "ou25_brier": 0.251236,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.798078,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.589113,
+      "log_loss": 0.989466,
+      "rps": 0.199505,
+      "mean_p_1_1": 0.108097,
+      "mean_p_0_0": 0.077007,
+      "scoreline_n": 10395
+    },
+    "hybrid_clean_cal": {
+      "n": 10395,
+      "top1": 0.126984,
+      "top3": 0.332949,
+      "scoreline_log_loss": 2.915123,
+      "ou25_brier": 0.237231,
+      "ou25_n": 10395,
+      "mean_predicted_goals": 2.80945,
+      "mean_actual_goals": 2.808562,
+      "brier": 0.589113,
+      "log_loss": 0.989466,
+      "rps": 0.199505,
+      "mean_p_1_1": 0.103999,
+      "mean_p_0_0": 0.068564,
+      "scoreline_n": 10395
+    }
+  },
+  "lambda_scales": {
+    "FL1": 0.9,
+    "PL": 1.0,
+    "SA": 1.2,
+    "PD": 1.1,
+    "ELC": 1.1,
+    "PPL": 1.0,
+    "DED": 1.2,
+    "BL1": 1.3
+  },
+  "forward": {
+    "metrics": {
+      "market": {
+        "n": 34,
+        "top1": null,
+        "top3": null,
+        "scoreline_log_loss": null,
+        "ou25_brier": 0.258441,
+        "ou25_n": 32,
+        "mean_predicted_goals": null,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.617754,
+        "log_loss": 1.037638,
+        "rps": 0.21775,
+        "mean_p_1_1": null,
+        "mean_p_0_0": null,
+        "scoreline_n": 0
+      },
+      "naive": {
+        "n": 34,
+        "top1": 0.147059,
+        "top3": 0.294118,
+        "scoreline_log_loss": 2.790256,
+        "ou25_brier": 0.255199,
+        "ou25_n": 34,
+        "mean_predicted_goals": 2.92455,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.642762,
+        "log_loss": 1.063788,
+        "rps": 0.224748,
+        "mean_p_1_1": 0.114182,
+        "mean_p_0_0": 0.055872,
+        "scoreline_n": 34
+      },
+      "v098": {
+        "n": 34,
+        "top1": 0.147059,
+        "top3": 0.352941,
+        "scoreline_log_loss": 2.739218,
+        "ou25_brier": 0.253192,
+        "ou25_n": 34,
+        "mean_predicted_goals": 2.500739,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.613869,
+        "log_loss": 1.037994,
+        "rps": 0.216825,
+        "mean_p_1_1": 0.144635,
+        "mean_p_0_0": 0.100158,
+        "scoreline_n": 34
+      },
+      "blend": {
+        "n": 34,
+        "top1": 0.205882,
+        "top3": 0.411765,
+        "scoreline_log_loss": 2.776966,
+        "ou25_brier": 0.244943,
+        "ou25_n": 34,
+        "mean_predicted_goals": 2.717637,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.620026,
+        "log_loss": 1.052778,
+        "rps": 0.218897,
+        "mean_p_1_1": 0.112136,
+        "mean_p_0_0": 0.074134,
+        "scoreline_n": 34
+      },
+      "dc": {
+        "n": 34,
+        "top1": 0.235294,
+        "top3": 0.411765,
+        "scoreline_log_loss": 2.770039,
+        "ou25_brier": 0.248754,
+        "ou25_n": 34,
+        "mean_predicted_goals": 2.932822,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.585233,
+        "log_loss": 0.995177,
+        "rps": 0.202866,
+        "mean_p_1_1": 0.111202,
+        "mean_p_0_0": 0.066577,
+        "scoreline_n": 34
+      },
+      "v098_lambda_cal": {
+        "n": 34,
+        "top1": 0.147059,
+        "top3": 0.382353,
+        "scoreline_log_loss": 2.754339,
+        "ou25_brier": 0.256512,
+        "ou25_n": 34,
+        "mean_predicted_goals": 2.747506,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.609861,
+        "log_loss": 1.031692,
+        "rps": 0.215666,
+        "mean_p_1_1": 0.141282,
+        "mean_p_0_0": 0.081286,
+        "scoreline_n": 34
+      },
+      "v098_lambda_cal_reweight": {
+        "n": 34,
+        "top1": 0.147059,
+        "top3": 0.352941,
+        "scoreline_log_loss": 2.755088,
+        "ou25_brier": 0.256743,
+        "ou25_n": 34,
+        "mean_predicted_goals": 2.759658,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.609746,
+        "log_loss": 1.031461,
+        "rps": 0.215643,
+        "mean_p_1_1": 0.140039,
+        "mean_p_0_0": 0.080637,
+        "scoreline_n": 34
+      },
+      "dc_lambda_cal": {
+        "n": 34,
+        "top1": 0.176471,
+        "top3": 0.382353,
+        "scoreline_log_loss": 2.768361,
+        "ou25_brier": 0.259646,
+        "ou25_n": 34,
+        "mean_predicted_goals": 3.057442,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.592364,
+        "log_loss": 1.00704,
+        "rps": 0.203818,
+        "mean_p_1_1": 0.107701,
+        "mean_p_0_0": 0.057548,
+        "scoreline_n": 34
+      },
+      "dc_league_scale": {
+        "n": 34,
+        "top1": 0.147059,
+        "top3": 0.411765,
+        "scoreline_log_loss": 2.838031,
+        "ou25_brier": 0.265434,
+        "ou25_n": 34,
+        "mean_predicted_goals": 3.255742,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.594512,
+        "log_loss": 1.007133,
+        "rps": 0.206291,
+        "mean_p_1_1": 0.100364,
+        "mean_p_0_0": 0.053741,
+        "scoreline_n": 34
+      },
+      "dc_league_scale_cal": {
+        "n": 34,
+        "top1": 0.176471,
+        "top3": 0.382353,
+        "scoreline_log_loss": 2.762545,
+        "ou25_brier": 0.260602,
+        "ou25_n": 34,
+        "mean_predicted_goals": 3.088974,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.595054,
+        "log_loss": 1.009778,
+        "rps": 0.205545,
+        "mean_p_1_1": 0.106729,
+        "mean_p_0_0": 0.055857,
+        "scoreline_n": 34
+      },
+      "clean_market_lambda": {
+        "n": 34,
+        "top1": 0.147059,
+        "top3": 0.382353,
+        "scoreline_log_loss": 2.817062,
+        "ou25_brier": 0.24972,
+        "ou25_n": 34,
+        "mean_predicted_goals": 2.654244,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.637416,
+        "log_loss": 1.086621,
+        "rps": 0.226982,
+        "mean_p_1_1": 0.109494,
+        "mean_p_0_0": 0.077711,
+        "scoreline_n": 34
+      },
+      "clean_market_lambda_cal": {
+        "n": 34,
+        "top1": 0.117647,
+        "top3": 0.411765,
+        "scoreline_log_loss": 2.862888,
+        "ou25_brier": 0.259646,
+        "ou25_n": 34,
+        "mean_predicted_goals": 3.054563,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.637814,
+        "log_loss": 1.086207,
+        "rps": 0.227092,
+        "mean_p_1_1": 0.097524,
+        "mean_p_0_0": 0.056913,
+        "scoreline_n": 34
+      },
+      "hybrid_dc": {
+        "n": 34,
+        "top1": 0.235294,
+        "top3": 0.411765,
+        "scoreline_log_loss": 2.770039,
+        "ou25_brier": 0.248754,
+        "ou25_n": 34,
+        "mean_predicted_goals": 2.932822,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.613869,
+        "log_loss": 1.037994,
+        "rps": 0.216825,
+        "mean_p_1_1": 0.111202,
+        "mean_p_0_0": 0.066577,
+        "scoreline_n": 34
+      },
+      "hybrid_dc_cal": {
+        "n": 34,
+        "top1": 0.176471,
+        "top3": 0.382353,
+        "scoreline_log_loss": 2.768361,
+        "ou25_brier": 0.259646,
+        "ou25_n": 34,
+        "mean_predicted_goals": 3.057442,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.613869,
+        "log_loss": 1.037994,
+        "rps": 0.216825,
+        "mean_p_1_1": 0.107701,
+        "mean_p_0_0": 0.057548,
+        "scoreline_n": 34
+      },
+      "hybrid_dc_scale": {
+        "n": 34,
+        "top1": 0.147059,
+        "top3": 0.411765,
+        "scoreline_log_loss": 2.838031,
+        "ou25_brier": 0.265434,
+        "ou25_n": 34,
+        "mean_predicted_goals": 3.255742,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.613869,
+        "log_loss": 1.037994,
+        "rps": 0.216825,
+        "mean_p_1_1": 0.100364,
+        "mean_p_0_0": 0.053741,
+        "scoreline_n": 34
+      },
+      "hybrid_clean_cal": {
+        "n": 34,
+        "top1": 0.117647,
+        "top3": 0.411765,
+        "scoreline_log_loss": 2.862888,
+        "ou25_brier": 0.259646,
+        "ou25_n": 34,
+        "mean_predicted_goals": 3.054563,
+        "mean_actual_goals": 2.705882,
+        "brier": 0.613869,
+        "log_loss": 1.037994,
+        "rps": 0.216825,
+        "mean_p_1_1": 0.097524,
+        "mean_p_0_0": 0.056913,
+        "scoreline_n": 34
+      }
+    },
+    "n_matches": 34,
+    "joined_closing_totals": 32,
+    "issued_top1": 0.176471,
+    "issued_top3": 0.411765,
+    "issued_versions": {
+      "0.9.5": 9,
+      "0.9.6": 5,
+      "0.9.7": 9,
+      "0.9.8": 11
+    },
+    "replay_top_score_matches": 21,
+    "max_abs_top_score_gap": 0.049,
+    "dc_params_file": "configs/dc_params_2026-12-07.json",
+    "dc_params_overlap_note": "Stored reports do not keep the Jingcai total-goals price. Forward over/under prices are the football-data.co.uk closing 2.5 line joined on club names when the dates are within two days. Dixon-Coles rates, when both clubs sit in one league block, come from configs/dc_params_2026-12-07.json, whose samples end between 2026-11-29 and 2026-12-03. Those rates are not a pure holdout for matches on or before that end date. The walk-forward table is the selection sample. Matches whose clubs do not share a fitted league are scored from the stored lambda instead.",
+    "lambda_scales_applied": {
+      "FL1": 0.9,
+      "PL": 1.0,
+      "SA": 1.2,
+      "PD": 1.1,
+      "ELC": 1.1,
+      "PPL": 1.0,
+      "DED": 1.2,
+      "BL1": 1.3
+    }
+  },
+  "history": {
+    "source": "football-data.co.uk",
+    "n_matches": 12872,
+    "n_matches_all_files": 30438,
+    "leagues": [
+      "BL1",
+      "DED",
+      "ELC",
+      "FL1",
+      "PD",
+      "PL",
+      "PPL",
+      "SA"
+    ],
+    "seasons": [
+      "2223",
+      "2324",
+      "2425",
+      "2526",
+      "2627"
+    ],
+    "download_errors": 0,
+    "scored_start": "2023-02-01",
+    "scored_end": "2026-12-07",
+    "paired_n": 10395
+  },
+  "later": "Do not make the opt-in file the default from the 34 settled reports alone. On that slice the selected matrix has scoreline log-loss 2.862888 versus 2.739218 for the v0.9.8 replay. Keep v0.9.8 until a later walk-forward, refit only on matches before each window, still prefers an opt-in file on scoreline log-loss without a worse 1X2 Brier, log-loss, or RPS, and the forward sample is large enough to show the same direction. The Jingcai correct-score blend cannot be judged on the football-data.co.uk history. Revisit that weight when about 200 settled forward samples have stored correct-score prices. Until then leave correct_score_blend_weight at 0."
+}
