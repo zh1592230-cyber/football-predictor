@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
-  "updated_at": "2026-12-09T07:12:50.300877+00:00",
-  "run_started_at": "2026-12-09T07:12:50.300820+00:00",
+  "updated_at": "2026-12-09T09:41:05.774253+00:00",
+  "run_started_at": "2026-12-09T09:39:17+00:00",
   "matches": [
     {
       "match_id": "564855",
@@ -14,8 +14,9 @@
       "winner": "AWAY_TEAM",
       "status": "FINISHED",
       "competition": "PD",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-02T18:00:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv"
     },
     {
       "match_id": "560669",
@@ -28,8 +29,9 @@
       "winner": "HOME_TEAM",
       "status": "FINISHED",
       "competition": "PL",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-02T19:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv"
     },
     {
       "match_id": "560664",
@@ -42,8 +44,9 @@
       "winner": "DRAW",
       "status": "FINISHED",
       "competition": "PL",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-02T19:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv"
     },
     {
       "match_id": "560663",
@@ -56,8 +59,9 @@
       "winner": "HOME_TEAM",
       "status": "FINISHED",
       "competition": "PL",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-02T19:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv"
     },
     {
       "match_id": "560665",
@@ -70,8 +74,9 @@
       "winner": "HOME_TEAM",
       "status": "FINISHED",
       "competition": "PL",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-02T19:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv"
     },
     {
       "match_id": "560666",
@@ -84,8 +89,9 @@
       "winner": "HOME_TEAM",
       "status": "FINISHED",
       "competition": "PL",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-02T20:15:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv"
     },
     {
       "match_id": "560667",
@@ -98,8 +104,9 @@
       "winner": "DRAW",
       "status": "FINISHED",
       "competition": "PL",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-02T20:15:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv"
     },
     {
       "match_id": "560670",
@@ -112,8 +119,24 @@
       "winner": "HOME_TEAM",
       "status": "FINISHED",
       "competition": "PL",
-      "kickoff": null,
-      "source": "override"
+      "kickoff": "2026-12-02T20:15:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv"
+    },
+    {
+      "match_id": "564857",
+      "match": "Barça vs Atleti",
+      "home": "Barça",
+      "away": "Atleti",
+      "home_goals": 2,
+      "away_goals": 1,
+      "score": "2-1",
+      "winner": "HOME_TEAM",
+      "status": "FINISHED",
+      "competition": "PD",
+      "kickoff": "2026-12-02T20:30:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv"
     }
   ]
 }

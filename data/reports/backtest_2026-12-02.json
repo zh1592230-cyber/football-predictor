@@ -21,7 +21,7 @@
     "rps": 0.126771
   },
   "results_file": "data/results/2026-12-02.json",
-  "final_results": 8,
+  "final_results": 9,
   "evaluations": [
     {
       "match": "Real Sociedad vs Real Madrid",
@@ -32,7 +32,7 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.5",
       "brier": 0.254852,
       "log_loss": 0.524925,
@@ -55,7 +55,7 @@
       "hit_1x2": true,
       "hit_score_top3": true,
       "stakes": null,
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.5",
       "brier": 0.301207,
       "log_loss": 0.580354,
@@ -78,7 +78,7 @@
       "hit_1x2": false,
       "hit_score_top3": true,
       "stakes": null,
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.5",
       "brier": 0.641755,
       "log_loss": 1.054404,
@@ -101,7 +101,7 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.5",
       "brier": 0.175544,
       "log_loss": 0.415667,
@@ -124,7 +124,7 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.5",
       "brier": 0.292418,
       "log_loss": 0.569161,
@@ -147,7 +147,7 @@
       "hit_1x2": true,
       "hit_score_top3": false,
       "stakes": null,
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.5",
       "brier": 0.401815,
       "log_loss": 0.716316,
@@ -170,7 +170,7 @@
       "hit_1x2": false,
       "hit_score_top3": true,
       "stakes": null,
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.5",
       "brier": 0.649818,
       "log_loss": 1.063821,
@@ -193,7 +193,7 @@
       "hit_1x2": true,
       "hit_score_top3": true,
       "stakes": null,
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.5",
       "brier": 0.542513,
       "log_loss": 0.914393,
@@ -208,6 +208,6 @@
       }
     }
   ],
-  "generated_at": "2026-12-09T07:12:50.301543+00:00",
-  "run_started_at": "2026-12-09T07:12:50.301558+00:00"
+  "generated_at": "2026-12-09T09:41:05.775407+00:00",
+  "run_started_at": "2026-12-09T09:39:17+00:00"
 }

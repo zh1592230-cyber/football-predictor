@@ -1,19 +1,19 @@
 {
   "date": "2026-12-09",
-  "generated_at": "2026-12-09T04:02:51.705297+00:00",
-  "run_started_at": "2026-12-09T04:02:25+00:00",
+  "generated_at": "2026-12-09T09:39:54.506511+00:00",
+  "run_started_at": "2026-12-09T09:39:17+00:00",
   "model_version": "0.9.8",
   "dc_params_file": null,
   "dc_params_applied": false,
   "pipeline_version": "0.9.8",
-  "git_commit": "be06876",
+  "git_commit": "caea37b",
   "versions": {
     "source": "src.runtime_config.RELEASE_VERSION",
     "code": "0.9.8",
     "config": "0.9.8",
     "model": "0.9.8",
     "pipeline": "0.9.8",
-    "git_commit": "be06876",
+    "git_commit": "caea37b",
     "aligned_with_config": true
   },
   "offline": false,
@@ -27,17 +27,17 @@
   "sources": {
     "schedule": "sporttery.cn",
     "odds": "sporttery.cn",
-    "form": "missing",
+    "form": "football-data.co.uk",
     "history": "football-data.co.uk",
-    "history_matches": 2225,
+    "history_matches": 2902,
     "freshness": "committed_snapshot",
-    "dixon_coles_rho_estimate": -0.02,
+    "dixon_coles_rho_estimate": -0.01,
     "dixon_coles_rho_applied": false,
     "live_fetch": "blocked",
     "live_error": "HTTP 567",
     "schedule_fallback": "committed_snapshot",
     "fallback_fetched_at": "2026-12-09T03:48:52.586913+00:00",
-    "fallback_age_seconds": 815
+    "fallback_age_seconds": 21026
   },
   "manual_import": {
     "applied": false,
@@ -60,8 +60,8 @@
       "competition": "杯赛",
       "utcDate": "2026-12-09T17:00:00Z",
       "lambda": {
-        "home": 1.695,
-        "away": 0.927
+        "home": 1.625,
+        "away": 0.924
       },
       "market_probs": {
         "home": 0.4525,
@@ -69,8 +69,9 @@
         "away": 0.2644
       },
       "form": {
-        "home": "",
-        "away": ""
+        "home": "WLDLD",
+        "away": "LWDWL",
+        "source": "football-data.co.uk"
       },
       "injury": {
         "status": "placeholder",
@@ -94,11 +95,11 @@
       },
       "stakes": "normal",
       "elo": {
-        "home": null,
-        "away": null,
-        "source": "missing",
-        "blend": "skipped",
-        "reason": "missing_elo"
+        "home": 1528.215,
+        "away": 1531.087,
+        "source": "football-data.co.uk",
+        "blend": "applied",
+        "reason": null
       },
       "avg_odds": {
         "home": 1.94,
@@ -121,54 +122,54 @@
       },
       "data_coverage": {
         "odds_present": true,
-        "form_present": false,
-        "history_present": false
+        "form_present": true,
+        "history_present": true
       },
       "lambda_adjustment": null,
       "prediction": {
         "outcomes": {
-          "home": 0.4739,
-          "draw": 0.3291,
-          "away": 0.197
+          "home": 0.4614,
+          "draw": 0.3293,
+          "away": 0.2093
         },
         "top_scores": [
           [
             "1-1",
-            0.1621
+            0.1611
           ],
           [
             "0-0",
-            0.1048
+            0.1083
           ],
           [
             "1-0",
-            0.1019
+            0.104
           ],
           [
             "2-0",
-            0.0933
+            0.0912
           ],
           [
             "2-1",
-            0.0915
+            0.0909
           ],
           [
             "0-1",
-            0.0577
+            0.0627
           ]
         ],
         "totals": {
-          "over_2_5": 0.4486,
-          "under_2_5": 0.5514
+          "over_2_5": 0.4386,
+          "under_2_5": 0.5614
         },
         "context": "杯赛",
         "stakes": "normal",
         "version": "0.9.8",
         "lambda": {
-          "home": 1.695,
-          "away": 0.927
+          "home": 1.625,
+          "away": 0.924
         },
-        "elo_blend": "skipped",
+        "elo_blend": "applied",
         "dc_params_file": null,
         "dc_params_applied": false
       }
@@ -178,8 +179,8 @@
       "competition": "欧冠",
       "utcDate": "2026-12-09T17:45:00Z",
       "lambda": {
-        "home": 1.393,
-        "away": 1.229
+        "home": 1.504,
+        "away": 1.274
       },
       "market_probs": {
         "home": 0.3538,
@@ -187,8 +188,9 @@
         "away": 0.4025
       },
       "form": {
-        "home": "",
-        "away": ""
+        "home": "WWDLW",
+        "away": "WLWWL",
+        "source": "football-data.co.uk"
       },
       "injury": {
         "status": "placeholder",
@@ -239,52 +241,52 @@
       },
       "data_coverage": {
         "odds_present": true,
-        "form_present": false,
+        "form_present": true,
         "history_present": true
       },
       "lambda_adjustment": null,
       "prediction": {
         "outcomes": {
-          "home": 0.3699,
-          "draw": 0.3182,
-          "away": 0.3119
+          "home": 0.3798,
+          "draw": 0.3135,
+          "away": 0.3068
         },
         "top_scores": [
           [
             "1-1",
-            0.1507
+            0.149
           ],
           [
             "2-1",
-            0.0941
-          ],
-          [
-            "0-0",
-            0.0905
+            0.0943
           ],
           [
             "1-2",
-            0.0864
+            0.0856
           ],
           [
-            "1-0",
-            0.0766
+            "0-0",
+            0.0814
           ],
           [
             "2-2",
-            0.069
+            0.0735
+          ],
+          [
+            "1-0",
+            0.0709
           ]
         ],
         "totals": {
-          "over_2_5": 0.5055,
-          "under_2_5": 0.4945
+          "over_2_5": 0.5304,
+          "under_2_5": 0.4696
         },
         "context": "欧冠",
         "stakes": "normal",
         "version": "0.9.8",
         "lambda": {
-          "home": 1.393,
-          "away": 1.229
+          "home": 1.504,
+          "away": 1.274
         },
         "elo_blend": "applied",
         "dc_params_file": null,
@@ -296,8 +298,8 @@
       "competition": "ELC",
       "utcDate": "2026-12-09T19:45:00Z",
       "lambda": {
-        "home": 1.267,
-        "away": 1.355
+        "home": 1.077,
+        "away": 1.522
       },
       "market_probs": {
         "home": 0.2848,
@@ -305,8 +307,9 @@
         "away": 0.4322
       },
       "form": {
-        "home": "",
-        "away": ""
+        "home": "LLLDL",
+        "away": "WWWLW",
+        "source": "football-data.co.uk"
       },
       "injury": {
         "status": "placeholder",
@@ -328,7 +331,7 @@
           "negative": 0.0
         }
       },
-      "stakes": "normal",
+      "stakes": "in_form",
       "elo": {
         "home": 1439.721,
         "away": 1560.177,
@@ -357,52 +360,52 @@
       },
       "data_coverage": {
         "odds_present": true,
-        "form_present": false,
+        "form_present": true,
         "history_present": true
       },
       "lambda_adjustment": null,
       "prediction": {
         "outcomes": {
-          "home": 0.2842,
-          "draw": 0.3653,
-          "away": 0.3505
+          "home": 0.2441,
+          "draw": 0.3607,
+          "away": 0.3953
         },
         "top_scores": [
           [
             "1-1",
-            0.1812
+            0.1784
           ],
           [
             "0-0",
-            0.1085
-          ],
-          [
-            "1-2",
-            0.0839
+            0.1112
           ],
           [
             "0-1",
-            0.0831
+            0.0896
           ],
           [
-            "2-1",
-            0.0713
+            "1-2",
+            0.085
+          ],
+          [
+            "0-2",
+            0.0749
           ],
           [
             "1-0",
-            0.07
+            0.0664
           ]
         ],
         "totals": {
-          "over_2_5": 0.4436,
-          "under_2_5": 0.5564
+          "over_2_5": 0.438,
+          "under_2_5": 0.562
         },
         "context": "ELC",
-        "stakes": "normal",
+        "stakes": "in_form",
         "version": "0.9.8",
         "lambda": {
-          "home": 1.267,
-          "away": 1.355
+          "home": 1.077,
+          "away": 1.522
         },
         "elo_blend": "applied",
         "dc_params_file": null,
@@ -414,8 +417,8 @@
       "competition": "欧冠",
       "utcDate": "2026-12-09T20:00:00Z",
       "lambda": {
-        "home": 1.088,
-        "away": 1.534
+        "home": 1.251,
+        "away": 1.468
       },
       "market_probs": {
         "home": 0.2475,
@@ -423,8 +426,9 @@
         "away": 0.5356
       },
       "form": {
-        "home": "",
-        "away": ""
+        "home": "WWWWW",
+        "away": "LWWLL",
+        "source": "football-data.co.uk"
       },
       "injury": {
         "status": "placeholder",
@@ -446,7 +450,7 @@
           "negative": 0.0
         }
       },
-      "stakes": "normal",
+      "stakes": "in_form",
       "elo": {
         "home": 1578.321,
         "away": 1559.804,
@@ -475,52 +479,52 @@
       },
       "data_coverage": {
         "odds_present": true,
-        "form_present": false,
+        "form_present": true,
         "history_present": true
       },
       "lambda_adjustment": null,
       "prediction": {
         "outcomes": {
-          "home": 0.2692,
-          "draw": 0.3042,
-          "away": 0.4266
+          "home": 0.2987,
+          "draw": 0.3057,
+          "away": 0.3956
         },
         "top_scores": [
           [
             "1-1",
-            0.1434
+            0.1444
           ],
           [
             "1-2",
-            0.1002
-          ],
-          [
-            "0-0",
-            0.088
-          ],
-          [
-            "0-1",
-            0.083
+            0.0994
           ],
           [
             "2-1",
-            0.0803
+            0.0842
           ],
           [
-            "0-2",
-            0.0701
+            "0-0",
+            0.0817
+          ],
+          [
+            "0-1",
+            0.0752
+          ],
+          [
+            "2-2",
+            0.0708
           ]
         ],
         "totals": {
-          "over_2_5": 0.5125,
-          "under_2_5": 0.4875
+          "over_2_5": 0.5298,
+          "under_2_5": 0.4702
         },
         "context": "欧冠",
-        "stakes": "normal",
+        "stakes": "in_form",
         "version": "0.9.8",
         "lambda": {
-          "home": 1.088,
-          "away": 1.534
+          "home": 1.251,
+          "away": 1.468
         },
         "elo_blend": "applied",
         "dc_params_file": null,
@@ -532,8 +536,8 @@
       "competition": "欧冠",
       "utcDate": "2026-12-09T20:00:00Z",
       "lambda": {
-        "home": 1.298,
-        "away": 1.324
+        "home": 1.493,
+        "away": 1.375
       },
       "market_probs": {
         "home": 0.3182,
@@ -541,8 +545,9 @@
         "away": 0.4413
       },
       "form": {
-        "home": "",
-        "away": ""
+        "home": "WWWDW",
+        "away": "LWDWD",
+        "source": "football-data.co.uk"
       },
       "injury": {
         "status": "placeholder",
@@ -564,13 +569,13 @@
           "negative": 0.0
         }
       },
-      "stakes": "normal",
+      "stakes": "in_form",
       "elo": {
-        "home": null,
-        "away": null,
-        "source": "missing",
-        "blend": "skipped",
-        "reason": "missing_elo"
+        "home": 1559.496,
+        "away": 1531.644,
+        "source": "football-data.co.uk",
+        "blend": "applied",
+        "reason": null
       },
       "avg_odds": {
         "home": 2.76,
@@ -593,54 +598,54 @@
       },
       "data_coverage": {
         "odds_present": true,
-        "form_present": false,
-        "history_present": false
+        "form_present": true,
+        "history_present": true
       },
       "lambda_adjustment": null,
       "prediction": {
         "outcomes": {
-          "home": 0.3196,
-          "draw": 0.3236,
-          "away": 0.3568
+          "home": 0.3609,
+          "draw": 0.3118,
+          "away": 0.3274
         },
         "top_scores": [
           [
             "1-1",
-            0.1535
-          ],
-          [
-            "1-2",
-            0.0939
-          ],
-          [
-            "0-0",
-            0.0919
+            0.1484
           ],
           [
             "2-1",
-            0.0853
+            0.0916
           ],
           [
-            "0-1",
-            0.0759
+            "1-2",
+            0.0881
+          ],
+          [
+            "0-0",
+            0.0766
           ],
           [
             "2-2",
-            0.07
+            0.0761
+          ],
+          [
+            "1-0",
+            0.0654
           ]
         ],
         "totals": {
-          "over_2_5": 0.5022,
-          "under_2_5": 0.4978
+          "over_2_5": 0.5432,
+          "under_2_5": 0.4568
         },
         "context": "欧冠",
-        "stakes": "normal",
+        "stakes": "in_form",
         "version": "0.9.8",
         "lambda": {
-          "home": 1.298,
-          "away": 1.324
+          "home": 1.493,
+          "away": 1.375
         },
-        "elo_blend": "skipped",
+        "elo_blend": "applied",
         "dc_params_file": null,
         "dc_params_applied": false
       }
@@ -650,8 +655,8 @@
       "competition": "欧冠",
       "utcDate": "2026-12-09T20:00:00Z",
       "lambda": {
-        "home": 1.455,
-        "away": 1.167
+        "home": 1.339,
+        "away": 1.342
       },
       "market_probs": {
         "home": 0.3814,
@@ -659,8 +664,9 @@
         "away": 0.3814
       },
       "form": {
-        "home": "",
-        "away": ""
+        "home": "LLDWL",
+        "away": "WWWWW",
+        "source": "football-data.co.uk"
       },
       "injury": {
         "status": "placeholder",
@@ -682,13 +688,13 @@
           "negative": 0.0
         }
       },
-      "stakes": "normal",
+      "stakes": "in_form",
       "elo": {
         "home": 1487.429,
-        "away": null,
-        "source": "missing",
-        "blend": "skipped",
-        "reason": "missing_elo"
+        "away": 1578.233,
+        "source": "football-data.co.uk",
+        "blend": "applied",
+        "reason": null
       },
       "avg_odds": {
         "home": 2.3,
@@ -711,54 +717,54 @@
       },
       "data_coverage": {
         "odds_present": true,
-        "form_present": false,
-        "history_present": false
+        "form_present": true,
+        "history_present": true
       },
       "lambda_adjustment": null,
       "prediction": {
         "outcomes": {
-          "home": 0.388,
-          "draw": 0.3163,
-          "away": 0.2957
+          "home": 0.3434,
+          "draw": 0.313,
+          "away": 0.3436
         },
         "top_scores": [
           [
             "1-1",
-            0.1482
+            0.1468
           ],
           [
             "2-1",
-            0.0967
-          ],
-          [
-            "0-0",
-            0.0896
+            0.0927
           ],
           [
             "1-2",
-            0.0858
+            0.0925
           ],
           [
-            "1-0",
-            0.0765
+            "0-0",
+            0.0846
           ],
           [
             "2-2",
-            0.0704
+            0.0727
+          ],
+          [
+            "1-0",
+            0.0688
           ]
         ],
         "totals": {
-          "over_2_5": 0.5148,
-          "under_2_5": 0.4852
+          "over_2_5": 0.527,
+          "under_2_5": 0.473
         },
         "context": "欧冠",
-        "stakes": "normal",
+        "stakes": "in_form",
         "version": "0.9.8",
         "lambda": {
-          "home": 1.455,
-          "away": 1.167
+          "home": 1.339,
+          "away": 1.342
         },
-        "elo_blend": "skipped",
+        "elo_blend": "applied",
         "dc_params_file": null,
         "dc_params_applied": false
       }
@@ -768,8 +774,8 @@
       "competition": "欧冠",
       "utcDate": "2026-12-09T20:00:00Z",
       "lambda": {
-        "home": 1.848,
-        "away": 0.774
+        "home": 1.919,
+        "away": 0.772
       },
       "market_probs": {
         "home": 0.5416,
@@ -777,8 +783,9 @@
         "away": 0.2334
       },
       "form": {
-        "home": "",
-        "away": ""
+        "home": "WWDDL",
+        "away": "WWLLD",
+        "source": "football-data.co.uk"
       },
       "injury": {
         "status": "placeholder",
@@ -829,52 +836,52 @@
       },
       "data_coverage": {
         "odds_present": true,
-        "form_present": false,
+        "form_present": true,
         "history_present": true
       },
       "lambda_adjustment": null,
       "prediction": {
         "outcomes": {
-          "home": 0.5428,
-          "draw": 0.2821,
-          "away": 0.175
+          "home": 0.5516,
+          "draw": 0.2774,
+          "away": 0.171
         },
         "top_scores": [
           [
             "1-1",
-            0.133
-          ],
-          [
-            "1-0",
-            0.1014
+            0.1315
           ],
           [
             "2-0",
-            0.0995
+            0.1004
+          ],
+          [
+            "1-0",
+            0.0986
           ],
           [
             "2-1",
-            0.0989
+            0.0978
           ],
           [
             "0-0",
-            0.0932
+            0.0894
           ],
           [
             "3-0",
-            0.0738
+            0.076
           ]
         ],
         "totals": {
-          "over_2_5": 0.497,
-          "under_2_5": 0.503
+          "over_2_5": 0.5071,
+          "under_2_5": 0.4929
         },
         "context": "欧冠",
         "stakes": "normal",
         "version": "0.9.8",
         "lambda": {
-          "home": 1.848,
-          "away": 0.774
+          "home": 1.919,
+          "away": 0.772
         },
         "elo_blend": "applied",
         "dc_params_file": null,
@@ -886,8 +893,8 @@
       "competition": "欧冠",
       "utcDate": "2026-12-09T20:00:00Z",
       "lambda": {
-        "home": 2.12,
-        "away": 0.502
+        "home": 2.289,
+        "away": 0.578
       },
       "market_probs": {
         "home": 0.6652,
@@ -895,8 +902,9 @@
         "away": 0.1439
       },
       "form": {
-        "home": "",
-        "away": ""
+        "home": "WWDWL",
+        "away": "WWWWD",
+        "source": "football-data.co.uk"
       },
       "injury": {
         "status": "placeholder",
@@ -918,7 +926,7 @@
           "negative": 0.0
         }
       },
-      "stakes": "normal",
+      "stakes": "in_form",
       "elo": {
         "home": 1532.838,
         "away": 1603.107,
@@ -947,52 +955,52 @@
       },
       "data_coverage": {
         "odds_present": true,
-        "form_present": false,
+        "form_present": true,
         "history_present": true
       },
       "lambda_adjustment": null,
       "prediction": {
         "outcomes": {
-          "home": 0.6295,
-          "draw": 0.2295,
-          "away": 0.1409
+          "home": 0.6336,
+          "draw": 0.2252,
+          "away": 0.1412
         },
         "top_scores": [
           [
             "2-0",
-            0.1278
-          ],
-          [
-            "1-0",
-            0.1171
-          ],
-          [
-            "3-0",
-            0.1076
+            0.121
           ],
           [
             "1-1",
-            0.1037
+            0.1067
           ],
           [
-            "0-0",
-            0.0944
+            "3-0",
+            0.1038
+          ],
+          [
+            "1-0",
+            0.1019
           ],
           [
             "2-1",
-            0.0816
+            0.0839
+          ],
+          [
+            "0-0",
+            0.0801
           ]
         ],
         "totals": {
-          "over_2_5": 0.4843,
-          "under_2_5": 0.5157
+          "over_2_5": 0.5246,
+          "under_2_5": 0.4754
         },
         "context": "欧冠",
-        "stakes": "normal",
+        "stakes": "in_form",
         "version": "0.9.8",
         "lambda": {
-          "home": 2.12,
-          "away": 0.502
+          "home": 2.289,
+          "away": 0.578
         },
         "elo_blend": "applied",
         "dc_params_file": null,
@@ -1004,8 +1012,8 @@
       "competition": "欧冠",
       "utcDate": "2026-12-09T20:00:00Z",
       "lambda": {
-        "home": 1.42,
-        "away": 1.202
+        "home": 1.533,
+        "away": 1.248
       },
       "market_probs": {
         "home": 0.3643,
@@ -1013,8 +1021,9 @@
         "away": 0.3919
       },
       "form": {
-        "home": "",
-        "away": ""
+        "home": "DWWLW",
+        "away": "LWDWD",
+        "source": "football-data.co.uk"
       },
       "injury": {
         "status": "placeholder",
@@ -1065,52 +1074,52 @@
       },
       "data_coverage": {
         "odds_present": true,
-        "form_present": false,
+        "form_present": true,
         "history_present": true
       },
       "lambda_adjustment": null,
       "prediction": {
         "outcomes": {
-          "home": 0.3786,
-          "draw": 0.3157,
-          "away": 0.3058
+          "home": 0.3885,
+          "draw": 0.3107,
+          "away": 0.3008
         },
         "top_scores": [
           [
             "1-1",
-            0.1481
+            0.1463
           ],
           [
             "2-1",
             0.0961
           ],
           [
-            "0-0",
-            0.0892
-          ],
-          [
             "1-2",
-            0.087
+            0.0861
           ],
           [
-            "1-0",
-            0.0759
+            "0-0",
+            0.08
           ],
           [
             "2-2",
-            0.0702
+            0.0748
+          ],
+          [
+            "1-0",
+            0.07
           ]
         ],
         "totals": {
-          "over_2_5": 0.5141,
-          "under_2_5": 0.4859
+          "over_2_5": 0.5395,
+          "under_2_5": 0.4605
         },
         "context": "欧冠",
         "stakes": "normal",
         "version": "0.9.8",
         "lambda": {
-          "home": 1.42,
-          "away": 1.202
+          "home": 1.533,
+          "away": 1.248
         },
         "elo_blend": "applied",
         "dc_params_file": null,
@@ -1122,8 +1131,8 @@
       "competition": "ELC",
       "utcDate": "2026-12-09T20:00:00Z",
       "lambda": {
-        "home": 1.918,
-        "away": 0.704
+        "home": 1.912,
+        "away": 0.674
       },
       "market_probs": {
         "home": 0.5697,
@@ -1131,8 +1140,9 @@
         "away": 0.2064
       },
       "form": {
-        "home": "",
-        "away": ""
+        "home": "LWDWL",
+        "away": "LDLWD",
+        "source": "football-data.co.uk"
       },
       "injury": {
         "status": "placeholder",
@@ -1156,11 +1166,11 @@
       },
       "stakes": "normal",
       "elo": {
-        "home": null,
+        "home": 1549.682,
         "away": 1453.089,
-        "source": "missing",
-        "blend": "skipped",
-        "reason": "missing_elo"
+        "source": "football-data.co.uk",
+        "blend": "applied",
+        "reason": null
       },
       "avg_odds": {
         "home": 1.54,
@@ -1183,54 +1193,54 @@
       },
       "data_coverage": {
         "odds_present": true,
-        "form_present": false,
-        "history_present": false
+        "form_present": true,
+        "history_present": true
       },
       "lambda_adjustment": null,
       "prediction": {
         "outcomes": {
-          "home": 0.5633,
-          "draw": 0.2936,
-          "away": 0.1431
+          "home": 0.5674,
+          "draw": 0.2898,
+          "away": 0.1428
         },
         "top_scores": [
           [
             "1-1",
-            0.1384
+            0.1356
           ],
           [
             "2-0",
-            0.1073
+            0.1096
           ],
           [
             "1-0",
-            0.1063
+            0.1092
           ],
           [
             "0-0",
-            0.102
+            0.1041
           ],
           [
             "2-1",
-            0.0946
+            0.0934
           ],
           [
             "3-0",
-            0.0806
+            0.0828
           ]
         ],
         "totals": {
-          "over_2_5": 0.4809,
-          "under_2_5": 0.5191
+          "over_2_5": 0.4748,
+          "under_2_5": 0.5252
         },
         "context": "ELC",
         "stakes": "normal",
         "version": "0.9.8",
         "lambda": {
-          "home": 1.918,
-          "away": 0.704
+          "home": 1.912,
+          "away": 0.674
         },
-        "elo_blend": "skipped",
+        "elo_blend": "applied",
         "dc_params_file": null,
         "dc_params_applied": false
       }
