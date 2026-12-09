@@ -4,24 +4,24 @@
   "model_version": "0.9.7",
   "dc_params_file": null,
   "total_predictions": 9,
-  "evaluated": 8,
-  "hit_1x2": 1,
+  "evaluated": 9,
+  "hit_1x2": 2,
   "hit_score_top3": 2,
-  "hit_rate": 0.125,
+  "hit_rate": 0.222,
   "model_scores": {
-    "count": 8,
-    "brier": 0.910052,
-    "log_loss": 1.499533,
-    "rps": 0.384174
+    "count": 9,
+    "brier": 0.840786,
+    "log_loss": 1.39522,
+    "rps": 0.352854
   },
   "market_scores": {
-    "count": 8,
-    "brier": 0.883836,
-    "log_loss": 1.431169,
-    "rps": 0.381621
+    "count": 9,
+    "brier": 0.811284,
+    "log_loss": 1.327437,
+    "rps": 0.349601
   },
   "results_file": "data/results/2026-12-05.json",
-  "final_results": 8,
+  "final_results": 36,
   "evaluations": [
     {
       "match": "Chelsea vs Liverpool",
@@ -32,7 +32,7 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "in_form",
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.7",
       "brier": 0.815127,
       "log_loss": 1.334841,
@@ -55,7 +55,7 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.7",
       "brier": 0.93298,
       "log_loss": 1.533767,
@@ -101,7 +101,7 @@
       "hit_1x2": false,
       "hit_score_top3": true,
       "stakes": "normal",
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.7",
       "brier": 0.808613,
       "log_loss": 1.20942,
@@ -124,7 +124,7 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.7",
       "brier": 0.828384,
       "log_loss": 1.356347,
@@ -147,7 +147,7 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.7",
       "brier": 1.15403,
       "log_loss": 1.94631,
@@ -170,7 +170,7 @@
       "hit_1x2": true,
       "hit_score_top3": true,
       "stakes": "normal",
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.7",
       "brier": 0.418239,
       "log_loss": 0.742127,
@@ -193,7 +193,7 @@
       "hit_1x2": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "result_source": "override",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.7",
       "brier": 1.194887,
       "log_loss": 1.986945,
@@ -209,11 +209,28 @@
     },
     {
       "match": "Man United vs Coventry City",
-      "status": "not_final",
-      "result_status": "NO_RESULT_YET",
-      "model_version": "0.9.7"
+      "predicted_best": "home",
+      "predicted_prob": 0.5708,
+      "actual_score": "3-1",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.7",
+      "brier": 0.286658,
+      "log_loss": 0.560716,
+      "rps": 0.102288,
+      "market_brier": 0.230871,
+      "market_log_loss": 0.49758,
+      "market_rps": 0.093449,
+      "market_probabilities": {
+        "home": 0.608,
+        "draw": 0.2097,
+        "away": 0.1823
+      }
     }
   ],
-  "generated_at": "2026-12-09T04:03:18.570615+00:00",
-  "run_started_at": "2026-12-09T04:02:25+00:00"
+  "generated_at": "2026-12-09T07:12:50.306433+00:00",
+  "run_started_at": "2026-12-09T07:12:50.306455+00:00"
 }

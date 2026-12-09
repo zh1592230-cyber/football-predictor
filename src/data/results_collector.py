@@ -4,15 +4,19 @@ The backtest reads only ``data/results/YYYY-MM-DD.json``. Manual files
 ``data/raw/<date>/results_override.json`` are ingested first and outrank
 sporttery.cn. ``FOOTBALL_DATA_API_KEY`` selects football-data.org when
 ``DATA_SOURCE`` is ``auto`` or ``keys``. Without that key, ``auto`` and
-``public`` read sporttery.cn. ``keys`` with no key does not send HTTP.
-Postponed and cancelled matches stay out of the final-score sample.
+``public`` read sporttery.cn, then full-time scores from the keyless
+football-data.co.uk CSVs only for fixtures that still have no final score.
+A published sporttery.cn score is kept when the CSV disagrees. ``keys`` with no key
+does not send HTTP. A missing CSV does not drop the other leagues. A fixture
+with no verified score stays unsettled. Postponed and cancelled matches stay
+out of the final-score sample unless a played score is actually in the CSV.
 """
 
 from __future__ import annotations
 
 import json
 import os
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from src.daily_slot import current_run_started_at, keep_existing_run, parse_run_started
@@ -22,6 +26,8 @@ from src.utils.team_names import teams_match
 
 FINAL_STATUSES = {"FINISHED", "AWARDED"}
 NOT_FINAL_STATUSES = {"POSTPONED", "CANCELLED", "CANCELED", "SUSPENDED", "NO_RESULT_YET", "TIMED", "SCHEDULED"}
+_OFFICIAL_SOURCE = "football-data.org"
+_CSV_SOURCE = "football-data.co.uk"
 
 
 def results_path(date_str: str):
@@ -116,17 +122,53 @@ def same_fixture(left: dict[str, Any], right: dict[str, Any]) -> bool:
     )
 
 
+def _source_final(record: dict[str, Any], source: str) -> bool:
+    return is_final(record) and record.get("source") == source
+
+
+def _note_score_conflict(kept: dict[str, Any], other: dict[str, Any]) -> None:
+    """Log when two final scores disagree. Matching scores stay quiet."""
+    if not is_final(kept) or not is_final(other):
+        return
+    kept_score = str(kept.get("score") or "")
+    other_score = str(other.get("score") or "")
+    if kept_score == other_score:
+        return
+    print(
+        f"[results] keep {kept.get('source')} {kept_score} for {kept.get('match')}; "
+        f"{other.get('source')} has {other_score}"
+    )
+
+
 def prefer_record(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
     """Keep an official final score when a later manual row is incomplete or older.
 
-    football-data.org still outranks a manual row. A manual row outranks a
-    sporttery.cn row. Postponed and cancelled rows stay non-final.
+    football-data.org still outranks every other row. A sporttery.cn final
+    stays when a football-data.co.uk row disagrees, including a row from the
+    adjacent local day. The CSV fills a fixture that is not final yet, and it
+    also replaces a manual override once the CSV has a played score. A later
+    override does not replace a stored CSV score. A manual row still outranks
+    sporttery.cn when the CSV has no score. Postponed and cancelled rows stay
+    non-final.
     """
-    incoming_official = is_final(incoming) and incoming.get("source") == "football-data.org"
-    existing_official = is_final(existing) and existing.get("source") == "football-data.org"
-    if incoming_official:
+    if _source_final(incoming, _OFFICIAL_SOURCE):
         return incoming
-    if existing_official:
+    if _source_final(existing, _OFFICIAL_SOURCE):
+        return existing
+    if _source_final(incoming, _CSV_SOURCE):
+        if _source_final(existing, "sporttery.cn"):
+            _note_score_conflict(existing, incoming)
+            return existing
+        if existing.get("source") == "override" and is_final(existing):
+            _note_score_conflict(incoming, existing)
+        return incoming
+    if _source_final(existing, _CSV_SOURCE):
+        if _source_final(incoming, "sporttery.cn"):
+            _note_score_conflict(incoming, existing)
+            return incoming
+        if incoming.get("source") == "override":
+            _note_score_conflict(existing, incoming)
+            return existing
         return existing
     if existing.get("source") == "override" and incoming.get("source") == "sporttery.cn":
         return existing
@@ -288,7 +330,7 @@ def _records_from_api_matches(matches: list[Any]) -> list[dict[str, Any]]:
                 home_goals=home_goals,
                 away_goals=away_goals,
                 status=status or "FINISHED",
-                source="football-data.org",
+                source=_OFFICIAL_SOURCE,
                 competition=competition,
                 match_id=match.get("id"),
                 kickoff=match.get("utcDate"),
@@ -355,12 +397,164 @@ def _failure_fields(error: Exception) -> tuple[str, int | None, str | None]:
     return "unavailable", None, str(error)
 
 
+def _fixture_side(team: Any) -> str:
+    if not isinstance(team, dict):
+        return ""
+    return str(team.get("shortName") or team.get("name") or "").strip()
+
+
+def _utc_day(value: Any) -> str | None:
+    text = str(value or "").strip()
+    if len(text) < 10:
+        return None
+    try:
+        date.fromisoformat(text[:10])
+    except ValueError:
+        return None
+    return text[:10]
+
+
+def _goals_pair(row: dict[str, Any]) -> tuple[int, int] | None:
+    home_goals = row.get("home_goals")
+    away_goals = row.get("away_goals")
+    if isinstance(home_goals, bool) or isinstance(away_goals, bool):
+        return None
+    if not isinstance(home_goals, int) or not isinstance(away_goals, int):
+        return None
+    if home_goals < 0 or away_goals < 0:
+        return None
+    return home_goals, away_goals
+
+
+def select_history_score(
+    home: str,
+    away: str,
+    utc_day: str,
+    rows: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Pick one CSV row for a fixture. Exact UTC date wins.
+
+    football-data.co.uk dates the match in the local league day. When that
+    day is the UTC day before or after kickoff, the row is used only if it
+    is the only pairing inside that one-day window. Two candidates, or a
+    home/away swap, stay unmatched so a score is not invented.
+    """
+    if not home or not away or not utc_day:
+        return None
+    try:
+        centre = date.fromisoformat(utc_day)
+    except ValueError:
+        return None
+    window = {(centre + timedelta(days=offset)).isoformat() for offset in (-1, 0, 1)}
+    exact: list[dict[str, Any]] = []
+    nearby: list[dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict) or _goals_pair(row) is None:
+            continue
+        row_home = str(row.get("home") or "")
+        row_away = str(row.get("away") or "")
+        if not (teams_match(home, row_home) and teams_match(away, row_away)):
+            continue
+        played = _utc_day(row.get("date"))
+        if played == utc_day:
+            exact.append(row)
+        elif played in window:
+            nearby.append(row)
+    if len(exact) == 1:
+        return exact[0]
+    if exact:
+        return None
+    if len(nearby) == 1:
+        return nearby[0]
+    return None
+
+
+def records_from_history(
+    date_str: str,
+    fixtures: list[dict[str, Any]],
+    rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Final scores for this day's saved fixtures. Unmatched fixtures are omitted."""
+    from src.data.public_history import csv_url
+
+    records: list[dict[str, Any]] = []
+    for fixture in fixtures:
+        if not isinstance(fixture, dict):
+            continue
+        home = _fixture_side(fixture.get("homeTeam"))
+        away = _fixture_side(fixture.get("awayTeam"))
+        utc_day = _utc_day(fixture.get("utcDate")) or date_str
+        row = select_history_score(home, away, utc_day, rows)
+        if row is None:
+            continue
+        pair = _goals_pair(row)
+        if pair is None:
+            continue
+        competition = fixture.get("competition") if isinstance(fixture.get("competition"), dict) else {}
+        code = competition.get("code") if isinstance(competition, dict) else None
+        record = _record(
+            home=home,
+            away=away,
+            home_goals=pair[0],
+            away_goals=pair[1],
+            status="FINISHED",
+            source=_CSV_SOURCE,
+            competition=code or row.get("league"),
+            match_id=fixture.get("id"),
+            kickoff=fixture.get("utcDate"),
+        )
+        division = str(row.get("division") or "")
+        season = str(row.get("season") or "")
+        if division and season:
+            record["source_url"] = csv_url(division, season)
+        records.append(record)
+    return records
+
+
+def _download_history_rows(date_str: str) -> list[dict[str, Any]]:
+    from src.data.public_history import load_historical_matches
+    from src.data.public_http import PublicSourceError
+
+    try:
+        loaded = load_historical_matches(on=date.fromisoformat(date_str))
+    except (PublicSourceError, OSError, ValueError) as error:
+        print(f"[results] football-data.co.uk history unavailable for {date_str}: {error}")
+        return []
+    matches = loaded.get("matches") if isinstance(loaded, dict) else None
+    if not isinstance(matches, list):
+        return []
+    errors = loaded.get("errors") if isinstance(loaded, dict) else None
+    if errors:
+        print(f"[results] football-data.co.uk skipped {len(errors)} league file(s) for {date_str}")
+    return [row for row in matches if isinstance(row, dict)]
+
+
+def _csv_result_records(
+    date_str: str,
+    *,
+    history_rows: list[dict[str, Any]] | None,
+    network: bool,
+) -> list[dict[str, Any]]:
+    fixtures = [item for item in _fixture_index(date_str) if isinstance(item, dict)]
+    if not fixtures:
+        return []
+    rows = history_rows
+    if rows is None:
+        if not network:
+            return []
+        rows = _download_history_rows(date_str)
+    if not rows:
+        return []
+    return records_from_history(date_str, fixtures, rows)
+
+
 def collect_results(
     date_str: str,
     *,
     network: bool = True,
     finished_matches: list[Any] | None = None,
     fetch_error: Exception | None = None,
+    history_rows: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Ingest local overrides and, when requested and configured, official finals."""
     date_str = validate_date(date_str)
@@ -410,6 +604,12 @@ def collect_results(
             except Exception as error:
                 api_status = "public_unavailable"
                 print(f"[results] sporttery.cn fetch failed for {date_str}: {error}")
+            csv_records = _csv_result_records(date_str, history_rows=history_rows, network=network)
+            if csv_records:
+                incoming.extend(csv_records)
+                print(f"[results] football-data.co.uk scores for {date_str}: {len(csv_records)}")
+                if api_status == "public_unavailable":
+                    api_status = "fetched_csv"
     merged = merge_records(existing, incoming)
     path = save_results(date_str, merged)
     return {

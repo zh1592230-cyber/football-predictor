@@ -4,56 +4,141 @@
   "model_version": "0.9.6",
   "dc_params_file": null,
   "total_predictions": 5,
-  "evaluated": 0,
-  "hit_1x2": 0,
-  "hit_score_top3": 0,
-  "hit_rate": 0,
+  "evaluated": 5,
+  "hit_1x2": 2,
+  "hit_score_top3": 3,
+  "hit_rate": 0.4,
   "model_scores": {
-    "count": 0,
-    "brier": null,
-    "log_loss": null,
-    "rps": null
+    "count": 5,
+    "brier": 0.545115,
+    "log_loss": 0.920343,
+    "rps": 0.160638
   },
   "market_scores": {
-    "count": 0,
-    "brier": null,
-    "log_loss": null,
-    "rps": null
+    "count": 5,
+    "brier": 0.568036,
+    "log_loss": 0.958722,
+    "rps": 0.165125
   },
   "results_file": "data/results/2026-12-04.json",
-  "final_results": 0,
+  "final_results": 6,
   "evaluations": [
     {
       "match": "Telstar vs Groningen",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.6"
+      "predicted_best": "away",
+      "predicted_prob": 0.3408,
+      "actual_score": "1-1",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.6",
+      "brier": 0.675217,
+      "log_loss": 1.111394,
+      "rps": 0.112555,
+      "market_brier": 0.844938,
+      "market_log_loss": 1.374761,
+      "market_rps": 0.14339,
+      "market_probabilities": {
+        "home": 0.3115,
+        "draw": 0.2529,
+        "away": 0.4356
+      }
     },
     {
       "match": "Bayern vs SC Paderborn",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.6"
+      "predicted_best": "home",
+      "predicted_prob": 0.6995,
+      "actual_score": "1-0",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.6",
+      "brier": 0.135953,
+      "log_loss": 0.357389,
+      "rps": 0.054182,
+      "market_brier": 0.043329,
+      "market_log_loss": 0.184524,
+      "market_rps": 0.016309,
+      "market_probabilities": {
+        "home": 0.8315,
+        "draw": 0.1035,
+        "away": 0.065
+      }
     },
     {
       "match": "Bologna vs Roma",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.6"
+      "predicted_best": "away",
+      "predicted_prob": 0.4404,
+      "actual_score": "1-0",
+      "actual_side": "home",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "in_form",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.6",
+      "brier": 0.864235,
+      "log_loss": 1.408949,
+      "rps": 0.382442,
+      "market_brier": 0.970657,
+      "market_log_loss": 1.551641,
+      "market_rps": 0.452969,
+      "market_probabilities": {
+        "home": 0.2119,
+        "draw": 0.2544,
+        "away": 0.5337
+      }
     },
     {
       "match": "Toulouse vs PSG",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.6"
+      "predicted_best": "away",
+      "predicted_prob": 0.5621,
+      "actual_score": "0-2",
+      "actual_side": "away",
+      "hit_1x2": true,
+      "hit_score_top3": true,
+      "stakes": "in_form",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.6",
+      "brier": 0.294098,
+      "log_loss": 0.576076,
+      "rps": 0.109016,
+      "market_brier": 0.165882,
+      "market_log_loss": 0.403168,
+      "market_rps": 0.065791,
+      "market_probabilities": {
+        "home": 0.1466,
+        "draw": 0.1852,
+        "away": 0.6682
+      }
     },
     {
       "match": "Alavés vs Espanyol",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.6"
+      "predicted_best": "home",
+      "predicted_prob": 0.5101,
+      "actual_score": "2-2",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.6",
+      "brier": 0.756072,
+      "log_loss": 1.147908,
+      "rps": 0.144996,
+      "market_brier": 0.815372,
+      "market_log_loss": 1.279515,
+      "market_rps": 0.147168,
+      "market_probabilities": {
+        "home": 0.490951,
+        "draw": 0.278172,
+        "away": 0.230877
+      }
     }
   ],
-  "generated_at": "2026-12-08T09:34:02.152010+00:00",
-  "run_started_at": "2026-12-08T09:33:49+00:00"
+  "generated_at": "2026-12-09T07:12:50.303378+00:00",
+  "run_started_at": "2026-12-09T07:12:50.303391+00:00"
 }

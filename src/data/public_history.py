@@ -32,9 +32,14 @@ LEAGUES: tuple[tuple[str, str], ...] = (
     ("FL1", "F1"),
     ("DED", "N1"),
     ("PPL", "P1"),
+    # Turkey, Belgium, and Greece use the same seasonal HomeTeam / FTHG files.
+    ("T1", "T1"),
+    ("B1", "B1"),
+    ("G1", "G1"),
 )
 # One multi-season file per competition. Column names are Home / HG.
 # K League is not published on football-data.co.uk.
+# new/CZE.csv returned HTTP 404 on 2026-12-09, so Czech is not listed.
 EXTRA_LEAGUES: tuple[tuple[str, str], ...] = (
     ("J1", "JPN"),
     ("ARG", "ARG"),
@@ -42,6 +47,9 @@ EXTRA_LEAGUES: tuple[tuple[str, str], ...] = (
     ("CSL", "CHN"),
     ("MEX", "MEX"),
     ("MLS", "USA"),
+    ("AUT", "AUT"),
+    ("NOR", "NOR"),
+    ("POL", "POL"),
 )
 _EXTRA_DIVISIONS = {division for _league, division in EXTRA_LEAGUES}
 _EXTRA_LEAGUE_NAMES = {
@@ -52,6 +60,10 @@ _EXTRA_LEAGUE_NAMES = {
     "Liga MX": "MEX",
     "MLS": "MLS",
     "Super League": "CSL",
+    # The Austrian file's League cell is "Bundesliga". That is not German BL1.
+    "Bundesliga": "AUT",
+    "Eliteserien": "NOR",
+    "Ekstraklasa": "POL",
 }
 _CLOSING_SETS = (
     ("AvgC", ("AvgCH", "AvgCD", "AvgCA")),
@@ -336,7 +348,9 @@ def load_historical_matches(
 ) -> dict[str, Any]:
     """Download the configured leagues. One league failing does not drop the others.
 
-    The default set is the eight seasonal files plus the extra-league files.
+    The default set is the seasonal files (including Turkey, Belgium, and
+    Greece) plus the extra-league files (including Austria, Norway, and
+    Poland). A failed download is recorded and the other leagues are kept.
     Passing ``leagues`` keeps that explicit list and does not add the extras.
     Extra-league rows are kept when their match date falls in a requested
     European season. A calendar-year league therefore contributes only the

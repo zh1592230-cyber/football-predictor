@@ -7,7 +7,9 @@ Daily and weekly outputs both call ``run_backtest_for_date``, which reads
 ``DATA_SOURCE=auto`` (the default), a set ``FOOTBALL_DATA_API_KEY`` still
 reads football-data.org. Without that key, scores are read from sporttery.cn.
 ``DATA_SOURCE=keys`` skips HTTP when the key is unset. A public source that
-cannot be reached is logged and does not discard stored scores.
+cannot be reached is logged and does not discard stored scores. When the
+public path has saved fixtures, full-time scores are also taken from
+football-data.co.uk. One missing league file does not drop the others.
 """
 
 from __future__ import annotations
@@ -448,6 +450,8 @@ def sync_dates(dates: list[str], *, network: bool = True) -> dict[str, Any]:
         )
     if any(item["api_status"] == "fetched_public" for item in collections):
         print("[results] final scores read from sporttery.cn where a score was published.")
+    if any(item["api_status"] == "fetched_csv" for item in collections):
+        print("[results] final scores read from football-data.co.uk where the CSV had a full-time score.")
     if any(item["api_status"] == "public_unavailable" for item in collections):
         print("[results] sporttery.cn was unreachable. Stored scores and overrides were kept.")
     failed = [item for item in collections if item.get("api_status") == "error"]
