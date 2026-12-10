@@ -6,6 +6,7 @@
   "total_predictions": 9,
   "evaluated": 9,
   "hit_1x2": 2,
+  "hit_score_top1": 0,
   "hit_score_top3": 2,
   "hit_rate": 0.222,
   "model_scores": {
@@ -30,6 +31,7 @@
       "actual_score": "3-0",
       "actual_side": "home",
       "hit_1x2": false,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "in_form",
       "result_source": "football-data.co.uk",
@@ -53,6 +55,7 @@
       "actual_score": "1-2",
       "actual_side": "away",
       "hit_1x2": false,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
       "result_source": "football-data.co.uk",
@@ -76,6 +79,7 @@
       "actual_score": "2-0",
       "actual_side": "home",
       "hit_1x2": false,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
       "result_source": "override",
@@ -99,6 +103,7 @@
       "actual_score": "1-1",
       "actual_side": "draw",
       "hit_1x2": false,
+      "hit_score_top1": false,
       "hit_score_top3": true,
       "stakes": "normal",
       "result_source": "football-data.co.uk",
@@ -122,6 +127,7 @@
       "actual_score": "1-2",
       "actual_side": "away",
       "hit_1x2": false,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
       "result_source": "football-data.co.uk",
@@ -145,6 +151,7 @@
       "actual_score": "1-3",
       "actual_side": "away",
       "hit_1x2": false,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
       "result_source": "football-data.co.uk",
@@ -168,6 +175,7 @@
       "actual_score": "2-0",
       "actual_side": "home",
       "hit_1x2": true,
+      "hit_score_top1": false,
       "hit_score_top3": true,
       "stakes": "normal",
       "result_source": "football-data.co.uk",
@@ -191,6 +199,7 @@
       "actual_score": "0-2",
       "actual_side": "away",
       "hit_1x2": false,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
       "result_source": "football-data.co.uk",
@@ -214,6 +223,7 @@
       "actual_score": "3-1",
       "actual_side": "home",
       "hit_1x2": true,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
       "result_source": "football-data.co.uk",
@@ -231,6 +241,6 @@
       }
     }
   ],
-  "generated_at": "2026-12-09T07:12:50.306433+00:00",
-  "run_started_at": "2026-12-09T07:12:50.306455+00:00"
+  "generated_at": "2026-12-10T13:00:50.383111+00:00",
+  "run_started_at": "2026-12-10T12:59:01+00:00"
 }

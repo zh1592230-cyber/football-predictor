@@ -6,6 +6,7 @@
   "total_predictions": 5,
   "evaluated": 5,
   "hit_1x2": 2,
+  "hit_score_top1": 2,
   "hit_score_top3": 3,
   "hit_rate": 0.4,
   "model_scores": {
@@ -30,6 +31,7 @@
       "actual_score": "1-1",
       "actual_side": "draw",
       "hit_1x2": false,
+      "hit_score_top1": true,
       "hit_score_top3": true,
       "stakes": "normal",
       "result_source": "football-data.co.uk",
@@ -53,6 +55,7 @@
       "actual_score": "1-0",
       "actual_side": "home",
       "hit_1x2": true,
+      "hit_score_top1": false,
       "hit_score_top3": true,
       "stakes": "normal",
       "result_source": "football-data.co.uk",
@@ -76,6 +79,7 @@
       "actual_score": "1-0",
       "actual_side": "home",
       "hit_1x2": false,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "in_form",
       "result_source": "football-data.co.uk",
@@ -99,6 +103,7 @@
       "actual_score": "0-2",
       "actual_side": "away",
       "hit_1x2": true,
+      "hit_score_top1": true,
       "hit_score_top3": true,
       "stakes": "in_form",
       "result_source": "football-data.co.uk",
@@ -122,6 +127,7 @@
       "actual_score": "2-2",
       "actual_side": "draw",
       "hit_1x2": false,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
       "result_source": "football-data.co.uk",
@@ -139,6 +145,6 @@
       }
     }
   ],
-  "generated_at": "2026-12-09T07:12:50.303378+00:00",
-  "run_started_at": "2026-12-09T07:12:50.303391+00:00"
+  "generated_at": "2026-12-10T13:00:50.378200+00:00",
+  "run_started_at": "2026-12-10T12:59:01+00:00"
 }

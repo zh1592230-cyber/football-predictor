@@ -6,6 +6,7 @@
   "total_predictions": 8,
   "evaluated": 8,
   "hit_1x2": 6,
+  "hit_score_top1": 3,
   "hit_score_top3": 4,
   "hit_rate": 0.75,
   "model_scores": {
@@ -30,6 +31,7 @@
       "actual_score": "0-4",
       "actual_side": "away",
       "hit_1x2": true,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": null,
       "result_source": "football-data.co.uk",
@@ -53,6 +55,7 @@
       "actual_score": "2-0",
       "actual_side": "home",
       "hit_1x2": true,
+      "hit_score_top1": true,
       "hit_score_top3": true,
       "stakes": null,
       "result_source": "football-data.co.uk",
@@ -76,6 +79,7 @@
       "actual_score": "1-1",
       "actual_side": "draw",
       "hit_1x2": false,
+      "hit_score_top1": true,
       "hit_score_top3": true,
       "stakes": null,
       "result_source": "football-data.co.uk",
@@ -99,6 +103,7 @@
       "actual_score": "2-1",
       "actual_side": "home",
       "hit_1x2": true,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": null,
       "result_source": "football-data.co.uk",
@@ -122,6 +127,7 @@
       "actual_score": "2-1",
       "actual_side": "home",
       "hit_1x2": true,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": null,
       "result_source": "football-data.co.uk",
@@ -145,6 +151,7 @@
       "actual_score": "2-1",
       "actual_side": "home",
       "hit_1x2": true,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": null,
       "result_source": "football-data.co.uk",
@@ -168,6 +175,7 @@
       "actual_score": "1-1",
       "actual_side": "draw",
       "hit_1x2": false,
+      "hit_score_top1": true,
       "hit_score_top3": true,
       "stakes": null,
       "result_source": "football-data.co.uk",
@@ -191,6 +199,7 @@
       "actual_score": "2-1",
       "actual_side": "home",
       "hit_1x2": true,
+      "hit_score_top1": false,
       "hit_score_top3": true,
       "stakes": null,
       "result_source": "football-data.co.uk",
@@ -208,6 +217,6 @@
       }
     }
   ],
-  "generated_at": "2026-12-09T09:41:05.775407+00:00",
-  "run_started_at": "2026-12-09T09:39:17+00:00"
+  "generated_at": "2026-12-10T13:00:50.374749+00:00",
+  "run_started_at": "2026-12-10T12:59:01+00:00"
 }

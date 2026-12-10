@@ -6,6 +6,7 @@
   "total_predictions": 1,
   "evaluated": 1,
   "hit_1x2": 1,
+  "hit_score_top1": 0,
   "hit_score_top3": 0,
   "hit_rate": 1.0,
   "model_scores": {
@@ -30,6 +31,7 @@
       "actual_score": "2-0",
       "actual_side": "home",
       "hit_1x2": true,
+      "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": null,
       "result_source": "override",
@@ -47,6 +49,6 @@
       }
     }
   ],
-  "generated_at": "2026-12-09T07:12:50.299913+00:00",
-  "run_started_at": "2026-12-09T07:12:50.299922+00:00"
+  "generated_at": "2026-12-10T13:00:50.371859+00:00",
+  "run_started_at": "2026-12-10T12:59:01+00:00"
 }

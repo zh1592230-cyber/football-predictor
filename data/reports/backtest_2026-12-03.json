@@ -6,6 +6,7 @@
   "total_predictions": 0,
   "evaluated": 0,
   "hit_1x2": 0,
+  "hit_score_top1": 0,
   "hit_score_top3": 0,
   "hit_rate": 0,
   "model_scores": {
@@ -23,6 +24,6 @@
   "results_file": "data/results/2026-12-03.json",
   "final_results": 0,
   "evaluations": [],
-  "generated_at": "2026-12-09T07:12:50.302407+00:00",
-  "run_started_at": "2026-12-09T07:12:50.302414+00:00"
+  "generated_at": "2026-12-10T13:00:50.376361+00:00",
+  "run_started_at": "2026-12-10T12:59:01+00:00"
 }

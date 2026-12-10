@@ -1,19 +1,19 @@
 {
   "date": "2026-12-10",
-  "generated_at": "2026-12-09T23:52:03.295097+00:00",
-  "run_started_at": "2026-12-09T23:51:27+00:00",
+  "generated_at": "2026-12-10T12:59:44.557696+00:00",
+  "run_started_at": "2026-12-10T12:59:01+00:00",
   "model_version": "0.9.8",
   "dc_params_file": null,
   "dc_params_applied": false,
   "pipeline_version": "0.9.8",
-  "git_commit": "4af7672",
+  "git_commit": "8301b5b",
   "versions": {
     "source": "src.runtime_config.RELEASE_VERSION",
     "code": "0.9.8",
     "config": "0.9.8",
     "model": "0.9.8",
     "pipeline": "0.9.8",
-    "git_commit": "4af7672",
+    "git_commit": "8301b5b",
     "aligned_with_config": true
   },
   "offline": false,
@@ -37,7 +37,7 @@
     "live_error": "HTTP 567",
     "schedule_fallback": "committed_snapshot",
     "fallback_fetched_at": "2026-12-09T03:48:52.586913+00:00",
-    "fallback_age_seconds": 72156
+    "fallback_age_seconds": 119411
   },
   "manual_import": {
     "applied": false,
