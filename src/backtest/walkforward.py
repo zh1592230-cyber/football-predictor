@@ -29,7 +29,14 @@ from src.data.public_history import de_vig, prematch_elo
 from src.data.public_http import PublicSourceError
 from src.model.dixon_coles import XI_GRID, fit_league, match_rates
 from src.pipeline import estimate_lambda
-from src.predict import calibrate_lambdas_to_over, load_settings, outcomes_from_matrix, predict, score_matrix
+from src.predict import (
+    calibrate_lambdas_to_over,
+    load_settings,
+    outcomes_from_matrix,
+    predict,
+    reconcile_matrix_to_outcomes,
+    score_matrix,
+)
 from src.utils import save_json
 
 SCORELINE_VARIANTS = (
@@ -204,10 +211,22 @@ def _add_scoreline(
     clean_cal, clean_cal_probs = _scaled_matrix(lam_market, mu_market, rho, 1.0, over)
     _add("clean_market_lambda", clean, clean_probs)
     _add("clean_market_lambda_cal", clean_cal, clean_cal_probs)
-    _add("hybrid_dc", dc_matrix, v098_probs)
-    _add("hybrid_dc_cal", dc_cal, v098_probs)
-    _add("hybrid_dc_scale", dc_scale, v098_probs)
-    _add("hybrid_clean_cal", clean_cal, v098_probs)
+
+    def _hybrid(matrix: dict[tuple[int, int], float]) -> tuple[dict[tuple[int, int], float], dict[str, float]]:
+        # The unrounded v0.9.8 marginal is the target. Rounding it is what the
+        # v0.9.8 row reports, so the 1X2 scores stay on that distribution.
+        target = outcomes_from_matrix(v098_matrix)
+        reconciled, _kept = reconcile_matrix_to_outcomes(matrix, target)
+        return reconciled, outcomes_from_matrix(reconciled)
+
+    hybrid_dc, hybrid_dc_probs = _hybrid(dc_matrix)
+    hybrid_dc_cal, hybrid_dc_cal_probs = _hybrid(dc_cal)
+    hybrid_dc_scale, hybrid_dc_scale_probs = _hybrid(dc_scale)
+    hybrid_clean, hybrid_clean_probs = _hybrid(clean_cal)
+    _add("hybrid_dc", hybrid_dc, hybrid_dc_probs)
+    _add("hybrid_dc_cal", hybrid_dc_cal, hybrid_dc_cal_probs)
+    _add("hybrid_dc_scale", hybrid_dc_scale, hybrid_dc_scale_probs)
+    _add("hybrid_clean_cal", hybrid_clean, hybrid_clean_probs)
 
 
 def _mean_score(probabilities: list[dict[str, float]], actuals: list[str]) -> dict[str, float] | None:

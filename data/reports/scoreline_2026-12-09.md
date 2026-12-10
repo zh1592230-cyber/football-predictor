@@ -2,6 +2,8 @@
 
 Research probabilities only. Production default remains v0.9.8.
 
+The hybrid rows in the tables below are the pre-reconciliation measurement: the reported 1X2 is v0.9.8, and the score matrix was not yet fit to that marginal. The revised study, with one distribution per match and per-league rho on cross-league fixtures, is `scoreline_2026-12-10.md`.
+
 Selected opt-in variant: `hybrid_clean_cal`.
 Settings file: `configs/MODEL_settings_v0.11.0-exp.json`.
 

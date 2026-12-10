@@ -575,3 +575,138 @@ def match_rates_for_clubs(
     if len(hits) == 1:
         return hits[0]
     return None
+
+
+def _block_rho(block: dict[str, Any]) -> float | None:
+    try:
+        rho = float(block["rho"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not math.isfinite(rho):
+        return None
+    return rho
+
+
+def _leagues_for_club(
+    params: dict[str, Any],
+    names: Sequence[str],
+) -> list[tuple[str, float, str]]:
+    """Fitted leagues that contain one of ``names``, with rho and sample end."""
+    leagues = params.get("leagues") or {}
+    if not isinstance(leagues, dict):
+        return []
+    cleaned = [str(name) for name in names if name]
+    if not cleaned:
+        return []
+    found: list[tuple[str, float, str]] = []
+    for league_name, block in leagues.items():
+        if not isinstance(block, dict):
+            continue
+        teams = block.get("teams") or {}
+        if not isinstance(teams, dict):
+            continue
+        rho = _block_rho(block)
+        if rho is None:
+            continue
+        if any(resolve_team_name(name, teams) is not None for name in cleaned):
+            found.append((str(league_name), rho, str(block.get("date_end") or "")))
+    return found
+
+
+def _preferred_league(hits: list[tuple[str, float, str]]) -> tuple[str, float] | None:
+    """Latest sample end, then league code, so a promoted club keeps one rho."""
+    if not hits:
+        return None
+    league, rho, _end = max(hits, key=lambda item: (item[2], item[0]))
+    return league, rho
+
+
+def rho_for_fixture(
+    params: dict[str, Any] | None,
+    league: str,
+    home_names: Sequence[str],
+    away_names: Sequence[str],
+) -> tuple[float, str] | None:
+    """Dixon-Coles rho for one fixture, without mixing attack rates.
+
+    Both clubs in one league block use that block's rho (``shared_league``).
+    The fixture's own league is tried first, matching ``match_rates_for_clubs``.
+    A European cup pairing is not in one domestic block. Each club then keeps
+    the rho of its own league (the latest ``date_end`` when a club was fit in
+    more than one), and the match rho is the arithmetic mean
+    (``mean_domestic``). One resolved club uses that league
+    (``single_club``). Attack and defence stay unused: they are not on one
+    scale across leagues. Returns None when neither club was fit.
+    """
+    if not isinstance(params, dict):
+        return None
+    homes = [str(name) for name in home_names if name]
+    aways = [str(name) for name in away_names if name]
+    if not homes or not aways:
+        return None
+
+    def _shared(league_name: str) -> float | None:
+        for home in homes:
+            for away in aways:
+                rates = match_rates(params, league_name, home, away)
+                if rates is not None:
+                    return rates[2]
+        return None
+
+    preferred = str(league or "")
+    shared = _shared(preferred)
+    if shared is not None:
+        return shared, f"shared_league:{preferred}"
+    shared_hits: list[tuple[str, float, str]] = []
+    leagues = params.get("leagues") or {}
+    for name in leagues:
+        if str(name) == preferred:
+            continue
+        found = _shared(str(name))
+        if found is None:
+            continue
+        block = leagues.get(name) if isinstance(leagues, dict) else None
+        end = str(block.get("date_end") or "") if isinstance(block, dict) else ""
+        shared_hits.append((str(name), found, end))
+    if len(shared_hits) == 1:
+        return shared_hits[0][1], f"shared_league:{shared_hits[0][0]}"
+    if len(shared_hits) > 1:
+        chosen = _preferred_league(shared_hits)
+        if chosen is not None:
+            return chosen[1], f"shared_league:{chosen[0]}"
+
+    home_league = _preferred_league(_leagues_for_club(params, homes))
+    away_league = _preferred_league(_leagues_for_club(params, aways))
+    if home_league is not None and away_league is not None:
+        if home_league[0] == away_league[0]:
+            return home_league[1], f"shared_league:{home_league[0]}"
+        return (home_league[1] + away_league[1]) / 2.0, f"mean_domestic:{home_league[0]}+{away_league[0]}"
+    if home_league is not None:
+        return home_league[1], f"single_club:{home_league[0]}"
+    if away_league is not None:
+        return away_league[1], f"single_club:{away_league[0]}"
+    return None
+
+
+def score_rho_for_fixture(
+    params: dict[str, Any] | None,
+    league: str,
+    home_names: Sequence[str],
+    away_names: Sequence[str],
+    fallback: Any,
+) -> tuple[float | None, str]:
+    """``rho_for_fixture`` or ``fallback`` when neither club was fit.
+
+    The source label is ``fallback`` only in that last case. A finite fallback
+    is still returned so the score matrix does not silently keep ``base_rho``.
+    """
+    resolved = rho_for_fixture(params, league, home_names, away_names)
+    if resolved is not None:
+        return resolved
+    try:
+        number = float(fallback)
+    except (TypeError, ValueError):
+        return None, "fallback"
+    if not math.isfinite(number):
+        return None, "fallback"
+    return number, "fallback"
