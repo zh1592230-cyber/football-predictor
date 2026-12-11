@@ -553,10 +553,21 @@ def predict(
       v0.9.8 1X2 marginal from a separate call.
     - ``correct_score_blend_weight`` mixes a de-vigged 比分 book into the
       score matrix. Weight 0 leaves the matrix alone.
+    - ``ignore_market_inputs`` drops the 1X2 market blend, the over/under 2.5
+      reweight, totals lambda calibration, and any correct-score blend for
+      this call. Absent or false, those inputs follow the settings file.
     """
     settings = dict(SETTINGS)
     if settings_override:
         settings.update(settings_override)
+    if settings.get("ignore_market_inputs"):
+        market_probs = None
+        market_totals = None
+        market_correct_scores = None
+        settings["market_blend_weight"] = 0.0
+        settings["totals_blend_weight"] = 0.0
+        settings["calibrate_lambda_to_totals"] = False
+        settings["correct_score_blend_weight"] = 0.0
     supplied_home = lam_home
     supplied_away = lam_away
 

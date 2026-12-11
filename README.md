@@ -43,6 +43,18 @@ FOOTBALL_MODEL_SETTINGS=configs/MODEL_settings_v0.11.0-exp.json python -m src.pi
 python -m src.backtest.scoreline_study
 ```
 
+## 无市场与进球状态走步
+
+`src/backtest/no_odds_form_study.py` 是离线走步，不改生产默认。`config/config.yaml` 和 `src/runtime_config.py` 仍指向 v0.9.8。
+
+它在八个联赛上比较：关闭 1X2 市场融合和大小球 2.5 重加权后的 v0.9.8、市场融合的 v0.9.8、Dixon–Coles，以及去水后的收盘市场。可选的赛前特征用开赛日前最近 5 场的进球和失球调整 λ，并单独使用主队的主场记录和客队的客场记录。权重只在每个测试窗开始之前的验证切片上选取。
+
+```bash
+python -m src.backtest.no_odds_form_study
+```
+
+结果写在 `data/reports/no_odds_form_2026-12-12.md`。这是研究概率。
+
 ## 旧适配器
 
 `src/model/predict.py` 里的 `run_daily`、`src/data/schedule.py` 和 `src/data/nowgoal.py` 是早先的赛程适配器，只保留给现有单元测试。每日任务不要调用它们。`python -m src.model.predict` 会退出。现行参数是 `configs/MODEL_settings_v0.9.8.json`（或显式选中的 v0.10.0）。`load_params()` 在不给路径时只返回代码里的适配器默认值，不会再读取已经删掉的旧参数文件。

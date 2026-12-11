@@ -1,0 +1,6809 @@
+{
+  "report_date": "2026-12-12",
+  "generated_at": "2026-12-11T23:50:50.230529+00:00",
+  "model_version": "research-no-odds-form",
+  "baseline_model_version": "0.9.8",
+  "production_settings": "configs/MODEL_settings_v0.9.8.json",
+  "production_release": "0.9.8",
+  "no_lookahead": true,
+  "step_days": 120,
+  "min_train": 200,
+  "val_days": 90,
+  "score_grid": true,
+  "select_weights": true,
+  "form_grid": [
+    {
+      "goals_weight": 0.0,
+      "venue_weight": 0.0
+    },
+    {
+      "goals_weight": 0.2,
+      "venue_weight": 0.0
+    },
+    {
+      "goals_weight": 0.2,
+      "venue_weight": 0.5
+    },
+    {
+      "goals_weight": 0.2,
+      "venue_weight": 1.0
+    },
+    {
+      "goals_weight": 0.4,
+      "venue_weight": 0.0
+    },
+    {
+      "goals_weight": 0.4,
+      "venue_weight": 0.5
+    },
+    {
+      "goals_weight": 0.4,
+      "venue_weight": 1.0
+    }
+  ],
+  "form_window": 5,
+  "form_min_matches": 3,
+  "paired_definition": "A match is scored only when the de-vigged closing 1X2 exists and both clubs were in the Dixon-Coles fit of matches dated before the window. The same rows are used for every variant.",
+  "methodology": [
+    "Eight leagues only: PL, ELC, PD, SA, BL1, FL1, DED, PPL.",
+    "Each window is fit only on matches dated before the window. Form weights are chosen on a trailing validation slice that also ends before the window.",
+    "v0.9.8 with market inputs off uses league-average home and away goals from that past slice as lambdas. It does not read the closing 1X2 or the closing over/under 2.5 prices. Elo still uses earlier results.",
+    "v0.9.8 with market blend is the stacked v0.9.8 path: market-implied lambdas, 1X2 blend, and over/under 2.5 reweight. It does not apply the W/D/L lambda multiplier. That matches the 2026-12-07 walk-forward replay.",
+    "Goal form adjusts lambdas from the previous five matches, strictly before the match date. The same calendar day is excluded. Venue form uses the home club's previous home matches and the away club's previous away matches.",
+    "The goals weight and the venue weight are a seven-point grid. The validation objective is 1X2 log-loss. A tie keeps the smaller weight, so no adjustment wins a tie.",
+    "The fixed grid is also scored on the test windows as a sensitivity check. It is not used to crown a variant. The validation-selected row is the form result.",
+    "The de-vigged market has 1X2 and, when both prices exist, over/under 2.5. It has no scoreline distribution in these files, so its scoreline cells are empty.",
+    "These are research probabilities."
+  ],
+  "best_form_variant": "v098_market_form",
+  "metrics": {
+    "pooled": {
+      "market": {
+        "n": 10408,
+        "brier": 0.57732,
+        "log_loss": 0.969998,
+        "rps": 0.195342,
+        "scoreline_log_loss": null,
+        "top1": null,
+        "top3": null,
+        "ou25_brier": 0.237263,
+        "ou25_n": 10408,
+        "mean_predicted_goals": null,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 0
+      },
+      "dc": {
+        "n": 10408,
+        "brier": 0.597647,
+        "log_loss": 1.001432,
+        "rps": 0.204702,
+        "scoreline_log_loss": 2.953607,
+        "top1": 0.123463,
+        "top3": 0.323117,
+        "ou25_brier": 0.248332,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.74949,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "dc_form": {
+        "n": 10408,
+        "brier": 0.598594,
+        "log_loss": 1.003611,
+        "rps": 0.205127,
+        "scoreline_log_loss": 2.964004,
+        "top1": 0.121829,
+        "top3": 0.321868,
+        "ou25_brier": 0.249636,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.737168,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "dc_market_lambda_blend": {
+        "n": 10408,
+        "brier": 0.589926,
+        "log_loss": 0.989074,
+        "rps": 0.200854,
+        "scoreline_log_loss": 2.938898,
+        "top1": 0.123271,
+        "top3": 0.332148,
+        "ou25_brier": 0.247248,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.673552,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "v098_market": {
+        "n": 10408,
+        "brier": 0.589299,
+        "log_loss": 0.989712,
+        "rps": 0.199556,
+        "scoreline_log_loss": 2.969369,
+        "top1": 0.12942,
+        "top3": 0.32475,
+        "ou25_brier": 0.249941,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.453964,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "v098_market_form": {
+        "n": 10408,
+        "brier": 0.588482,
+        "log_loss": 0.988721,
+        "rps": 0.199241,
+        "scoreline_log_loss": 2.977006,
+        "top1": 0.12721,
+        "top3": 0.324366,
+        "ou25_brier": 0.250328,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.436479,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "v098_no_odds": {
+        "n": 10408,
+        "brier": 0.650593,
+        "log_loss": 1.07526,
+        "rps": 0.225687,
+        "scoreline_log_loss": 3.05295,
+        "top1": 0.119812,
+        "top3": 0.288048,
+        "ou25_brier": 0.250678,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.540276,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "v098_no_odds_form": {
+        "n": 10408,
+        "brier": 0.638188,
+        "log_loss": 1.056924,
+        "rps": 0.219489,
+        "scoreline_log_loss": 3.028029,
+        "top1": 0.119716,
+        "top3": 0.291795,
+        "ou25_brier": 0.252341,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.485476,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      }
+    },
+    "by_league": {
+      "BL1": {
+        "market": {
+          "n": 977,
+          "brier": 0.572996,
+          "log_loss": 0.96522,
+          "rps": 0.193365,
+          "scoreline_log_loss": null,
+          "top1": null,
+          "top3": null,
+          "ou25_brier": 0.223175,
+          "ou25_n": 977,
+          "mean_predicted_goals": null,
+          "mean_actual_goals": 3.21085,
+          "scoreline_n": 0
+        },
+        "dc": {
+          "n": 977,
+          "brier": 0.593807,
+          "log_loss": 0.99586,
+          "rps": 0.202777,
+          "scoreline_log_loss": 3.118782,
+          "top1": 0.107472,
+          "top3": 0.276356,
+          "ou25_brier": 0.23587,
+          "ou25_n": 977,
+          "mean_predicted_goals": 3.1554,
+          "mean_actual_goals": 3.21085,
+          "scoreline_n": 977
+        },
+        "dc_form": {
+          "n": 977,
+          "brier": 0.596365,
+          "log_loss": 1.000581,
+          "rps": 0.203852,
+          "scoreline_log_loss": 3.130731,
+          "top1": 0.105425,
+          "top3": 0.270215,
+          "ou25_brier": 0.236635,
+          "ou25_n": 977,
+          "mean_predicted_goals": 3.120641,
+          "mean_actual_goals": 3.21085,
+          "scoreline_n": 977
+        },
+        "dc_market_lambda_blend": {
+          "n": 977,
+          "brier": 0.58866,
+          "log_loss": 0.988773,
+          "rps": 0.200785,
+          "scoreline_log_loss": 3.135125,
+          "top1": 0.110542,
+          "top3": 0.267144,
+          "ou25_brier": 0.242159,
+          "ou25_n": 977,
+          "mean_predicted_goals": 2.790129,
+          "mean_actual_goals": 3.21085,
+          "scoreline_n": 977
+        },
+        "v098_market": {
+          "n": 977,
+          "brier": 0.58461,
+          "log_loss": 0.983121,
+          "rps": 0.198274,
+          "scoreline_log_loss": 3.202832,
+          "top1": 0.119754,
+          "top3": 0.283521,
+          "ou25_brier": 0.25089,
+          "ou25_n": 977,
+          "mean_predicted_goals": 2.510273,
+          "mean_actual_goals": 3.21085,
+          "scoreline_n": 977
+        },
+        "v098_market_form": {
+          "n": 977,
+          "brier": 0.584504,
+          "log_loss": 0.9836,
+          "rps": 0.198129,
+          "scoreline_log_loss": 3.214756,
+          "top1": 0.108495,
+          "top3": 0.286592,
+          "ou25_brier": 0.251127,
+          "ou25_n": 977,
+          "mean_predicted_goals": 2.493849,
+          "mean_actual_goals": 3.21085,
+          "scoreline_n": 977
+        },
+        "v098_no_odds": {
+          "n": 977,
+          "brier": 0.646802,
+          "log_loss": 1.070838,
+          "rps": 0.226206,
+          "scoreline_log_loss": 3.248013,
+          "top1": 0.108495,
+          "top3": 0.246673,
+          "ou25_brier": 0.238476,
+          "ou25_n": 977,
+          "mean_predicted_goals": 2.896627,
+          "mean_actual_goals": 3.21085,
+          "scoreline_n": 977
+        },
+        "v098_no_odds_form": {
+          "n": 977,
+          "brier": 0.633524,
+          "log_loss": 1.050896,
+          "rps": 0.219361,
+          "scoreline_log_loss": 3.219927,
+          "top1": 0.108495,
+          "top3": 0.252815,
+          "ou25_brier": 0.239912,
+          "ou25_n": 977,
+          "mean_predicted_goals": 2.819685,
+          "mean_actual_goals": 3.21085,
+          "scoreline_n": 977
+        }
+      },
+      "DED": {
+        "market": {
+          "n": 996,
+          "brier": 0.563179,
+          "log_loss": 0.948402,
+          "rps": 0.186598,
+          "scoreline_log_loss": null,
+          "top1": null,
+          "top3": null,
+          "ou25_brier": 0.227214,
+          "ou25_n": 996,
+          "mean_predicted_goals": null,
+          "mean_actual_goals": 3.223896,
+          "scoreline_n": 0
+        },
+        "dc": {
+          "n": 996,
+          "brier": 0.584853,
+          "log_loss": 0.979331,
+          "rps": 0.196953,
+          "scoreline_log_loss": 3.147616,
+          "top1": 0.116466,
+          "top3": 0.293173,
+          "ou25_brier": 0.233671,
+          "ou25_n": 996,
+          "mean_predicted_goals": 3.106866,
+          "mean_actual_goals": 3.223896,
+          "scoreline_n": 996
+        },
+        "dc_form": {
+          "n": 996,
+          "brier": 0.582988,
+          "log_loss": 0.977949,
+          "rps": 0.196232,
+          "scoreline_log_loss": 3.152532,
+          "top1": 0.11245,
+          "top3": 0.298193,
+          "ou25_brier": 0.234383,
+          "ou25_n": 996,
+          "mean_predicted_goals": 3.121938,
+          "mean_actual_goals": 3.223896,
+          "scoreline_n": 996
+        },
+        "dc_market_lambda_blend": {
+          "n": 996,
+          "brier": 0.574963,
+          "log_loss": 0.964326,
+          "rps": 0.192085,
+          "scoreline_log_loss": 3.167859,
+          "top1": 0.11245,
+          "top3": 0.306225,
+          "ou25_brier": 0.24059,
+          "ou25_n": 996,
+          "mean_predicted_goals": 2.831342,
+          "mean_actual_goals": 3.223896,
+          "scoreline_n": 996
+        },
+        "v098_market": {
+          "n": 996,
+          "brier": 0.571323,
+          "log_loss": 0.962109,
+          "rps": 0.190886,
+          "scoreline_log_loss": 3.245894,
+          "top1": 0.123494,
+          "top3": 0.288153,
+          "ou25_brier": 0.249806,
+          "ou25_n": 996,
+          "mean_predicted_goals": 2.525799,
+          "mean_actual_goals": 3.223896,
+          "scoreline_n": 996
+        },
+        "v098_market_form": {
+          "n": 996,
+          "brier": 0.569023,
+          "log_loss": 0.95933,
+          "rps": 0.190074,
+          "scoreline_log_loss": 3.252597,
+          "top1": 0.113454,
+          "top3": 0.282129,
+          "ou25_brier": 0.249728,
+          "ou25_n": 996,
+          "mean_predicted_goals": 2.522546,
+          "mean_actual_goals": 3.223896,
+          "scoreline_n": 996
+        },
+        "v098_no_odds": {
+          "n": 996,
+          "brier": 0.637575,
+          "log_loss": 1.05659,
+          "rps": 0.221775,
+          "scoreline_log_loss": 3.306634,
+          "top1": 0.114458,
+          "top3": 0.279116,
+          "ou25_brier": 0.239905,
+          "ou25_n": 996,
+          "mean_predicted_goals": 2.848753,
+          "mean_actual_goals": 3.223896,
+          "scoreline_n": 996
+        },
+        "v098_no_odds_form": {
+          "n": 996,
+          "brier": 0.617341,
+          "log_loss": 1.027648,
+          "rps": 0.211784,
+          "scoreline_log_loss": 3.259608,
+          "top1": 0.114458,
+          "top3": 0.279116,
+          "ou25_brier": 0.240484,
+          "ou25_n": 996,
+          "mean_predicted_goals": 2.795392,
+          "mean_actual_goals": 3.223896,
+          "scoreline_n": 996
+        }
+      },
+      "ELC": {
+        "market": {
+          "n": 1911,
+          "brier": 0.622005,
+          "log_loss": 1.034047,
+          "rps": 0.213608,
+          "scoreline_log_loss": null,
+          "top1": null,
+          "top3": null,
+          "ou25_brier": 0.244372,
+          "ou25_n": 1911,
+          "mean_predicted_goals": null,
+          "mean_actual_goals": 2.578231,
+          "scoreline_n": 0
+        },
+        "dc": {
+          "n": 1911,
+          "brier": 0.645909,
+          "log_loss": 1.070668,
+          "rps": 0.224613,
+          "scoreline_log_loss": 2.879471,
+          "top1": 0.119309,
+          "top3": 0.33124,
+          "ou25_brier": 0.256788,
+          "ou25_n": 1911,
+          "mean_predicted_goals": 2.574972,
+          "mean_actual_goals": 2.578231,
+          "scoreline_n": 1911
+        },
+        "dc_form": {
+          "n": 1911,
+          "brier": 0.647315,
+          "log_loss": 1.072824,
+          "rps": 0.225134,
+          "scoreline_log_loss": 2.883725,
+          "top1": 0.117216,
+          "top3": 0.32967,
+          "ou25_brier": 0.256977,
+          "ou25_n": 1911,
+          "mean_predicted_goals": 2.552196,
+          "mean_actual_goals": 2.578231,
+          "scoreline_n": 1911
+        },
+        "dc_market_lambda_blend": {
+          "n": 1911,
+          "brier": 0.633101,
+          "log_loss": 1.050441,
+          "rps": 0.218795,
+          "scoreline_log_loss": 2.840701,
+          "top1": 0.122449,
+          "top3": 0.343799,
+          "ou25_brier": 0.249099,
+          "ou25_n": 1911,
+          "mean_predicted_goals": 2.588497,
+          "mean_actual_goals": 2.578231,
+          "scoreline_n": 1911
+        },
+        "v098_market": {
+          "n": 1911,
+          "brier": 0.633141,
+          "log_loss": 1.053985,
+          "rps": 0.216728,
+          "scoreline_log_loss": 2.851692,
+          "top1": 0.14338,
+          "top3": 0.332287,
+          "ou25_brier": 0.249856,
+          "ou25_n": 1911,
+          "mean_predicted_goals": 2.418007,
+          "mean_actual_goals": 2.578231,
+          "scoreline_n": 1911
+        },
+        "v098_market_form": {
+          "n": 1911,
+          "brier": 0.63401,
+          "log_loss": 1.055437,
+          "rps": 0.217106,
+          "scoreline_log_loss": 2.856043,
+          "top1": 0.141287,
+          "top3": 0.336996,
+          "ou25_brier": 0.250081,
+          "ou25_n": 1911,
+          "mean_predicted_goals": 2.405709,
+          "mean_actual_goals": 2.578231,
+          "scoreline_n": 1911
+        },
+        "v098_no_odds": {
+          "n": 1911,
+          "brier": 0.664897,
+          "log_loss": 1.095954,
+          "rps": 0.22835,
+          "scoreline_log_loss": 2.911872,
+          "top1": 0.137101,
+          "top3": 0.312402,
+          "ou25_brier": 0.255549,
+          "ou25_n": 1911,
+          "mean_predicted_goals": 2.3354,
+          "mean_actual_goals": 2.578231,
+          "scoreline_n": 1911
+        },
+        "v098_no_odds_form": {
+          "n": 1911,
+          "brier": 0.663353,
+          "log_loss": 1.093626,
+          "rps": 0.227396,
+          "scoreline_log_loss": 2.91061,
+          "top1": 0.137101,
+          "top3": 0.309262,
+          "ou25_brier": 0.25688,
+          "ou25_n": 1911,
+          "mean_predicted_goals": 2.306669,
+          "mean_actual_goals": 2.578231,
+          "scoreline_n": 1911
+        }
+      },
+      "FL1": {
+        "market": {
+          "n": 1191,
+          "brier": 0.58174,
+          "log_loss": 0.976493,
+          "rps": 0.202389,
+          "scoreline_log_loss": null,
+          "top1": null,
+          "top3": null,
+          "ou25_brier": 0.237268,
+          "ou25_n": 1191,
+          "mean_predicted_goals": null,
+          "mean_actual_goals": 2.81864,
+          "scoreline_n": 0
+        },
+        "dc": {
+          "n": 1191,
+          "brier": 0.608541,
+          "log_loss": 1.020709,
+          "rps": 0.214728,
+          "scoreline_log_loss": 3.003145,
+          "top1": 0.108312,
+          "top3": 0.277918,
+          "ou25_brier": 0.252311,
+          "ou25_n": 1191,
+          "mean_predicted_goals": 2.833956,
+          "mean_actual_goals": 2.81864,
+          "scoreline_n": 1191
+        },
+        "dc_form": {
+          "n": 1191,
+          "brier": 0.611656,
+          "log_loss": 1.026449,
+          "rps": 0.215759,
+          "scoreline_log_loss": 3.015951,
+          "top1": 0.099916,
+          "top3": 0.277918,
+          "ou25_brier": 0.254733,
+          "ou25_n": 1191,
+          "mean_predicted_goals": 2.827495,
+          "mean_actual_goals": 2.81864,
+          "scoreline_n": 1191
+        },
+        "dc_market_lambda_blend": {
+          "n": 1191,
+          "brier": 0.596558,
+          "log_loss": 1.002863,
+          "rps": 0.209351,
+          "scoreline_log_loss": 2.986847,
+          "top1": 0.105793,
+          "top3": 0.307305,
+          "ou25_brier": 0.24993,
+          "ou25_n": 1191,
+          "mean_predicted_goals": 2.696301,
+          "mean_actual_goals": 2.81864,
+          "scoreline_n": 1191
+        },
+        "v098_market": {
+          "n": 1191,
+          "brier": 0.597951,
+          "log_loss": 1.003045,
+          "rps": 0.206777,
+          "scoreline_log_loss": 3.018437,
+          "top1": 0.101595,
+          "top3": 0.303107,
+          "ou25_brier": 0.251325,
+          "ou25_n": 1191,
+          "mean_predicted_goals": 2.454323,
+          "mean_actual_goals": 2.81864,
+          "scoreline_n": 1191
+        },
+        "v098_market_form": {
+          "n": 1191,
+          "brier": 0.597156,
+          "log_loss": 1.00211,
+          "rps": 0.206397,
+          "scoreline_log_loss": 3.020122,
+          "top1": 0.099076,
+          "top3": 0.300588,
+          "ou25_brier": 0.251665,
+          "ou25_n": 1191,
+          "mean_predicted_goals": 2.441872,
+          "mean_actual_goals": 2.81864,
+          "scoreline_n": 1191
+        },
+        "v098_no_odds": {
+          "n": 1191,
+          "brier": 0.6566,
+          "log_loss": 1.083793,
+          "rps": 0.231527,
+          "scoreline_log_loss": 3.091267,
+          "top1": 0.102435,
+          "top3": 0.264484,
+          "ou25_brier": 0.252168,
+          "ou25_n": 1191,
+          "mean_predicted_goals": 2.581038,
+          "mean_actual_goals": 2.81864,
+          "scoreline_n": 1191
+        },
+        "v098_no_odds_form": {
+          "n": 1191,
+          "brier": 0.647,
+          "log_loss": 1.069449,
+          "rps": 0.226626,
+          "scoreline_log_loss": 3.072508,
+          "top1": 0.102435,
+          "top3": 0.261125,
+          "ou25_brier": 0.255527,
+          "ou25_n": 1191,
+          "mean_predicted_goals": 2.527621,
+          "mean_actual_goals": 2.81864,
+          "scoreline_n": 1191
+        }
+      },
+      "PD": {
+        "market": {
+          "n": 1409,
+          "brier": 0.566526,
+          "log_loss": 0.956194,
+          "rps": 0.191232,
+          "scoreline_log_loss": null,
+          "top1": null,
+          "top3": null,
+          "ou25_brier": 0.23539,
+          "ou25_n": 1409,
+          "mean_predicted_goals": null,
+          "mean_actual_goals": 2.688432,
+          "scoreline_n": 0
+        },
+        "dc": {
+          "n": 1409,
+          "brier": 0.58532,
+          "log_loss": 0.985596,
+          "rps": 0.199697,
+          "scoreline_log_loss": 2.878119,
+          "top1": 0.136977,
+          "top3": 0.361249,
+          "ou25_brier": 0.248995,
+          "ou25_n": 1409,
+          "mean_predicted_goals": 2.562805,
+          "mean_actual_goals": 2.688432,
+          "scoreline_n": 1409
+        },
+        "dc_form": {
+          "n": 1409,
+          "brier": 0.58572,
+          "log_loss": 0.98693,
+          "rps": 0.199894,
+          "scoreline_log_loss": 2.895781,
+          "top1": 0.129879,
+          "top3": 0.3577,
+          "ou25_brier": 0.250631,
+          "ou25_n": 1409,
+          "mean_predicted_goals": 2.571735,
+          "mean_actual_goals": 2.688432,
+          "scoreline_n": 1409
+        },
+        "dc_market_lambda_blend": {
+          "n": 1409,
+          "brier": 0.577682,
+          "log_loss": 0.972988,
+          "rps": 0.195722,
+          "scoreline_log_loss": 2.860757,
+          "top1": 0.131299,
+          "top3": 0.367637,
+          "ou25_brier": 0.247066,
+          "ou25_n": 1409,
+          "mean_predicted_goals": 2.619667,
+          "mean_actual_goals": 2.688432,
+          "scoreline_n": 1409
+        },
+        "v098_market": {
+          "n": 1409,
+          "brier": 0.578079,
+          "log_loss": 0.974911,
+          "rps": 0.195454,
+          "scoreline_log_loss": 2.887878,
+          "top1": 0.149042,
+          "top3": 0.371895,
+          "ou25_brier": 0.246512,
+          "ou25_n": 1409,
+          "mean_predicted_goals": 2.427507,
+          "mean_actual_goals": 2.688432,
+          "scoreline_n": 1409
+        },
+        "v098_market_form": {
+          "n": 1409,
+          "brier": 0.576881,
+          "log_loss": 0.972939,
+          "rps": 0.195033,
+          "scoreline_log_loss": 2.893238,
+          "top1": 0.148332,
+          "top3": 0.367637,
+          "ou25_brier": 0.245582,
+          "ou25_n": 1409,
+          "mean_predicted_goals": 2.419908,
+          "mean_actual_goals": 2.688432,
+          "scoreline_n": 1409
+        },
+        "v098_no_odds": {
+          "n": 1409,
+          "brier": 0.644761,
+          "log_loss": 1.066778,
+          "rps": 0.222479,
+          "scoreline_log_loss": 2.988634,
+          "top1": 0.135557,
+          "top3": 0.319375,
+          "ou25_brier": 0.255281,
+          "ou25_n": 1409,
+          "mean_predicted_goals": 2.384132,
+          "mean_actual_goals": 2.688432,
+          "scoreline_n": 1409
+        },
+        "v098_no_odds_form": {
+          "n": 1409,
+          "brier": 0.63202,
+          "log_loss": 1.047967,
+          "rps": 0.216457,
+          "scoreline_log_loss": 2.961112,
+          "top1": 0.135557,
+          "top3": 0.329312,
+          "ou25_brier": 0.254624,
+          "ou25_n": 1409,
+          "mean_predicted_goals": 2.347014,
+          "mean_actual_goals": 2.688432,
+          "scoreline_n": 1409
+        }
+      },
+      "PL": {
+        "market": {
+          "n": 1425,
+          "brier": 0.576067,
+          "log_loss": 0.968622,
+          "rps": 0.196244,
+          "scoreline_log_loss": null,
+          "top1": null,
+          "top3": null,
+          "ou25_brier": 0.239261,
+          "ou25_n": 1425,
+          "mean_predicted_goals": null,
+          "mean_actual_goals": 2.967719,
+          "scoreline_n": 0
+        },
+        "dc": {
+          "n": 1425,
+          "brier": 0.597082,
+          "log_loss": 1.002291,
+          "rps": 0.206109,
+          "scoreline_log_loss": 3.040603,
+          "top1": 0.108772,
+          "top3": 0.295439,
+          "ou25_brier": 0.24621,
+          "ou25_n": 1425,
+          "mean_predicted_goals": 2.88795,
+          "mean_actual_goals": 2.967719,
+          "scoreline_n": 1425
+        },
+        "dc_form": {
+          "n": 1425,
+          "brier": 0.600017,
+          "log_loss": 1.007945,
+          "rps": 0.207526,
+          "scoreline_log_loss": 3.056807,
+          "top1": 0.109474,
+          "top3": 0.293333,
+          "ou25_brier": 0.248238,
+          "ou25_n": 1425,
+          "mean_predicted_goals": 2.855797,
+          "mean_actual_goals": 2.967719,
+          "scoreline_n": 1425
+        },
+        "dc_market_lambda_blend": {
+          "n": 1425,
+          "brier": 0.591264,
+          "log_loss": 0.991871,
+          "rps": 0.203099,
+          "scoreline_log_loss": 3.02689,
+          "top1": 0.111579,
+          "top3": 0.30386,
+          "ou25_brier": 0.249594,
+          "ou25_n": 1425,
+          "mean_predicted_goals": 2.740497,
+          "mean_actual_goals": 2.967719,
+          "scoreline_n": 1425
+        },
+        "v098_market": {
+          "n": 1425,
+          "brier": 0.588389,
+          "log_loss": 0.988928,
+          "rps": 0.200034,
+          "scoreline_log_loss": 3.057088,
+          "top1": 0.120702,
+          "top3": 0.280702,
+          "ou25_brier": 0.254203,
+          "ou25_n": 1425,
+          "mean_predicted_goals": 2.467736,
+          "mean_actual_goals": 2.967719,
+          "scoreline_n": 1425
+        },
+        "v098_market_form": {
+          "n": 1425,
+          "brier": 0.589062,
+          "log_loss": 0.989833,
+          "rps": 0.200257,
+          "scoreline_log_loss": 3.074698,
+          "top1": 0.117895,
+          "top3": 0.28,
+          "ou25_brier": 0.25608,
+          "ou25_n": 1425,
+          "mean_predicted_goals": 2.434788,
+          "mean_actual_goals": 2.967719,
+          "scoreline_n": 1425
+        },
+        "v098_no_odds": {
+          "n": 1425,
+          "brier": 0.651519,
+          "log_loss": 1.076795,
+          "rps": 0.226745,
+          "scoreline_log_loss": 3.10788,
+          "top1": 0.114386,
+          "top3": 0.260351,
+          "ou25_brier": 0.249232,
+          "ou25_n": 1425,
+          "mean_predicted_goals": 2.685039,
+          "mean_actual_goals": 2.967719,
+          "scoreline_n": 1425
+        },
+        "v098_no_odds_form": {
+          "n": 1425,
+          "brier": 0.64142,
+          "log_loss": 1.061671,
+          "rps": 0.221638,
+          "scoreline_log_loss": 3.088345,
+          "top1": 0.114386,
+          "top3": 0.268772,
+          "ou25_brier": 0.251065,
+          "ou25_n": 1425,
+          "mean_predicted_goals": 2.624193,
+          "mean_actual_goals": 2.967719,
+          "scoreline_n": 1425
+        }
+      },
+      "PPL": {
+        "market": {
+          "n": 1077,
+          "brier": 0.531147,
+          "log_loss": 0.90211,
+          "rps": 0.176043,
+          "scoreline_log_loss": null,
+          "top1": null,
+          "top3": null,
+          "ou25_brier": 0.236901,
+          "ou25_n": 1077,
+          "mean_predicted_goals": null,
+          "mean_actual_goals": 2.701021,
+          "scoreline_n": 0
+        },
+        "dc": {
+          "n": 1077,
+          "brier": 0.545098,
+          "log_loss": 0.925271,
+          "rps": 0.181639,
+          "scoreline_log_loss": 2.843504,
+          "top1": 0.148561,
+          "top3": 0.365831,
+          "ou25_brier": 0.24718,
+          "ou25_n": 1077,
+          "mean_predicted_goals": 2.59595,
+          "mean_actual_goals": 2.701021,
+          "scoreline_n": 1077
+        },
+        "dc_form": {
+          "n": 1077,
+          "brier": 0.544056,
+          "log_loss": 0.923448,
+          "rps": 0.181183,
+          "scoreline_log_loss": 2.853458,
+          "top1": 0.155989,
+          "top3": 0.36676,
+          "ou25_brier": 0.249025,
+          "ou25_n": 1077,
+          "mean_predicted_goals": 2.599791,
+          "mean_actual_goals": 2.701021,
+          "scoreline_n": 1077
+        },
+        "dc_market_lambda_blend": {
+          "n": 1077,
+          "brier": 0.54116,
+          "log_loss": 0.918431,
+          "rps": 0.179234,
+          "scoreline_log_loss": 2.825832,
+          "top1": 0.147632,
+          "top3": 0.368617,
+          "ou25_brier": 0.245302,
+          "ou25_n": 1077,
+          "mean_predicted_goals": 2.637139,
+          "mean_actual_goals": 2.701021,
+          "scoreline_n": 1077
+        },
+        "v098_market": {
+          "n": 1077,
+          "brier": 0.545209,
+          "log_loss": 0.92656,
+          "rps": 0.181866,
+          "scoreline_log_loss": 2.842454,
+          "top1": 0.123491,
+          "top3": 0.358403,
+          "ou25_brier": 0.248355,
+          "ou25_n": 1077,
+          "mean_predicted_goals": 2.453741,
+          "mean_actual_goals": 2.701021,
+          "scoreline_n": 1077
+        },
+        "v098_market_form": {
+          "n": 1077,
+          "brier": 0.542581,
+          "log_loss": 0.923022,
+          "rps": 0.180894,
+          "scoreline_log_loss": 2.850817,
+          "top1": 0.125348,
+          "top3": 0.357474,
+          "ou25_brier": 0.248286,
+          "ou25_n": 1077,
+          "mean_predicted_goals": 2.435774,
+          "mean_actual_goals": 2.701021,
+          "scoreline_n": 1077
+        },
+        "v098_no_odds": {
+          "n": 1077,
+          "brier": 0.640375,
+          "log_loss": 1.060365,
+          "rps": 0.222879,
+          "scoreline_log_loss": 3.016493,
+          "top1": 0.106778,
+          "top3": 0.287837,
+          "ou25_brier": 0.255209,
+          "ou25_n": 1077,
+          "mean_predicted_goals": 2.446101,
+          "mean_actual_goals": 2.701021,
+          "scoreline_n": 1077
+        },
+        "v098_no_odds_form": {
+          "n": 1077,
+          "brier": 0.614001,
+          "log_loss": 1.021511,
+          "rps": 0.209988,
+          "scoreline_log_loss": 2.962531,
+          "top1": 0.106778,
+          "top3": 0.305478,
+          "ou25_brier": 0.256943,
+          "ou25_n": 1077,
+          "mean_predicted_goals": 2.379186,
+          "mean_actual_goals": 2.701021,
+          "scoreline_n": 1077
+        }
+      },
+      "SA": {
+        "market": {
+          "n": 1422,
+          "brier": 0.573361,
+          "log_loss": 0.963368,
+          "rps": 0.190159,
+          "scoreline_log_loss": null,
+          "top1": null,
+          "top3": null,
+          "ou25_brier": 0.244548,
+          "ou25_n": 1422,
+          "mean_predicted_goals": null,
+          "mean_actual_goals": 2.583685,
+          "scoreline_n": 0
+        },
+        "dc": {
+          "n": 1422,
+          "brier": 0.587846,
+          "log_loss": 0.984062,
+          "rps": 0.197314,
+          "scoreline_log_loss": 2.833382,
+          "top1": 0.139944,
+          "top3": 0.360759,
+          "ou25_brier": 0.254807,
+          "ou25_n": 1422,
+          "mean_predicted_goals": 2.546594,
+          "mean_actual_goals": 2.583685,
+          "scoreline_n": 1422
+        },
+        "dc_form": {
+          "n": 1422,
+          "brier": 0.58728,
+          "log_loss": 0.984426,
+          "rps": 0.197355,
+          "scoreline_log_loss": 2.840106,
+          "top1": 0.142757,
+          "top3": 0.359353,
+          "ou25_brier": 0.255998,
+          "ou25_n": 1422,
+          "mean_predicted_goals": 2.526211,
+          "mean_actual_goals": 2.583685,
+          "scoreline_n": 1422
+        },
+        "dc_market_lambda_blend": {
+          "n": 1422,
+          "brier": 0.585422,
+          "log_loss": 0.979232,
+          "rps": 0.195029,
+          "scoreline_log_loss": 2.810401,
+          "top1": 0.140647,
+          "top3": 0.365682,
+          "ou25_brier": 0.249978,
+          "ou25_n": 1422,
+          "mean_predicted_goals": 2.592069,
+          "mean_actual_goals": 2.583685,
+          "scoreline_n": 1422
+        },
+        "v098_market": {
+          "n": 1422,
+          "brier": 0.584368,
+          "log_loss": 0.979312,
+          "rps": 0.194366,
+          "scoreline_log_loss": 2.821296,
+          "top1": 0.138537,
+          "top3": 0.35865,
+          "ou25_brier": 0.248665,
+          "ou25_n": 1422,
+          "mean_predicted_goals": 2.425565,
+          "mean_actual_goals": 2.583685,
+          "scoreline_n": 1422
+        },
+        "v098_market_form": {
+          "n": 1422,
+          "brier": 0.582075,
+          "log_loss": 0.976239,
+          "rps": 0.193474,
+          "scoreline_log_loss": 2.82775,
+          "top1": 0.144163,
+          "top3": 0.359353,
+          "ou25_brier": 0.249894,
+          "ou25_n": 1422,
+          "mean_predicted_goals": 2.392264,
+          "mean_actual_goals": 2.583685,
+          "scoreline_n": 1422
+        },
+        "v098_no_odds": {
+          "n": 1422,
+          "brier": 0.650654,
+          "log_loss": 1.074568,
+          "rps": 0.223846,
+          "scoreline_log_loss": 2.935039,
+          "top1": 0.122363,
+          "top3": 0.30661,
+          "ou25_brier": 0.25227,
+          "ou25_n": 1422,
+          "mean_predicted_goals": 2.401542,
+          "mean_actual_goals": 2.583685,
+          "scoreline_n": 1422
+        },
+        "v098_no_odds_form": {
+          "n": 1422,
+          "brier": 0.635987,
+          "log_loss": 1.052694,
+          "rps": 0.216419,
+          "scoreline_log_loss": 2.909995,
+          "top1": 0.12166,
+          "top3": 0.305204,
+          "ou25_brier": 0.25595,
+          "ou25_n": 1422,
+          "mean_predicted_goals": 2.322471,
+          "mean_actual_goals": 2.583685,
+          "scoreline_n": 1422
+        }
+      }
+    },
+    "grid": {
+      "grid:dc:0.0:0.0": {
+        "n": 10408,
+        "brier": 0.597647,
+        "log_loss": 1.001432,
+        "rps": 0.204702,
+        "scoreline_log_loss": 2.953607,
+        "top1": 0.123463,
+        "top3": 0.323117,
+        "ou25_brier": 0.248332,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.74949,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:dc:0.2:0.0": {
+        "n": 10408,
+        "brier": 0.596482,
+        "log_loss": 1.000079,
+        "rps": 0.204148,
+        "scoreline_log_loss": 2.957936,
+        "top1": 0.121829,
+        "top3": 0.323021,
+        "ou25_brier": 0.248978,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.735437,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:dc:0.2:0.5": {
+        "n": 10408,
+        "brier": 0.596595,
+        "log_loss": 1.000197,
+        "rps": 0.20419,
+        "scoreline_log_loss": 2.957561,
+        "top1": 0.121061,
+        "top3": 0.32158,
+        "ou25_brier": 0.248948,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.734739,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:dc:0.2:1.0": {
+        "n": 10408,
+        "brier": 0.597369,
+        "log_loss": 1.001337,
+        "rps": 0.204531,
+        "scoreline_log_loss": 2.959713,
+        "top1": 0.122022,
+        "top3": 0.318409,
+        "ou25_brier": 0.249249,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.736467,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:dc:0.4:0.0": {
+        "n": 10408,
+        "brier": 0.598212,
+        "log_loss": 1.0036,
+        "rps": 0.204909,
+        "scoreline_log_loss": 2.973696,
+        "top1": 0.116833,
+        "top3": 0.319658,
+        "ou25_brier": 0.250893,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.733672,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:dc:0.4:0.5": {
+        "n": 10408,
+        "brier": 0.597821,
+        "log_loss": 1.002856,
+        "rps": 0.20471,
+        "scoreline_log_loss": 2.97087,
+        "top1": 0.119235,
+        "top3": 0.316199,
+        "ou25_brier": 0.250559,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.729135,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:dc:0.4:1.0": {
+        "n": 10408,
+        "brier": 0.599815,
+        "log_loss": 1.00593,
+        "rps": 0.205582,
+        "scoreline_log_loss": 2.977067,
+        "top1": 0.117121,
+        "top3": 0.313413,
+        "ou25_brier": 0.251368,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.735798,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_market:0.0:0.0": {
+        "n": 10408,
+        "brier": 0.589299,
+        "log_loss": 0.989712,
+        "rps": 0.199556,
+        "scoreline_log_loss": 2.969369,
+        "top1": 0.12942,
+        "top3": 0.32475,
+        "ou25_brier": 0.249941,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.453964,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_market:0.2:0.0": {
+        "n": 10408,
+        "brier": 0.588241,
+        "log_loss": 0.988363,
+        "rps": 0.199146,
+        "scoreline_log_loss": 2.972397,
+        "top1": 0.128651,
+        "top3": 0.323885,
+        "ou25_brier": 0.249943,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.439447,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_market:0.2:0.5": {
+        "n": 10408,
+        "brier": 0.588234,
+        "log_loss": 0.988333,
+        "rps": 0.199135,
+        "scoreline_log_loss": 2.971421,
+        "top1": 0.128555,
+        "top3": 0.324078,
+        "ou25_brier": 0.249843,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.438392,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_market:0.2:1.0": {
+        "n": 10408,
+        "brier": 0.588373,
+        "log_loss": 0.98852,
+        "rps": 0.199191,
+        "scoreline_log_loss": 2.971615,
+        "top1": 0.127882,
+        "top3": 0.323309,
+        "ou25_brier": 0.249882,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.438354,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_market:0.4:0.0": {
+        "n": 10408,
+        "brier": 0.587889,
+        "log_loss": 0.988049,
+        "rps": 0.19905,
+        "scoreline_log_loss": 2.980634,
+        "top1": 0.127018,
+        "top3": 0.325135,
+        "ou25_brier": 0.250456,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.430748,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_market:0.4:0.5": {
+        "n": 10408,
+        "brier": 0.587734,
+        "log_loss": 0.987807,
+        "rps": 0.198964,
+        "scoreline_log_loss": 2.977931,
+        "top1": 0.128075,
+        "top3": 0.322925,
+        "ou25_brier": 0.250169,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.426999,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_market:0.4:1.0": {
+        "n": 10408,
+        "brier": 0.58811,
+        "log_loss": 0.988332,
+        "rps": 0.199115,
+        "scoreline_log_loss": 2.979019,
+        "top1": 0.126633,
+        "top3": 0.319274,
+        "ou25_brier": 0.250315,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.42864,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_no_odds:0.0:0.0": {
+        "n": 10408,
+        "brier": 0.650593,
+        "log_loss": 1.07526,
+        "rps": 0.225687,
+        "scoreline_log_loss": 3.05295,
+        "top1": 0.119812,
+        "top3": 0.288048,
+        "ou25_brier": 0.250678,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.540276,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_no_odds:0.2:0.0": {
+        "n": 10408,
+        "brier": 0.642302,
+        "log_loss": 1.062786,
+        "rps": 0.221492,
+        "scoreline_log_loss": 3.034784,
+        "top1": 0.119812,
+        "top3": 0.291507,
+        "ou25_brier": 0.251162,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.504774,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_no_odds:0.2:0.5": {
+        "n": 10408,
+        "brier": 0.64226,
+        "log_loss": 1.062663,
+        "rps": 0.221432,
+        "scoreline_log_loss": 3.033659,
+        "top1": 0.119812,
+        "top3": 0.291122,
+        "ou25_brier": 0.251075,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.503506,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_no_odds:0.2:1.0": {
+        "n": 10408,
+        "brier": 0.642586,
+        "log_loss": 1.063165,
+        "rps": 0.221571,
+        "scoreline_log_loss": 3.03441,
+        "top1": 0.119812,
+        "top3": 0.29045,
+        "ou25_brier": 0.251269,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.503831,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_no_odds:0.4:0.0": {
+        "n": 10408,
+        "brier": 0.636129,
+        "log_loss": 1.05394,
+        "rps": 0.218508,
+        "scoreline_log_loss": 3.025701,
+        "top1": 0.119812,
+        "top3": 0.292563,
+        "ou25_brier": 0.252598,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.478815,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_no_odds:0.4:0.5": {
+        "n": 10408,
+        "brier": 0.635566,
+        "log_loss": 1.052899,
+        "rps": 0.218136,
+        "scoreline_log_loss": 3.021727,
+        "top1": 0.120004,
+        "top3": 0.296503,
+        "ou25_brier": 0.252267,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.473723,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      },
+      "grid:v098_no_odds:0.4:1.0": {
+        "n": 10408,
+        "brier": 0.636611,
+        "log_loss": 1.054587,
+        "rps": 0.218629,
+        "scoreline_log_loss": 3.024905,
+        "top1": 0.11962,
+        "top3": 0.29362,
+        "ou25_brier": 0.252773,
+        "ou25_n": 10408,
+        "mean_predicted_goals": 2.477106,
+        "mean_actual_goals": 2.808609,
+        "scoreline_n": 10408
+      }
+    }
+  },
+  "weight_choices": [
+    {
+      "league": "BL1",
+      "regime": "v098_no_odds",
+      "window_start": "2023-07-02",
+      "train_end": "2023-05-27",
+      "val_cut": "2023-04-03",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 1.052584
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_market",
+      "window_start": "2023-07-02",
+      "train_end": "2023-05-27",
+      "val_cut": "2023-04-03",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 0.991601
+    },
+    {
+      "league": "BL1",
+      "regime": "dc",
+      "window_start": "2023-07-02",
+      "train_end": "2023-05-27",
+      "val_cut": "2023-04-03",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 1.043685
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_no_odds",
+      "window_start": "2023-10-30",
+      "train_end": "2023-10-29",
+      "val_cut": "2023-08-01",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 63,
+      "validation_log_loss": 1.005792
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_market",
+      "window_start": "2023-10-30",
+      "train_end": "2023-10-29",
+      "val_cut": "2023-08-01",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 63,
+      "validation_log_loss": 0.901123
+    },
+    {
+      "league": "BL1",
+      "regime": "dc",
+      "window_start": "2023-10-30",
+      "train_end": "2023-10-29",
+      "val_cut": "2023-08-01",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 63,
+      "validation_log_loss": 0.916988
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_no_odds",
+      "window_start": "2024-02-27",
+      "train_end": "2024-02-25",
+      "val_cut": "2023-11-29",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 99,
+      "validation_log_loss": 1.032059
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_market",
+      "window_start": "2024-02-27",
+      "train_end": "2024-02-25",
+      "val_cut": "2023-11-29",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 99,
+      "validation_log_loss": 1.00052
+    },
+    {
+      "league": "BL1",
+      "regime": "dc",
+      "window_start": "2024-02-27",
+      "train_end": "2024-02-25",
+      "val_cut": "2023-11-29",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 99,
+      "validation_log_loss": 1.049511
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_no_odds",
+      "window_start": "2024-06-26",
+      "train_end": "2024-05-18",
+      "val_cut": "2024-03-28",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 1.030708
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_market",
+      "window_start": "2024-06-26",
+      "train_end": "2024-05-18",
+      "val_cut": "2024-03-28",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 72,
+      "validation_log_loss": 0.991656
+    },
+    {
+      "league": "BL1",
+      "regime": "dc",
+      "window_start": "2024-06-26",
+      "train_end": "2024-05-18",
+      "val_cut": "2024-03-28",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 0.991969
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_no_odds",
+      "window_start": "2024-10-24",
+      "train_end": "2024-10-20",
+      "val_cut": "2024-07-26",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 49,
+      "validation_log_loss": 1.030928
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_market",
+      "window_start": "2024-10-24",
+      "train_end": "2024-10-20",
+      "val_cut": "2024-07-26",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 49,
+      "validation_log_loss": 0.925162
+    },
+    {
+      "league": "BL1",
+      "regime": "dc",
+      "window_start": "2024-10-24",
+      "train_end": "2024-10-20",
+      "val_cut": "2024-07-26",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 49,
+      "validation_log_loss": 0.908782
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_no_odds",
+      "window_start": "2025-02-21",
+      "train_end": "2025-02-16",
+      "val_cut": "2024-11-23",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 107,
+      "validation_log_loss": 1.042947
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_market",
+      "window_start": "2025-02-21",
+      "train_end": "2025-02-16",
+      "val_cut": "2024-11-23",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 107,
+      "validation_log_loss": 0.974642
+    },
+    {
+      "league": "BL1",
+      "regime": "dc",
+      "window_start": "2025-02-21",
+      "train_end": "2025-02-16",
+      "val_cut": "2024-11-23",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 107,
+      "validation_log_loss": 0.983927
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_no_odds",
+      "window_start": "2025-06-21",
+      "train_end": "2025-05-17",
+      "val_cut": "2025-03-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 72,
+      "validation_log_loss": 1.102605
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_market",
+      "window_start": "2025-06-21",
+      "train_end": "2025-05-17",
+      "val_cut": "2025-03-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 72,
+      "validation_log_loss": 1.056243
+    },
+    {
+      "league": "BL1",
+      "regime": "dc",
+      "window_start": "2025-06-21",
+      "train_end": "2025-05-17",
+      "val_cut": "2025-03-23",
+      "goals_weight": 0.2,
+      "venue_weight": 1.0,
+      "validation_n": 72,
+      "validation_log_loss": 1.023776
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_no_odds",
+      "window_start": "2025-10-19",
+      "train_end": "2025-10-18",
+      "val_cut": "2025-07-21",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 54,
+      "validation_log_loss": 1.062471
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_market",
+      "window_start": "2025-10-19",
+      "train_end": "2025-10-18",
+      "val_cut": "2025-07-21",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 54,
+      "validation_log_loss": 0.997767
+    },
+    {
+      "league": "BL1",
+      "regime": "dc",
+      "window_start": "2025-10-19",
+      "train_end": "2025-10-18",
+      "val_cut": "2025-07-21",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 54,
+      "validation_log_loss": 0.94218
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_no_odds",
+      "window_start": "2026-02-16",
+      "train_end": "2026-02-15",
+      "val_cut": "2025-11-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 107,
+      "validation_log_loss": 1.014293
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_market",
+      "window_start": "2026-02-16",
+      "train_end": "2026-02-15",
+      "val_cut": "2025-11-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 107,
+      "validation_log_loss": 0.924545
+    },
+    {
+      "league": "BL1",
+      "regime": "dc",
+      "window_start": "2026-02-16",
+      "train_end": "2026-02-15",
+      "val_cut": "2025-11-18",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 107,
+      "validation_log_loss": 0.97255
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_no_odds",
+      "window_start": "2026-06-16",
+      "train_end": "2026-05-16",
+      "val_cut": "2026-03-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 1.066245
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_market",
+      "window_start": "2026-06-16",
+      "train_end": "2026-05-16",
+      "val_cut": "2026-03-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 1.029458
+    },
+    {
+      "league": "BL1",
+      "regime": "dc",
+      "window_start": "2026-06-16",
+      "train_end": "2026-05-16",
+      "val_cut": "2026-03-18",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 0.99567
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_no_odds",
+      "window_start": "2026-10-14",
+      "train_end": "2026-10-11",
+      "val_cut": "2026-07-16",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 35,
+      "validation_log_loss": 0.967673
+    },
+    {
+      "league": "BL1",
+      "regime": "v098_market",
+      "window_start": "2026-10-14",
+      "train_end": "2026-10-11",
+      "val_cut": "2026-07-16",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 35,
+      "validation_log_loss": 0.971877
+    },
+    {
+      "league": "BL1",
+      "regime": "dc",
+      "window_start": "2026-10-14",
+      "train_end": "2026-10-11",
+      "val_cut": "2026-07-16",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 35,
+      "validation_log_loss": 0.950966
+    },
+    {
+      "league": "DED",
+      "regime": "v098_no_odds",
+      "window_start": "2023-06-25",
+      "train_end": "2023-05-28",
+      "val_cut": "2023-03-27",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 73,
+      "validation_log_loss": 0.970757
+    },
+    {
+      "league": "DED",
+      "regime": "v098_market",
+      "window_start": "2023-06-25",
+      "train_end": "2023-05-28",
+      "val_cut": "2023-03-27",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 73,
+      "validation_log_loss": 0.855516
+    },
+    {
+      "league": "DED",
+      "regime": "dc",
+      "window_start": "2023-06-25",
+      "train_end": "2023-05-28",
+      "val_cut": "2023-03-27",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 73,
+      "validation_log_loss": 0.856874
+    },
+    {
+      "league": "DED",
+      "regime": "v098_no_odds",
+      "window_start": "2023-10-23",
+      "train_end": "2023-10-22",
+      "val_cut": "2023-07-25",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 54,
+      "validation_log_loss": 0.944744
+    },
+    {
+      "league": "DED",
+      "regime": "v098_market",
+      "window_start": "2023-10-23",
+      "train_end": "2023-10-22",
+      "val_cut": "2023-07-25",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 54,
+      "validation_log_loss": 0.87167
+    },
+    {
+      "league": "DED",
+      "regime": "dc",
+      "window_start": "2023-10-23",
+      "train_end": "2023-10-22",
+      "val_cut": "2023-07-25",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 54,
+      "validation_log_loss": 0.875294
+    },
+    {
+      "league": "DED",
+      "regime": "v098_no_odds",
+      "window_start": "2024-02-20",
+      "train_end": "2024-02-18",
+      "val_cut": "2023-11-22",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 92,
+      "validation_log_loss": 1.045242
+    },
+    {
+      "league": "DED",
+      "regime": "v098_market",
+      "window_start": "2024-02-20",
+      "train_end": "2024-02-18",
+      "val_cut": "2023-11-22",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 92,
+      "validation_log_loss": 0.975548
+    },
+    {
+      "league": "DED",
+      "regime": "dc",
+      "window_start": "2024-02-20",
+      "train_end": "2024-02-18",
+      "val_cut": "2023-11-22",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 92,
+      "validation_log_loss": 0.980115
+    },
+    {
+      "league": "DED",
+      "regime": "v098_no_odds",
+      "window_start": "2024-06-19",
+      "train_end": "2024-05-19",
+      "val_cut": "2024-03-21",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 72,
+      "validation_log_loss": 0.999006
+    },
+    {
+      "league": "DED",
+      "regime": "v098_market",
+      "window_start": "2024-06-19",
+      "train_end": "2024-05-19",
+      "val_cut": "2024-03-21",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 0.905911
+    },
+    {
+      "league": "DED",
+      "regime": "dc",
+      "window_start": "2024-06-19",
+      "train_end": "2024-05-19",
+      "val_cut": "2024-03-21",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 0.877681
+    },
+    {
+      "league": "DED",
+      "regime": "v098_no_odds",
+      "window_start": "2024-10-17",
+      "train_end": "2024-10-06",
+      "val_cut": "2024-07-19",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 54,
+      "validation_log_loss": 0.98183
+    },
+    {
+      "league": "DED",
+      "regime": "v098_market",
+      "window_start": "2024-10-17",
+      "train_end": "2024-10-06",
+      "val_cut": "2024-07-19",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 54,
+      "validation_log_loss": 0.873545
+    },
+    {
+      "league": "DED",
+      "regime": "dc",
+      "window_start": "2024-10-17",
+      "train_end": "2024-10-06",
+      "val_cut": "2024-07-19",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 54,
+      "validation_log_loss": 0.891966
+    },
+    {
+      "league": "DED",
+      "regime": "v098_no_odds",
+      "window_start": "2025-02-14",
+      "train_end": "2025-02-09",
+      "val_cut": "2024-11-16",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 88,
+      "validation_log_loss": 1.040549
+    },
+    {
+      "league": "DED",
+      "regime": "v098_market",
+      "window_start": "2025-02-14",
+      "train_end": "2025-02-09",
+      "val_cut": "2024-11-16",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 88,
+      "validation_log_loss": 1.013062
+    },
+    {
+      "league": "DED",
+      "regime": "dc",
+      "window_start": "2025-02-14",
+      "train_end": "2025-02-09",
+      "val_cut": "2024-11-16",
+      "goals_weight": 0.2,
+      "venue_weight": 1.0,
+      "validation_n": 88,
+      "validation_log_loss": 1.06243
+    },
+    {
+      "league": "DED",
+      "regime": "v098_no_odds",
+      "window_start": "2025-06-14",
+      "train_end": "2025-05-18",
+      "val_cut": "2025-03-16",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 78,
+      "validation_log_loss": 1.014593
+    },
+    {
+      "league": "DED",
+      "regime": "v098_market",
+      "window_start": "2025-06-14",
+      "train_end": "2025-05-18",
+      "val_cut": "2025-03-16",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 78,
+      "validation_log_loss": 0.942395
+    },
+    {
+      "league": "DED",
+      "regime": "dc",
+      "window_start": "2025-06-14",
+      "train_end": "2025-05-18",
+      "val_cut": "2025-03-16",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 78,
+      "validation_log_loss": 0.964671
+    },
+    {
+      "league": "DED",
+      "regime": "v098_no_odds",
+      "window_start": "2025-10-12",
+      "train_end": "2025-10-05",
+      "val_cut": "2025-07-14",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 64,
+      "validation_log_loss": 0.981133
+    },
+    {
+      "league": "DED",
+      "regime": "v098_market",
+      "window_start": "2025-10-12",
+      "train_end": "2025-10-05",
+      "val_cut": "2025-07-14",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 64,
+      "validation_log_loss": 0.888712
+    },
+    {
+      "league": "DED",
+      "regime": "dc",
+      "window_start": "2025-10-12",
+      "train_end": "2025-10-05",
+      "val_cut": "2025-07-14",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 64,
+      "validation_log_loss": 0.870203
+    },
+    {
+      "league": "DED",
+      "regime": "v098_no_odds",
+      "window_start": "2026-02-09",
+      "train_end": "2026-02-08",
+      "val_cut": "2025-11-11",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 88,
+      "validation_log_loss": 1.066865
+    },
+    {
+      "league": "DED",
+      "regime": "v098_market",
+      "window_start": "2026-02-09",
+      "train_end": "2026-02-08",
+      "val_cut": "2025-11-11",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 88,
+      "validation_log_loss": 1.056382
+    },
+    {
+      "league": "DED",
+      "regime": "dc",
+      "window_start": "2026-02-09",
+      "train_end": "2026-02-08",
+      "val_cut": "2025-11-11",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 88,
+      "validation_log_loss": 1.064808
+    },
+    {
+      "league": "DED",
+      "regime": "v098_no_odds",
+      "window_start": "2026-06-09",
+      "train_end": "2026-05-17",
+      "val_cut": "2026-03-11",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 1.01672
+    },
+    {
+      "league": "DED",
+      "regime": "v098_market",
+      "window_start": "2026-06-09",
+      "train_end": "2026-05-17",
+      "val_cut": "2026-03-11",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 0.943649
+    },
+    {
+      "league": "DED",
+      "regime": "dc",
+      "window_start": "2026-06-09",
+      "train_end": "2026-05-17",
+      "val_cut": "2026-03-11",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 72,
+      "validation_log_loss": 0.94267
+    },
+    {
+      "league": "DED",
+      "regime": "v098_no_odds",
+      "window_start": "2026-10-07",
+      "train_end": "2026-09-20",
+      "val_cut": "2026-07-09",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 56,
+      "validation_log_loss": 1.07368
+    },
+    {
+      "league": "DED",
+      "regime": "v098_market",
+      "window_start": "2026-10-07",
+      "train_end": "2026-09-20",
+      "val_cut": "2026-07-09",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 56,
+      "validation_log_loss": 0.98125
+    },
+    {
+      "league": "DED",
+      "regime": "dc",
+      "window_start": "2026-10-07",
+      "train_end": "2026-09-20",
+      "val_cut": "2026-07-09",
+      "goals_weight": 0.2,
+      "venue_weight": 0.5,
+      "validation_n": 56,
+      "validation_log_loss": 1.001148
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2023-02-26",
+      "train_end": "2023-02-25",
+      "val_cut": "2022-11-28",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 153,
+      "validation_log_loss": 1.081683
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2023-02-26",
+      "train_end": "2023-02-25",
+      "val_cut": "2022-11-28",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 153,
+      "validation_log_loss": 1.027903
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2023-02-26",
+      "train_end": "2023-02-25",
+      "val_cut": "2022-11-28",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 153,
+      "validation_log_loss": 1.017854
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2023-06-26",
+      "train_end": "2023-05-08",
+      "val_cut": "2023-03-28",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 99,
+      "validation_log_loss": 1.099812
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2023-06-26",
+      "train_end": "2023-05-08",
+      "val_cut": "2023-03-28",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 99,
+      "validation_log_loss": 1.105248
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2023-06-26",
+      "train_end": "2023-05-08",
+      "val_cut": "2023-03-28",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 99,
+      "validation_log_loss": 1.126493
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2023-10-24",
+      "train_end": "2023-10-21",
+      "val_cut": "2023-07-26",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 80,
+      "validation_log_loss": 1.102285
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2023-10-24",
+      "train_end": "2023-10-21",
+      "val_cut": "2023-07-26",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 80,
+      "validation_log_loss": 1.076976
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2023-10-24",
+      "train_end": "2023-10-21",
+      "val_cut": "2023-07-26",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 80,
+      "validation_log_loss": 1.090674
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2024-02-21",
+      "train_end": "2024-02-20",
+      "val_cut": "2023-11-23",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 203,
+      "validation_log_loss": 1.089547
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2024-02-21",
+      "train_end": "2024-02-20",
+      "val_cut": "2023-11-23",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 203,
+      "validation_log_loss": 1.028736
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2024-02-21",
+      "train_end": "2024-02-20",
+      "val_cut": "2023-11-23",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 203,
+      "validation_log_loss": 1.063782
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2024-06-20",
+      "train_end": "2024-05-04",
+      "val_cut": "2024-03-22",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 99,
+      "validation_log_loss": 1.103345
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2024-06-20",
+      "train_end": "2024-05-04",
+      "val_cut": "2024-03-22",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 99,
+      "validation_log_loss": 1.10363
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2024-06-20",
+      "train_end": "2024-05-04",
+      "val_cut": "2024-03-22",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 99,
+      "validation_log_loss": 1.150297
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2024-10-18",
+      "train_end": "2024-10-06",
+      "val_cut": "2024-07-20",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 82,
+      "validation_log_loss": 1.070572
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2024-10-18",
+      "train_end": "2024-10-06",
+      "val_cut": "2024-07-20",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 82,
+      "validation_log_loss": 1.034369
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2024-10-18",
+      "train_end": "2024-10-06",
+      "val_cut": "2024-07-20",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 82,
+      "validation_log_loss": 1.024071
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2025-02-15",
+      "train_end": "2025-02-14",
+      "val_cut": "2024-11-17",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 201,
+      "validation_log_loss": 1.053753
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2025-02-15",
+      "train_end": "2025-02-14",
+      "val_cut": "2024-11-17",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 201,
+      "validation_log_loss": 1.020781
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2025-02-15",
+      "train_end": "2025-02-14",
+      "val_cut": "2024-11-17",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 201,
+      "validation_log_loss": 1.020748
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2025-06-15",
+      "train_end": "2025-05-03",
+      "val_cut": "2025-03-17",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 96,
+      "validation_log_loss": 1.081579
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2025-06-15",
+      "train_end": "2025-05-03",
+      "val_cut": "2025-03-17",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 96,
+      "validation_log_loss": 1.0588
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2025-06-15",
+      "train_end": "2025-05-03",
+      "val_cut": "2025-03-17",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 96,
+      "validation_log_loss": 1.047578
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2025-10-13",
+      "train_end": "2025-10-05",
+      "val_cut": "2025-07-15",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 89,
+      "validation_log_loss": 1.117152
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2025-10-13",
+      "train_end": "2025-10-05",
+      "val_cut": "2025-07-15",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 89,
+      "validation_log_loss": 1.106557
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2025-10-13",
+      "train_end": "2025-10-05",
+      "val_cut": "2025-07-15",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 89,
+      "validation_log_loss": 1.156595
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2026-02-10",
+      "train_end": "2026-02-09",
+      "val_cut": "2025-11-12",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 191,
+      "validation_log_loss": 1.084114
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2026-02-10",
+      "train_end": "2026-02-09",
+      "val_cut": "2025-11-12",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 191,
+      "validation_log_loss": 1.05068
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2026-02-10",
+      "train_end": "2026-02-09",
+      "val_cut": "2025-11-12",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 191,
+      "validation_log_loss": 1.054394
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2026-06-10",
+      "train_end": "2026-05-02",
+      "val_cut": "2026-03-12",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 111,
+      "validation_log_loss": 1.074006
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2026-06-10",
+      "train_end": "2026-05-02",
+      "val_cut": "2026-03-12",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 111,
+      "validation_log_loss": 1.051254
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2026-06-10",
+      "train_end": "2026-05-02",
+      "val_cut": "2026-03-12",
+      "goals_weight": 0.2,
+      "venue_weight": 1.0,
+      "validation_n": 111,
+      "validation_log_loss": 1.053893
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_no_odds",
+      "window_start": "2026-10-08",
+      "train_end": "2026-09-20",
+      "val_cut": "2026-07-10",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 67,
+      "validation_log_loss": 1.086784
+    },
+    {
+      "league": "ELC",
+      "regime": "v098_market",
+      "window_start": "2026-10-08",
+      "train_end": "2026-09-20",
+      "val_cut": "2026-07-10",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 67,
+      "validation_log_loss": 1.059192
+    },
+    {
+      "league": "ELC",
+      "regime": "dc",
+      "window_start": "2026-10-08",
+      "train_end": "2026-09-20",
+      "val_cut": "2026-07-10",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 67,
+      "validation_log_loss": 1.156891
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2023-02-01",
+      "train_end": "2023-01-29",
+      "val_cut": "2022-11-03",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 70,
+      "validation_log_loss": 1.037443
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2023-02-01",
+      "train_end": "2023-01-29",
+      "val_cut": "2022-11-03",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 70,
+      "validation_log_loss": 0.977651
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2023-02-01",
+      "train_end": "2023-01-29",
+      "val_cut": "2022-11-03",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 70,
+      "validation_log_loss": 0.971052
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2023-06-01",
+      "train_end": "2023-05-27",
+      "val_cut": "2023-03-03",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 120,
+      "validation_log_loss": 1.045398
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2023-06-01",
+      "train_end": "2023-05-27",
+      "val_cut": "2023-03-03",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 120,
+      "validation_log_loss": 0.979964
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2023-06-01",
+      "train_end": "2023-05-27",
+      "val_cut": "2023-03-03",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 120,
+      "validation_log_loss": 1.046509
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2023-09-29",
+      "train_end": "2023-09-26",
+      "val_cut": "2023-07-01",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 42,
+      "validation_log_loss": 1.082039
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2023-09-29",
+      "train_end": "2023-09-26",
+      "val_cut": "2023-07-01",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 42,
+      "validation_log_loss": 1.064761
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2023-09-29",
+      "train_end": "2023-09-26",
+      "val_cut": "2023-07-01",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 42,
+      "validation_log_loss": 1.17449
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2024-01-27",
+      "train_end": "2024-01-26",
+      "val_cut": "2023-10-29",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 80,
+      "validation_log_loss": 1.05234
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2024-01-27",
+      "train_end": "2024-01-26",
+      "val_cut": "2023-10-29",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 80,
+      "validation_log_loss": 0.980244
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2024-01-27",
+      "train_end": "2024-01-26",
+      "val_cut": "2023-10-29",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 80,
+      "validation_log_loss": 0.978925
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2024-05-26",
+      "train_end": "2024-05-19",
+      "val_cut": "2024-02-26",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 99,
+      "validation_log_loss": 1.098691
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2024-05-26",
+      "train_end": "2024-05-19",
+      "val_cut": "2024-02-26",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 99,
+      "validation_log_loss": 1.058342
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2024-05-26",
+      "train_end": "2024-05-19",
+      "val_cut": "2024-02-26",
+      "goals_weight": 0.2,
+      "venue_weight": 1.0,
+      "validation_n": 99,
+      "validation_log_loss": 1.04243
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2024-09-23",
+      "train_end": "2024-09-22",
+      "val_cut": "2024-06-25",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 40,
+      "validation_log_loss": 1.021115
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2024-09-23",
+      "train_end": "2024-09-22",
+      "val_cut": "2024-06-25",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 40,
+      "validation_log_loss": 0.951216
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2024-09-23",
+      "train_end": "2024-09-22",
+      "val_cut": "2024-06-25",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 40,
+      "validation_log_loss": 0.908462
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2025-01-21",
+      "train_end": "2025-01-19",
+      "val_cut": "2024-10-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 90,
+      "validation_log_loss": 1.034944
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2025-01-21",
+      "train_end": "2025-01-19",
+      "val_cut": "2024-10-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 90,
+      "validation_log_loss": 0.9869
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2025-01-21",
+      "train_end": "2025-01-19",
+      "val_cut": "2024-10-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 90,
+      "validation_log_loss": 1.030167
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2025-05-21",
+      "train_end": "2025-05-17",
+      "val_cut": "2025-02-20",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 108,
+      "validation_log_loss": 1.065915
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2025-05-21",
+      "train_end": "2025-05-17",
+      "val_cut": "2025-02-20",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 108,
+      "validation_log_loss": 0.990832
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2025-05-21",
+      "train_end": "2025-05-17",
+      "val_cut": "2025-02-20",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 108,
+      "validation_log_loss": 0.967128
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2025-09-18",
+      "train_end": "2025-09-14",
+      "val_cut": "2025-06-20",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 32,
+      "validation_log_loss": 0.982722
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2025-09-18",
+      "train_end": "2025-09-14",
+      "val_cut": "2025-06-20",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 32,
+      "validation_log_loss": 0.815128
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2025-09-18",
+      "train_end": "2025-09-14",
+      "val_cut": "2025-06-20",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 32,
+      "validation_log_loss": 0.762725
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2026-01-16",
+      "train_end": "2026-01-04",
+      "val_cut": "2025-10-18",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 89,
+      "validation_log_loss": 1.064119
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2026-01-16",
+      "train_end": "2026-01-04",
+      "val_cut": "2025-10-18",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 89,
+      "validation_log_loss": 1.017518
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2026-01-16",
+      "train_end": "2026-01-04",
+      "val_cut": "2025-10-18",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 89,
+      "validation_log_loss": 1.022342
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2026-05-16",
+      "train_end": "2026-05-13",
+      "val_cut": "2026-02-15",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 103,
+      "validation_log_loss": 1.05113
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2026-05-16",
+      "train_end": "2026-05-13",
+      "val_cut": "2026-02-15",
+      "goals_weight": 0.2,
+      "venue_weight": 1.0,
+      "validation_n": 103,
+      "validation_log_loss": 0.984595
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2026-05-16",
+      "train_end": "2026-05-13",
+      "val_cut": "2026-02-15",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 103,
+      "validation_log_loss": 0.993308
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_no_odds",
+      "window_start": "2026-09-13",
+      "train_end": "2026-09-12",
+      "val_cut": "2026-06-15",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 30,
+      "validation_log_loss": 1.088374
+    },
+    {
+      "league": "FL1",
+      "regime": "v098_market",
+      "window_start": "2026-09-13",
+      "train_end": "2026-09-12",
+      "val_cut": "2026-06-15",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 30,
+      "validation_log_loss": 1.108129
+    },
+    {
+      "league": "FL1",
+      "regime": "dc",
+      "window_start": "2026-09-13",
+      "train_end": "2026-09-12",
+      "val_cut": "2026-06-15",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 30,
+      "validation_log_loss": 1.126079
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2023-02-10",
+      "train_end": "2023-02-06",
+      "val_cut": "2022-11-12",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 60,
+      "validation_log_loss": 1.079662
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2023-02-10",
+      "train_end": "2023-02-06",
+      "val_cut": "2022-11-12",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 60,
+      "validation_log_loss": 1.026922
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2023-02-10",
+      "train_end": "2023-02-06",
+      "val_cut": "2022-11-12",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 60,
+      "validation_log_loss": 1.092929
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2023-06-10",
+      "train_end": "2023-06-04",
+      "val_cut": "2023-03-12",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 135,
+      "validation_log_loss": 1.045226
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2023-06-10",
+      "train_end": "2023-06-04",
+      "val_cut": "2023-03-12",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 135,
+      "validation_log_loss": 0.994671
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2023-06-10",
+      "train_end": "2023-06-04",
+      "val_cut": "2023-03-12",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 135,
+      "validation_log_loss": 1.017246
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2023-10-08",
+      "train_end": "2023-10-07",
+      "val_cut": "2023-07-10",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 61,
+      "validation_log_loss": 1.081886
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2023-10-08",
+      "train_end": "2023-10-07",
+      "val_cut": "2023-07-10",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 61,
+      "validation_log_loss": 0.982978
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2023-10-08",
+      "train_end": "2023-10-07",
+      "val_cut": "2023-07-10",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 61,
+      "validation_log_loss": 0.930908
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2024-02-05",
+      "train_end": "2024-02-04",
+      "val_cut": "2023-11-07",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 110,
+      "validation_log_loss": 1.007518
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2024-02-05",
+      "train_end": "2024-02-04",
+      "val_cut": "2023-11-07",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 110,
+      "validation_log_loss": 0.923735
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2024-02-05",
+      "train_end": "2024-02-04",
+      "val_cut": "2023-11-07",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 110,
+      "validation_log_loss": 0.928194
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2024-06-04",
+      "train_end": "2024-05-26",
+      "val_cut": "2024-03-06",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 111,
+      "validation_log_loss": 1.060506
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2024-06-04",
+      "train_end": "2024-05-26",
+      "val_cut": "2024-03-06",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 111,
+      "validation_log_loss": 0.957221
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2024-06-04",
+      "train_end": "2024-05-26",
+      "val_cut": "2024-03-06",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 111,
+      "validation_log_loss": 0.958244
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2024-10-02",
+      "train_end": "2024-09-30",
+      "val_cut": "2024-07-04",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 72,
+      "validation_log_loss": 0.997958
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2024-10-02",
+      "train_end": "2024-09-30",
+      "val_cut": "2024-07-04",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 72,
+      "validation_log_loss": 0.912444
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2024-10-02",
+      "train_end": "2024-09-30",
+      "val_cut": "2024-07-04",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 72,
+      "validation_log_loss": 0.92863
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2025-01-30",
+      "train_end": "2025-01-27",
+      "val_cut": "2024-11-01",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 100,
+      "validation_log_loss": 1.061057
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2025-01-30",
+      "train_end": "2025-01-27",
+      "val_cut": "2024-11-01",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 100,
+      "validation_log_loss": 1.005744
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2025-01-30",
+      "train_end": "2025-01-27",
+      "val_cut": "2024-11-01",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 100,
+      "validation_log_loss": 1.014002
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2025-05-30",
+      "train_end": "2025-05-25",
+      "val_cut": "2025-03-01",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 129,
+      "validation_log_loss": 1.053948
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2025-05-30",
+      "train_end": "2025-05-25",
+      "val_cut": "2025-03-01",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 129,
+      "validation_log_loss": 0.951817
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2025-05-30",
+      "train_end": "2025-05-25",
+      "val_cut": "2025-03-01",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 129,
+      "validation_log_loss": 0.940283
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2025-09-27",
+      "train_end": "2025-09-26",
+      "val_cut": "2025-06-29",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 49,
+      "validation_log_loss": 0.995979
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2025-09-27",
+      "train_end": "2025-09-26",
+      "val_cut": "2025-06-29",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 49,
+      "validation_log_loss": 0.973637
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2025-09-27",
+      "train_end": "2025-09-26",
+      "val_cut": "2025-06-29",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 49,
+      "validation_log_loss": 1.007551
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2026-01-25",
+      "train_end": "2026-01-24",
+      "val_cut": "2025-10-27",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 105,
+      "validation_log_loss": 1.027253
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2026-01-25",
+      "train_end": "2026-01-24",
+      "val_cut": "2025-10-27",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 105,
+      "validation_log_loss": 0.938542
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2026-01-25",
+      "train_end": "2026-01-24",
+      "val_cut": "2025-10-27",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 105,
+      "validation_log_loss": 0.916302
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2026-05-25",
+      "train_end": "2026-05-24",
+      "val_cut": "2026-02-24",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 131,
+      "validation_log_loss": 1.043716
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2026-05-25",
+      "train_end": "2026-05-24",
+      "val_cut": "2026-02-24",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 131,
+      "validation_log_loss": 1.000938
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2026-05-25",
+      "train_end": "2026-05-24",
+      "val_cut": "2026-02-24",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 131,
+      "validation_log_loss": 1.009494
+    },
+    {
+      "league": "PD",
+      "regime": "v098_no_odds",
+      "window_start": "2026-09-22",
+      "train_end": "2026-09-20",
+      "val_cut": "2026-06-24",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 49,
+      "validation_log_loss": 1.061837
+    },
+    {
+      "league": "PD",
+      "regime": "v098_market",
+      "window_start": "2026-09-22",
+      "train_end": "2026-09-20",
+      "val_cut": "2026-06-24",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 49,
+      "validation_log_loss": 0.972758
+    },
+    {
+      "league": "PD",
+      "regime": "dc",
+      "window_start": "2026-09-22",
+      "train_end": "2026-09-20",
+      "val_cut": "2026-06-24",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 49,
+      "validation_log_loss": 0.920828
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2023-02-04",
+      "train_end": "2023-02-03",
+      "val_cut": "2022-11-06",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 69,
+      "validation_log_loss": 1.142432
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2023-02-04",
+      "train_end": "2023-02-03",
+      "val_cut": "2022-11-06",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 69,
+      "validation_log_loss": 1.034393
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2023-02-04",
+      "train_end": "2023-02-03",
+      "val_cut": "2022-11-06",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 69,
+      "validation_log_loss": 1.085205
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2023-06-04",
+      "train_end": "2023-05-28",
+      "val_cut": "2023-03-06",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 130,
+      "validation_log_loss": 1.040778
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2023-06-04",
+      "train_end": "2023-05-28",
+      "val_cut": "2023-03-06",
+      "goals_weight": 0.2,
+      "venue_weight": 1.0,
+      "validation_n": 130,
+      "validation_log_loss": 0.956532
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2023-06-04",
+      "train_end": "2023-05-28",
+      "val_cut": "2023-03-06",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 130,
+      "validation_log_loss": 0.950328
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2023-10-02",
+      "train_end": "2023-10-01",
+      "val_cut": "2023-07-04",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 49,
+      "validation_log_loss": 1.058659
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2023-10-02",
+      "train_end": "2023-10-01",
+      "val_cut": "2023-07-04",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 49,
+      "validation_log_loss": 0.990878
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2023-10-02",
+      "train_end": "2023-10-01",
+      "val_cut": "2023-07-04",
+      "goals_weight": 0.2,
+      "venue_weight": 1.0,
+      "validation_n": 49,
+      "validation_log_loss": 0.943
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2024-01-30",
+      "train_end": "2024-01-22",
+      "val_cut": "2023-11-01",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 108,
+      "validation_log_loss": 1.069706
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2024-01-30",
+      "train_end": "2024-01-22",
+      "val_cut": "2023-11-01",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 108,
+      "validation_log_loss": 1.009801
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2024-01-30",
+      "train_end": "2024-01-22",
+      "val_cut": "2023-11-01",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 108,
+      "validation_log_loss": 1.077155
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2024-05-29",
+      "train_end": "2024-05-19",
+      "val_cut": "2024-02-29",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 122,
+      "validation_log_loss": 1.010169
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2024-05-29",
+      "train_end": "2024-05-19",
+      "val_cut": "2024-02-29",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 122,
+      "validation_log_loss": 0.867659
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2024-05-29",
+      "train_end": "2024-05-19",
+      "val_cut": "2024-02-29",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 122,
+      "validation_log_loss": 0.920559
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2024-09-26",
+      "train_end": "2024-09-22",
+      "val_cut": "2024-06-28",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 45,
+      "validation_log_loss": 1.050533
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2024-09-26",
+      "train_end": "2024-09-22",
+      "val_cut": "2024-06-28",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 45,
+      "validation_log_loss": 0.929397
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2024-09-26",
+      "train_end": "2024-09-22",
+      "val_cut": "2024-06-28",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 45,
+      "validation_log_loss": 0.906098
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2025-01-24",
+      "train_end": "2025-01-20",
+      "val_cut": "2024-10-26",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 138,
+      "validation_log_loss": 1.06817
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2025-01-24",
+      "train_end": "2025-01-20",
+      "val_cut": "2024-10-26",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 138,
+      "validation_log_loss": 1.013441
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2025-01-24",
+      "train_end": "2025-01-20",
+      "val_cut": "2024-10-26",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 138,
+      "validation_log_loss": 1.0351
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2025-05-24",
+      "train_end": "2025-05-20",
+      "val_cut": "2025-02-23",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 111,
+      "validation_log_loss": 1.030907
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2025-05-24",
+      "train_end": "2025-05-20",
+      "val_cut": "2025-02-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 111,
+      "validation_log_loss": 0.938067
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2025-05-24",
+      "train_end": "2025-05-20",
+      "val_cut": "2025-02-23",
+      "goals_weight": 0.2,
+      "venue_weight": 0.5,
+      "validation_n": 111,
+      "validation_log_loss": 0.950021
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2025-09-21",
+      "train_end": "2025-09-20",
+      "val_cut": "2025-06-23",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 43,
+      "validation_log_loss": 1.070006
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2025-09-21",
+      "train_end": "2025-09-20",
+      "val_cut": "2025-06-23",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 43,
+      "validation_log_loss": 0.955133
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2025-09-21",
+      "train_end": "2025-09-20",
+      "val_cut": "2025-06-23",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 43,
+      "validation_log_loss": 0.969187
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2026-01-19",
+      "train_end": "2026-01-18",
+      "val_cut": "2025-10-21",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 139,
+      "validation_log_loss": 1.041817
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2026-01-19",
+      "train_end": "2026-01-18",
+      "val_cut": "2025-10-21",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 139,
+      "validation_log_loss": 1.012304
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2026-01-19",
+      "train_end": "2026-01-18",
+      "val_cut": "2025-10-21",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 139,
+      "validation_log_loss": 0.998723
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2026-05-19",
+      "train_end": "2026-05-18",
+      "val_cut": "2026-02-18",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 108,
+      "validation_log_loss": 1.05773
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2026-05-19",
+      "train_end": "2026-05-18",
+      "val_cut": "2026-02-18",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 108,
+      "validation_log_loss": 1.017075
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2026-05-19",
+      "train_end": "2026-05-18",
+      "val_cut": "2026-02-18",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 108,
+      "validation_log_loss": 1.031741
+    },
+    {
+      "league": "PL",
+      "regime": "v098_no_odds",
+      "window_start": "2026-09-16",
+      "train_end": "2026-09-14",
+      "val_cut": "2026-06-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 33,
+      "validation_log_loss": 1.079516
+    },
+    {
+      "league": "PL",
+      "regime": "v098_market",
+      "window_start": "2026-09-16",
+      "train_end": "2026-09-14",
+      "val_cut": "2026-06-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 33,
+      "validation_log_loss": 1.009291
+    },
+    {
+      "league": "PL",
+      "regime": "dc",
+      "window_start": "2026-09-16",
+      "train_end": "2026-09-14",
+      "val_cut": "2026-06-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 33,
+      "validation_log_loss": 1.082573
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2023-03-04",
+      "train_end": "2023-03-03",
+      "val_cut": "2022-12-04",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 83,
+      "validation_log_loss": 1.020477
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2023-03-04",
+      "train_end": "2023-03-03",
+      "val_cut": "2022-12-04",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 83,
+      "validation_log_loss": 0.881304
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2023-03-04",
+      "train_end": "2023-03-03",
+      "val_cut": "2022-12-04",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 83,
+      "validation_log_loss": 0.952516
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2023-07-02",
+      "train_end": "2023-05-27",
+      "val_cut": "2023-04-03",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 74,
+      "validation_log_loss": 1.005644
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2023-07-02",
+      "train_end": "2023-05-27",
+      "val_cut": "2023-04-03",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 74,
+      "validation_log_loss": 0.861856
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2023-07-02",
+      "train_end": "2023-05-27",
+      "val_cut": "2023-04-03",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 74,
+      "validation_log_loss": 0.854591
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2023-10-30",
+      "train_end": "2023-10-29",
+      "val_cut": "2023-08-01",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 54,
+      "validation_log_loss": 1.021288
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2023-10-30",
+      "train_end": "2023-10-29",
+      "val_cut": "2023-08-01",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 54,
+      "validation_log_loss": 0.892694
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2023-10-30",
+      "train_end": "2023-10-29",
+      "val_cut": "2023-08-01",
+      "goals_weight": 0.2,
+      "venue_weight": 1.0,
+      "validation_n": 54,
+      "validation_log_loss": 0.92916
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2024-02-27",
+      "train_end": "2024-02-26",
+      "val_cut": "2023-11-29",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 107,
+      "validation_log_loss": 1.024656
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2024-02-27",
+      "train_end": "2024-02-26",
+      "val_cut": "2023-11-29",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 107,
+      "validation_log_loss": 0.933278
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2024-02-27",
+      "train_end": "2024-02-26",
+      "val_cut": "2023-11-29",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 107,
+      "validation_log_loss": 0.994452
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2024-06-26",
+      "train_end": "2024-05-18",
+      "val_cut": "2024-03-28",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 73,
+      "validation_log_loss": 1.0325
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2024-06-26",
+      "train_end": "2024-05-18",
+      "val_cut": "2024-03-28",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 73,
+      "validation_log_loss": 0.949155
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2024-06-26",
+      "train_end": "2024-05-18",
+      "val_cut": "2024-03-28",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 73,
+      "validation_log_loss": 0.947298
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2024-10-24",
+      "train_end": "2024-10-06",
+      "val_cut": "2024-07-26",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 57,
+      "validation_log_loss": 0.971382
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2024-10-24",
+      "train_end": "2024-10-06",
+      "val_cut": "2024-07-26",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 57,
+      "validation_log_loss": 0.831871
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2024-10-24",
+      "train_end": "2024-10-06",
+      "val_cut": "2024-07-26",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 57,
+      "validation_log_loss": 0.840815
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2025-02-21",
+      "train_end": "2025-02-17",
+      "val_cut": "2024-11-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 100,
+      "validation_log_loss": 1.057096
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2025-02-21",
+      "train_end": "2025-02-17",
+      "val_cut": "2024-11-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 100,
+      "validation_log_loss": 1.04976
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2025-02-21",
+      "train_end": "2025-02-17",
+      "val_cut": "2024-11-23",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 100,
+      "validation_log_loss": 1.096156
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2025-06-21",
+      "train_end": "2025-05-17",
+      "val_cut": "2025-03-23",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 73,
+      "validation_log_loss": 1.072662
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2025-06-21",
+      "train_end": "2025-05-17",
+      "val_cut": "2025-03-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 73,
+      "validation_log_loss": 0.969836
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2025-06-21",
+      "train_end": "2025-05-17",
+      "val_cut": "2025-03-23",
+      "goals_weight": 0.2,
+      "venue_weight": 1.0,
+      "validation_n": 73,
+      "validation_log_loss": 0.933072
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2025-10-19",
+      "train_end": "2025-10-05",
+      "val_cut": "2025-07-21",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 57,
+      "validation_log_loss": 1.039882
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2025-10-19",
+      "train_end": "2025-10-05",
+      "val_cut": "2025-07-21",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 57,
+      "validation_log_loss": 0.980108
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2025-10-19",
+      "train_end": "2025-10-05",
+      "val_cut": "2025-07-21",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 57,
+      "validation_log_loss": 0.97072
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2026-02-16",
+      "train_end": "2026-02-15",
+      "val_cut": "2025-11-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 98,
+      "validation_log_loss": 0.982355
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2026-02-16",
+      "train_end": "2026-02-15",
+      "val_cut": "2025-11-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 98,
+      "validation_log_loss": 0.868392
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2026-02-16",
+      "train_end": "2026-02-15",
+      "val_cut": "2025-11-18",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 98,
+      "validation_log_loss": 0.864181
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2026-06-16",
+      "train_end": "2026-05-16",
+      "val_cut": "2026-03-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 74,
+      "validation_log_loss": 1.036572
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2026-06-16",
+      "train_end": "2026-05-16",
+      "val_cut": "2026-03-18",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 74,
+      "validation_log_loss": 0.986667
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2026-06-16",
+      "train_end": "2026-05-16",
+      "val_cut": "2026-03-18",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 74,
+      "validation_log_loss": 1.021
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_no_odds",
+      "window_start": "2026-10-14",
+      "train_end": "2026-10-12",
+      "val_cut": "2026-07-16",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 63,
+      "validation_log_loss": 0.99634
+    },
+    {
+      "league": "PPL",
+      "regime": "v098_market",
+      "window_start": "2026-10-14",
+      "train_end": "2026-10-12",
+      "val_cut": "2026-07-16",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 63,
+      "validation_log_loss": 0.914538
+    },
+    {
+      "league": "PPL",
+      "regime": "dc",
+      "window_start": "2026-10-14",
+      "train_end": "2026-10-12",
+      "val_cut": "2026-07-16",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 63,
+      "validation_log_loss": 0.903064
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2023-02-04",
+      "train_end": "2023-01-30",
+      "val_cut": "2022-11-06",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 75,
+      "validation_log_loss": 1.048432
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2023-02-04",
+      "train_end": "2023-01-30",
+      "val_cut": "2022-11-06",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 75,
+      "validation_log_loss": 0.9952
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2023-02-04",
+      "train_end": "2023-01-30",
+      "val_cut": "2022-11-06",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 75,
+      "validation_log_loss": 1.033403
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2023-06-04",
+      "train_end": "2023-06-03",
+      "val_cut": "2023-03-06",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 126,
+      "validation_log_loss": 1.06848
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2023-06-04",
+      "train_end": "2023-06-03",
+      "val_cut": "2023-03-06",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 126,
+      "validation_log_loss": 1.040628
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2023-06-04",
+      "train_end": "2023-06-03",
+      "val_cut": "2023-03-06",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 126,
+      "validation_log_loss": 1.068097
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2023-10-02",
+      "train_end": "2023-10-01",
+      "val_cut": "2023-07-04",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 47,
+      "validation_log_loss": 1.0467
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2023-10-02",
+      "train_end": "2023-10-01",
+      "val_cut": "2023-07-04",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 47,
+      "validation_log_loss": 0.924353
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2023-10-02",
+      "train_end": "2023-10-01",
+      "val_cut": "2023-07-04",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 47,
+      "validation_log_loss": 0.96901
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2024-01-30",
+      "train_end": "2024-01-29",
+      "val_cut": "2023-11-01",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 116,
+      "validation_log_loss": 1.015524
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2024-01-30",
+      "train_end": "2024-01-29",
+      "val_cut": "2023-11-01",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 116,
+      "validation_log_loss": 0.903732
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2024-01-30",
+      "train_end": "2024-01-29",
+      "val_cut": "2023-11-01",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 116,
+      "validation_log_loss": 0.911748
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2024-05-29",
+      "train_end": "2024-05-26",
+      "val_cut": "2024-02-29",
+      "goals_weight": 0.4,
+      "venue_weight": 0.5,
+      "validation_n": 119,
+      "validation_log_loss": 1.061336
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2024-05-29",
+      "train_end": "2024-05-26",
+      "val_cut": "2024-02-29",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 119,
+      "validation_log_loss": 1.047376
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2024-05-29",
+      "train_end": "2024-05-26",
+      "val_cut": "2024-02-29",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 119,
+      "validation_log_loss": 1.069119
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2024-09-26",
+      "train_end": "2024-09-24",
+      "val_cut": "2024-06-28",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 35,
+      "validation_log_loss": 1.089248
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2024-09-26",
+      "train_end": "2024-09-24",
+      "val_cut": "2024-06-28",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 35,
+      "validation_log_loss": 1.107059
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2024-09-26",
+      "train_end": "2024-09-24",
+      "val_cut": "2024-06-28",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 35,
+      "validation_log_loss": 1.113597
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2025-01-24",
+      "train_end": "2025-01-20",
+      "val_cut": "2024-10-26",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 126,
+      "validation_log_loss": 1.036445
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2025-01-24",
+      "train_end": "2025-01-20",
+      "val_cut": "2024-10-26",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 126,
+      "validation_log_loss": 0.95243
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2025-01-24",
+      "train_end": "2025-01-20",
+      "val_cut": "2024-10-26",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 126,
+      "validation_log_loss": 0.925876
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2025-05-24",
+      "train_end": "2025-05-23",
+      "val_cut": "2025-02-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 118,
+      "validation_log_loss": 1.01043
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2025-05-24",
+      "train_end": "2025-05-23",
+      "val_cut": "2025-02-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 118,
+      "validation_log_loss": 0.924618
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2025-05-24",
+      "train_end": "2025-05-23",
+      "val_cut": "2025-02-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 118,
+      "validation_log_loss": 0.925476
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2025-09-21",
+      "train_end": "2025-09-20",
+      "val_cut": "2025-06-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 31,
+      "validation_log_loss": 1.057329
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2025-09-21",
+      "train_end": "2025-09-20",
+      "val_cut": "2025-06-23",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 31,
+      "validation_log_loss": 0.969282
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2025-09-21",
+      "train_end": "2025-09-20",
+      "val_cut": "2025-06-23",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 31,
+      "validation_log_loss": 1.041326
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2026-01-19",
+      "train_end": "2026-01-18",
+      "val_cut": "2025-10-21",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 138,
+      "validation_log_loss": 1.06352
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2026-01-19",
+      "train_end": "2026-01-18",
+      "val_cut": "2025-10-21",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 138,
+      "validation_log_loss": 1.010565
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2026-01-19",
+      "train_end": "2026-01-18",
+      "val_cut": "2025-10-21",
+      "goals_weight": 0.2,
+      "venue_weight": 0.0,
+      "validation_n": 138,
+      "validation_log_loss": 0.986052
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2026-05-19",
+      "train_end": "2026-05-17",
+      "val_cut": "2026-02-18",
+      "goals_weight": 0.4,
+      "venue_weight": 1.0,
+      "validation_n": 121,
+      "validation_log_loss": 1.062946
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2026-05-19",
+      "train_end": "2026-05-17",
+      "val_cut": "2026-02-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 121,
+      "validation_log_loss": 0.993067
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2026-05-19",
+      "train_end": "2026-05-17",
+      "val_cut": "2026-02-18",
+      "goals_weight": 0.0,
+      "venue_weight": 0.0,
+      "validation_n": 121,
+      "validation_log_loss": 0.974295
+    },
+    {
+      "league": "SA",
+      "regime": "v098_no_odds",
+      "window_start": "2026-09-16",
+      "train_end": "2026-09-14",
+      "val_cut": "2026-06-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 40,
+      "validation_log_loss": 1.016826
+    },
+    {
+      "league": "SA",
+      "regime": "v098_market",
+      "window_start": "2026-09-16",
+      "train_end": "2026-09-14",
+      "val_cut": "2026-06-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 40,
+      "validation_log_loss": 0.916035
+    },
+    {
+      "league": "SA",
+      "regime": "dc",
+      "window_start": "2026-09-16",
+      "train_end": "2026-09-14",
+      "val_cut": "2026-06-18",
+      "goals_weight": 0.4,
+      "venue_weight": 0.0,
+      "validation_n": 40,
+      "validation_log_loss": 0.827179
+    }
+  ],
+  "weight_summary": {
+    "v098_no_odds": {
+      "windows": 94,
+      "zero_goals_weight": 8,
+      "mean_goals_weight": 0.359574,
+      "mean_venue_weight": 0.404255
+    },
+    "v098_market": {
+      "windows": 94,
+      "zero_goals_weight": 23,
+      "mean_goals_weight": 0.287234,
+      "mean_venue_weight": 0.393617
+    },
+    "dc": {
+      "windows": 94,
+      "zero_goals_weight": 36,
+      "mean_goals_weight": 0.204255,
+      "mean_venue_weight": 0.276596
+    }
+  },
+  "windows": [
+    {
+      "league": "BL1",
+      "train_end": "2023-05-27",
+      "window_start": "2023-07-02",
+      "window_end": "2023-10-30",
+      "n_train": 306,
+      "n_test": 81,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "BL1",
+      "train_end": "2023-10-29",
+      "window_start": "2023-10-30",
+      "window_end": "2024-02-27",
+      "n_train": 387,
+      "n_test": 126,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "BL1",
+      "train_end": "2024-02-25",
+      "window_start": "2024-02-27",
+      "window_end": "2024-06-26",
+      "n_train": 513,
+      "n_test": 99,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "BL1",
+      "train_end": "2024-05-18",
+      "window_start": "2024-06-26",
+      "window_end": "2024-10-24",
+      "n_train": 612,
+      "n_test": 63,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "BL1",
+      "train_end": "2024-10-20",
+      "window_start": "2024-10-24",
+      "window_end": "2025-02-21",
+      "n_train": 675,
+      "n_test": 135,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "BL1",
+      "train_end": "2025-02-16",
+      "window_start": "2025-02-21",
+      "window_end": "2025-06-21",
+      "n_train": 810,
+      "n_test": 108,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "BL1",
+      "train_end": "2025-05-17",
+      "window_start": "2025-06-21",
+      "window_end": "2025-10-19",
+      "n_train": 918,
+      "n_test": 61,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "BL1",
+      "train_end": "2025-10-18",
+      "window_start": "2025-10-19",
+      "window_end": "2026-02-16",
+      "n_train": 979,
+      "n_test": 136,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "BL1",
+      "train_end": "2026-02-15",
+      "window_start": "2026-02-16",
+      "window_end": "2026-06-16",
+      "n_train": 1115,
+      "n_test": 109,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "BL1",
+      "train_end": "2026-05-16",
+      "window_start": "2026-06-16",
+      "window_end": "2026-10-14",
+      "n_train": 1224,
+      "n_test": 45,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "BL1",
+      "train_end": "2026-10-11",
+      "window_start": "2026-10-14",
+      "window_end": "2027-02-11",
+      "n_train": 1269,
+      "n_test": 63,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "DED",
+      "train_end": "2023-05-28",
+      "window_start": "2023-06-25",
+      "window_end": "2023-10-23",
+      "n_train": 306,
+      "n_test": 79,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        }
+      }
+    },
+    {
+      "league": "DED",
+      "train_end": "2023-10-22",
+      "window_start": "2023-10-23",
+      "window_end": "2024-02-20",
+      "n_train": 385,
+      "n_test": 119,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "DED",
+      "train_end": "2024-02-18",
+      "window_start": "2024-02-20",
+      "window_end": "2024-06-19",
+      "n_train": 504,
+      "n_test": 108,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        }
+      }
+    },
+    {
+      "league": "DED",
+      "train_end": "2024-05-19",
+      "window_start": "2024-06-19",
+      "window_end": "2024-10-17",
+      "n_train": 612,
+      "n_test": 70,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "DED",
+      "train_end": "2024-10-06",
+      "window_start": "2024-10-17",
+      "window_end": "2025-02-14",
+      "n_train": 682,
+      "n_test": 125,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "DED",
+      "train_end": "2025-02-09",
+      "window_start": "2025-02-14",
+      "window_end": "2025-06-14",
+      "n_train": 807,
+      "n_test": 111,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "DED",
+      "train_end": "2025-05-18",
+      "window_start": "2025-06-14",
+      "window_end": "2025-10-12",
+      "n_train": 918,
+      "n_test": 72,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "DED",
+      "train_end": "2025-10-05",
+      "window_start": "2025-10-12",
+      "window_end": "2026-02-09",
+      "n_train": 990,
+      "n_test": 124,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "DED",
+      "train_end": "2026-02-08",
+      "window_start": "2026-02-09",
+      "window_end": "2026-06-09",
+      "n_train": 1114,
+      "n_test": 110,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "DED",
+      "train_end": "2026-05-17",
+      "window_start": "2026-06-09",
+      "window_end": "2026-10-07",
+      "n_train": 1224,
+      "n_test": 63,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "DED",
+      "train_end": "2026-09-20",
+      "window_start": "2026-10-07",
+      "window_end": "2027-02-04",
+      "n_train": 1287,
+      "n_test": 71,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.5
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2023-02-25",
+      "window_start": "2023-02-26",
+      "window_end": "2023-06-26",
+      "n_train": 402,
+      "n_test": 150,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2023-05-08",
+      "window_start": "2023-06-26",
+      "window_end": "2023-10-24",
+      "n_train": 552,
+      "n_test": 143,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2023-10-21",
+      "window_start": "2023-10-24",
+      "window_end": "2024-02-21",
+      "n_train": 695,
+      "n_test": 252,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2024-02-20",
+      "window_start": "2024-02-21",
+      "window_end": "2024-06-20",
+      "n_train": 947,
+      "n_test": 157,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2024-05-04",
+      "window_start": "2024-06-20",
+      "window_end": "2024-10-18",
+      "n_train": 1104,
+      "n_test": 108,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2024-10-06",
+      "window_start": "2024-10-18",
+      "window_end": "2025-02-15",
+      "n_train": 1212,
+      "n_test": 273,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2025-02-14",
+      "window_start": "2025-02-15",
+      "window_end": "2025-06-15",
+      "n_train": 1485,
+      "n_test": 171,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2025-05-03",
+      "window_start": "2025-06-15",
+      "window_end": "2025-10-13",
+      "n_train": 1656,
+      "n_test": 107,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2025-10-05",
+      "window_start": "2025-10-13",
+      "window_end": "2026-02-10",
+      "n_train": 1763,
+      "n_test": 263,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2026-02-09",
+      "window_start": "2026-02-10",
+      "window_end": "2026-06-10",
+      "n_train": 2026,
+      "n_test": 182,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2026-05-02",
+      "window_start": "2026-06-10",
+      "window_end": "2026-10-08",
+      "n_train": 2208,
+      "n_test": 95,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "ELC",
+      "train_end": "2026-09-20",
+      "window_start": "2026-10-08",
+      "window_end": "2027-02-05",
+      "n_train": 2303,
+      "n_test": 145,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2023-01-29",
+      "window_start": "2023-02-01",
+      "window_end": "2023-06-01",
+      "n_train": 200,
+      "n_test": 170,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2023-05-27",
+      "window_start": "2023-06-01",
+      "window_end": "2023-09-29",
+      "n_train": 370,
+      "n_test": 64,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2023-09-26",
+      "window_start": "2023-09-29",
+      "window_end": "2024-01-27",
+      "n_train": 434,
+      "n_test": 109,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2024-01-26",
+      "window_start": "2024-01-27",
+      "window_end": "2024-05-26",
+      "n_train": 543,
+      "n_test": 143,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2024-05-19",
+      "window_start": "2024-05-26",
+      "window_end": "2024-09-23",
+      "n_train": 686,
+      "n_test": 45,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2024-09-22",
+      "window_start": "2024-09-23",
+      "window_end": "2025-01-21",
+      "n_train": 731,
+      "n_test": 117,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2025-01-19",
+      "window_start": "2025-01-21",
+      "window_end": "2025-05-21",
+      "n_train": 848,
+      "n_test": 144,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2025-05-17",
+      "window_start": "2025-05-21",
+      "window_end": "2025-09-18",
+      "n_train": 992,
+      "n_test": 36,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2025-09-14",
+      "window_start": "2025-09-18",
+      "window_end": "2026-01-16",
+      "n_train": 1028,
+      "n_test": 117,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2026-01-04",
+      "window_start": "2026-01-16",
+      "window_end": "2026-05-16",
+      "n_train": 1145,
+      "n_test": 144,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2026-05-13",
+      "window_start": "2026-05-16",
+      "window_end": "2026-09-13",
+      "n_train": 1289,
+      "n_test": 42,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.2,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "FL1",
+      "train_end": "2026-09-12",
+      "window_start": "2026-09-13",
+      "window_end": "2027-01-11",
+      "n_train": 1331,
+      "n_test": 84,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2023-02-06",
+      "window_start": "2023-02-10",
+      "window_end": "2023-06-10",
+      "n_train": 200,
+      "n_test": 180,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2023-06-04",
+      "window_start": "2023-06-10",
+      "window_end": "2023-10-08",
+      "n_train": 380,
+      "n_test": 84,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2023-10-07",
+      "window_start": "2023-10-08",
+      "window_end": "2024-02-05",
+      "n_train": 464,
+      "n_test": 145,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2024-02-04",
+      "window_start": "2024-02-05",
+      "window_end": "2024-06-04",
+      "n_train": 609,
+      "n_test": 151,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2024-05-26",
+      "window_start": "2024-06-04",
+      "window_end": "2024-10-02",
+      "n_train": 760,
+      "n_test": 80,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2024-09-30",
+      "window_start": "2024-10-02",
+      "window_end": "2025-01-30",
+      "n_train": 840,
+      "n_test": 130,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2025-01-27",
+      "window_start": "2025-01-30",
+      "window_end": "2025-05-30",
+      "n_train": 970,
+      "n_test": 170,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2025-05-25",
+      "window_start": "2025-05-30",
+      "window_end": "2025-09-27",
+      "n_train": 1140,
+      "n_test": 61,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2025-09-26",
+      "window_start": "2025-09-27",
+      "window_end": "2026-01-25",
+      "n_train": 1201,
+      "n_test": 143,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2026-01-24",
+      "window_start": "2026-01-25",
+      "window_end": "2026-05-25",
+      "n_train": 1344,
+      "n_test": 176,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2026-05-24",
+      "window_start": "2026-05-25",
+      "window_end": "2026-09-22",
+      "n_train": 1520,
+      "n_test": 69,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PD",
+      "train_end": "2026-09-20",
+      "window_start": "2026-09-22",
+      "window_end": "2027-01-20",
+      "n_train": 1589,
+      "n_test": 83,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2023-02-03",
+      "window_start": "2023-02-04",
+      "window_end": "2023-06-04",
+      "n_train": 200,
+      "n_test": 180,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2023-05-28",
+      "window_start": "2023-06-04",
+      "window_end": "2023-10-02",
+      "n_train": 380,
+      "n_test": 68,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.2,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2023-10-01",
+      "window_start": "2023-10-02",
+      "window_end": "2024-01-30",
+      "n_train": 448,
+      "n_test": 140,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2024-01-22",
+      "window_start": "2024-01-30",
+      "window_end": "2024-05-29",
+      "n_train": 588,
+      "n_test": 172,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2024-05-19",
+      "window_start": "2024-05-29",
+      "window_end": "2024-09-26",
+      "n_train": 760,
+      "n_test": 50,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2024-09-22",
+      "window_start": "2024-09-26",
+      "window_end": "2025-01-24",
+      "n_train": 810,
+      "n_test": 169,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2025-01-20",
+      "window_start": "2025-01-24",
+      "window_end": "2025-05-24",
+      "n_train": 979,
+      "n_test": 151,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2025-05-20",
+      "window_start": "2025-05-24",
+      "window_end": "2025-09-21",
+      "n_train": 1130,
+      "n_test": 57,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.5
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2025-09-20",
+      "window_start": "2025-09-21",
+      "window_end": "2026-01-19",
+      "n_train": 1187,
+      "n_test": 172,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2026-01-18",
+      "window_start": "2026-01-19",
+      "window_end": "2026-05-19",
+      "n_train": 1359,
+      "n_test": 149,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2026-05-18",
+      "window_start": "2026-05-19",
+      "window_end": "2026-09-16",
+      "n_train": 1508,
+      "n_test": 52,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "PL",
+      "train_end": "2026-09-14",
+      "window_start": "2026-09-16",
+      "window_end": "2027-01-14",
+      "n_train": 1560,
+      "n_test": 100,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2023-03-03",
+      "window_start": "2023-03-04",
+      "window_end": "2023-07-02",
+      "n_train": 200,
+      "n_test": 106,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2023-05-27",
+      "window_start": "2023-07-02",
+      "window_end": "2023-10-30",
+      "n_train": 306,
+      "n_test": 80,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2023-10-29",
+      "window_start": "2023-10-30",
+      "window_end": "2024-02-27",
+      "n_train": 386,
+      "n_test": 126,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2024-02-26",
+      "window_start": "2024-02-27",
+      "window_end": "2024-06-26",
+      "n_train": 512,
+      "n_test": 100,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2024-05-18",
+      "window_start": "2024-06-26",
+      "window_end": "2024-10-24",
+      "n_train": 612,
+      "n_test": 71,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2024-10-06",
+      "window_start": "2024-10-24",
+      "window_end": "2025-02-21",
+      "n_train": 683,
+      "n_test": 127,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2025-02-17",
+      "window_start": "2025-02-21",
+      "window_end": "2025-06-21",
+      "n_train": 810,
+      "n_test": 108,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2025-05-17",
+      "window_start": "2025-06-21",
+      "window_end": "2025-10-19",
+      "n_train": 918,
+      "n_test": 72,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2025-10-05",
+      "window_start": "2025-10-19",
+      "window_end": "2026-02-16",
+      "n_train": 990,
+      "n_test": 125,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2026-02-15",
+      "window_start": "2026-02-16",
+      "window_end": "2026-06-16",
+      "n_train": 1115,
+      "n_test": 109,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2026-05-16",
+      "window_start": "2026-06-16",
+      "window_end": "2026-10-14",
+      "n_train": 1224,
+      "n_test": 71,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "PPL",
+      "train_end": "2026-10-12",
+      "window_start": "2026-10-14",
+      "window_end": "2027-02-11",
+      "n_train": 1295,
+      "n_test": 45,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2023-01-30",
+      "window_start": "2023-02-04",
+      "window_end": "2023-06-04",
+      "n_train": 200,
+      "n_test": 174,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2023-06-03",
+      "window_start": "2023-06-04",
+      "window_end": "2023-10-02",
+      "n_train": 374,
+      "n_test": 73,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2023-10-01",
+      "window_start": "2023-10-02",
+      "window_end": "2024-01-30",
+      "n_train": 447,
+      "n_test": 149,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2024-01-29",
+      "window_start": "2024-01-30",
+      "window_end": "2024-05-29",
+      "n_train": 596,
+      "n_test": 163,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2024-05-26",
+      "window_start": "2024-05-29",
+      "window_end": "2024-09-26",
+      "n_train": 759,
+      "n_test": 51,
+      "market_weight": 0.5,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.5
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2024-09-24",
+      "window_start": "2024-09-26",
+      "window_end": "2025-01-24",
+      "n_train": 810,
+      "n_test": 158,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2025-01-20",
+      "window_start": "2025-01-24",
+      "window_end": "2025-05-24",
+      "n_train": 968,
+      "n_test": 164,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2025-05-23",
+      "window_start": "2025-05-24",
+      "window_end": "2025-09-21",
+      "n_train": 1132,
+      "n_test": 42,
+      "market_weight": 0.75,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2025-09-20",
+      "window_start": "2025-09-21",
+      "window_end": "2026-01-19",
+      "n_train": 1174,
+      "n_test": 174,
+      "market_weight": 1.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2026-01-18",
+      "window_start": "2026-01-19",
+      "window_end": "2026-05-19",
+      "n_train": 1348,
+      "n_test": 162,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.2,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2026-05-17",
+      "window_start": "2026-05-19",
+      "window_end": "2026-09-16",
+      "n_train": 1510,
+      "n_test": 50,
+      "market_weight": 0.25,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 1.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.0,
+          "venue_weight": 0.0
+        }
+      }
+    },
+    {
+      "league": "SA",
+      "train_end": "2026-09-14",
+      "window_start": "2026-09-16",
+      "window_end": "2027-01-14",
+      "n_train": 1560,
+      "n_test": 100,
+      "market_weight": 0.0,
+      "form_weights": {
+        "v098_no_odds": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "v098_market": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        },
+        "dc": {
+          "goals_weight": 0.4,
+          "venue_weight": 0.0
+        }
+      }
+    }
+  ],
+  "production_fingerprint": {
+    "release": "0.9.8",
+    "settings_version": "0.9.8",
+    "market_blend_weight": 0.28,
+    "totals_blend_weight": 0.27,
+    "ignore_market_inputs_in_file": false,
+    "goal_form_keys_in_file": false,
+    "config_points_at_v098": true
+  },
+  "history": {
+    "source": "football-data.co.uk",
+    "n_matches": 12885,
+    "seasons": [
+      "2223",
+      "2324",
+      "2425",
+      "2526",
+      "2627"
+    ],
+    "leagues": [
+      "PL",
+      "ELC",
+      "PD",
+      "SA",
+      "BL1",
+      "FL1",
+      "DED",
+      "PPL"
+    ],
+    "download_errors": 0
+  },
+  "forward_jingcai": {
+    "n": 32,
+    "skipped": 2,
+    "metrics": {
+      "market": {
+        "n": 32,
+        "brier": 0.584545,
+        "log_loss": 0.988046,
+        "rps": 0.196746,
+        "scoreline_log_loss": null,
+        "top1": null,
+        "top3": null,
+        "ou25_brier": null,
+        "ou25_n": 0,
+        "mean_predicted_goals": null,
+        "mean_actual_goals": 2.65625,
+        "scoreline_n": 0
+      },
+      "dc": {
+        "n": 32,
+        "brier": 0.557498,
+        "log_loss": 0.947554,
+        "rps": 0.184475,
+        "scoreline_log_loss": 2.677713,
+        "top1": 0.1875,
+        "top3": 0.375,
+        "ou25_brier": 0.249073,
+        "ou25_n": 32,
+        "mean_predicted_goals": 2.957416,
+        "mean_actual_goals": 2.65625,
+        "scoreline_n": 32
+      },
+      "dc_form": {
+        "n": 32,
+        "brier": 0.583925,
+        "log_loss": 0.987265,
+        "rps": 0.197517,
+        "scoreline_log_loss": 2.729199,
+        "top1": 0.1875,
+        "top3": 0.34375,
+        "ou25_brier": 0.246575,
+        "ou25_n": 32,
+        "mean_predicted_goals": 2.964207,
+        "mean_actual_goals": 2.65625,
+        "scoreline_n": 32
+      },
+      "v098_market": {
+        "n": 32,
+        "brier": 0.579229,
+        "log_loss": 0.981065,
+        "rps": 0.195243,
+        "scoreline_log_loss": 2.630685,
+        "top1": 0.15625,
+        "top3": 0.28125,
+        "ou25_brier": 0.254446,
+        "ou25_n": 32,
+        "mean_predicted_goals": 2.489625,
+        "mean_actual_goals": 2.65625,
+        "scoreline_n": 32
+      },
+      "v098_market_form": {
+        "n": 32,
+        "brier": 0.590574,
+        "log_loss": 0.993708,
+        "rps": 0.20035,
+        "scoreline_log_loss": 2.644093,
+        "top1": 0.15625,
+        "top3": 0.21875,
+        "ou25_brier": 0.247612,
+        "ou25_n": 32,
+        "mean_predicted_goals": 2.490101,
+        "mean_actual_goals": 2.65625,
+        "scoreline_n": 32
+      },
+      "v098_no_odds": {
+        "n": 32,
+        "brier": 0.662157,
+        "log_loss": 1.092497,
+        "rps": 0.227126,
+        "scoreline_log_loss": 2.74793,
+        "top1": 0.15625,
+        "top3": 0.34375,
+        "ou25_brier": 0.257969,
+        "ou25_n": 32,
+        "mean_predicted_goals": 2.666321,
+        "mean_actual_goals": 2.65625,
+        "scoreline_n": 32
+      },
+      "v098_no_odds_form": {
+        "n": 32,
+        "brier": 0.666554,
+        "log_loss": 1.103056,
+        "rps": 0.228806,
+        "scoreline_log_loss": 2.727725,
+        "top1": 0.15625,
+        "top3": 0.28125,
+        "ou25_brier": 0.242948,
+        "ou25_n": 32,
+        "mean_predicted_goals": 2.6301,
+        "mean_actual_goals": 2.65625,
+        "scoreline_n": 32
+      }
+    },
+    "note": "Small settled sample. Weights are the walk-forward choice for the latest window that starts on or before the match, not a fit on these matches. Lambdas for the market regime are recomputed from the stored 1X2 probabilities without the W/D/L multiplier. Market-off lambdas are league means from matches dated before the match. Dixon-Coles, when present, is fit with xi fixed at 0.002 on matches dated before that league's earliest settled sample, so the sample results are not in the fit. The eight-league walk-forward is the selection sample."
+  }
+}
