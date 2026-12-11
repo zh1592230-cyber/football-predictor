@@ -852,33 +852,76 @@ def _signed(value: float | None) -> str:
     return f"{value:+.6f}"
 
 
+def _is_strictly_lowest(pooled: dict[str, Any], name: str, key: str, names: Sequence[str]) -> bool:
+    """True when ``name`` has a finite score and every other scored row is higher."""
+    value = _metric(pooled, name, key)
+    if value is None:
+        return False
+    seen = False
+    for other in names:
+        if other == name:
+            continue
+        other_value = _metric(pooled, other, key)
+        if other_value is None:
+            continue
+        seen = True
+        if other_value <= value + 1.0e-12:
+            return False
+    return seen
+
+
 def _findings(report: dict[str, Any]) -> list[str]:
-    """Short read of the tables. The numbers stay in the tables below."""
+    """Short read of the tables. Every comparison is taken from those tables."""
     pooled = (report.get("metrics") or {}).get("pooled") or {}
     by_league = (report.get("metrics") or {}).get("by_league") or {}
     notes: list[str] = []
     n = _metric(pooled, "v098_market", "n")
     if n is None:
         return ["No paired matches were scored."]
-    notes.append(
-        f"Paired sample n={int(n)}. De-vigged closing 1X2 is the lowest Brier, log-loss, and RPS "
-        f"({_fmt(_metric(pooled, 'market', 'brier'))}, {_fmt(_metric(pooled, 'market', 'log_loss'))}, "
-        f"{_fmt(_metric(pooled, 'market', 'rps'))})."
+    scored = [name for name in PRIMARY_VARIANTS if _metric(pooled, name, "brier") is not None]
+    market_scores = (
+        _fmt(_metric(pooled, "market", "brier")),
+        _fmt(_metric(pooled, "market", "log_loss")),
+        _fmt(_metric(pooled, "market", "rps")),
     )
+    if all(_is_strictly_lowest(pooled, "market", key, scored) for key in ("brier", "log_loss", "rps")):
+        market_rank = (
+            "De-vigged closing 1X2 is the lowest Brier, log-loss, and RPS "
+            f"({market_scores[0]}, {market_scores[1]}, {market_scores[2]})."
+        )
+    else:
+        market_rank = (
+            "De-vigged closing 1X2 scores "
+            f"{market_scores[0]}, {market_scores[1]}, {market_scores[2]}. "
+            "It is not the lowest row on every 1X2 score."
+        )
+    notes.append(f"Paired sample n={int(n)}. {market_rank}")
     gaps = []
     for league, block in by_league.items():
         if not isinstance(block, dict):
             continue
         gap = _delta(block.get("v098_no_odds"), block.get("v098_market"), "log_loss")
         if gap is not None:
-            gaps.append((gap, league))
+            gaps.append((gap, str(league)))
     if gaps:
         gaps.sort()
-        worst = gaps[-1]
-        best = gaps[0]
+        worse = [league for gap, league in gaps if gap > 1.0e-12]
+        better = [league for gap, league in gaps if gap < -1.0e-12]
+        largest = gaps[-1]
+        smallest = gaps[0]
+        if len(worse) == len(gaps):
+            league_sentence = "Market-off v0.9.8 is worse than market-blended v0.9.8 on 1X2 log-loss in every league."
+        elif len(better) == len(gaps):
+            league_sentence = "Market-off v0.9.8 is better than market-blended v0.9.8 on 1X2 log-loss in every league."
+        else:
+            league_sentence = (
+                "Market-off v0.9.8 is worse on 1X2 log-loss in "
+                f"{', '.join(worse) or 'no league'} and better in {', '.join(better) or 'no league'}."
+            )
         notes.append(
-            "Market-off v0.9.8 is worse than market-blended v0.9.8 on 1X2 log-loss in every league. "
-            f"The largest gap is {worst[1]} ({_signed(worst[0])}). The smallest is {best[1]} ({_signed(best[0])})."
+            f"{league_sentence} "
+            f"The largest gap is {largest[1]} ({_signed(largest[0])}). "
+            f"The smallest is {smallest[1]} ({_signed(smallest[0])})."
         )
     no_odds_lift = _delta(pooled.get("v098_no_odds_form"), pooled.get("v098_no_odds"), "log_loss")
     no_odds_brier = _delta(pooled.get("v098_no_odds_form"), pooled.get("v098_no_odds"), "brier")
@@ -893,11 +936,33 @@ def _findings(report: dict[str, Any]) -> list[str]:
         f"The market-blend scoreline log-loss changes by {_signed(market_score)}. "
         f"Dixon-Coles log-loss changes by {_signed(dc_lift)}."
     )
-    notes.append(
-        "The market-off lift is the large one. The market-blend lift is small, so most of that "
-        "recent-goal signal is already in the closing prices. The lowest-loss form row is still "
-        f"{report.get('best_form_variant')}, because the market-off model remains well behind the market blend."
-    )
+    no_odds_form_loss = _metric(pooled, "v098_no_odds_form", "log_loss")
+    market_loss = _metric(pooled, "v098_market", "log_loss")
+    if (
+        no_odds_lift is not None
+        and market_lift is not None
+        and no_odds_lift < -1.0e-12
+        and abs(market_lift) + 1.0e-12 < abs(no_odds_lift) / 3.0
+    ):
+        notes.append(
+            "The market-off log-loss change is larger than the market-blend change. "
+            "Most of that recent-goal signal is already in the closing prices."
+        )
+    elif no_odds_lift is not None and market_lift is not None and market_lift < no_odds_lift - 1.0e-12:
+        notes.append("The market-blend log-loss change is larger than the market-off change.")
+    best_name = report.get("best_form_variant")
+    if (
+        best_name
+        and no_odds_form_loss is not None
+        and market_loss is not None
+        and no_odds_form_loss > market_loss + 1.0e-12
+    ):
+        notes.append(
+            f"The lowest-loss validation-selected form row is {best_name}. "
+            "Market-off form log-loss is still above market-blended v0.9.8."
+        )
+    elif best_name:
+        notes.append(f"The lowest-loss validation-selected form row is {best_name}.")
     grid = (report.get("metrics") or {}).get("grid") or {}
     for prefix, label in (("grid:v098_no_odds:", "market-off"), ("grid:v098_market:", "market-blend")):
         ranked = []
@@ -921,7 +986,7 @@ def _findings(report: dict[str, Any]) -> list[str]:
         notes.append(
             f"The settled forward sample has n={forward.get('n')}. Form weights were not fit on it. "
             f"On that slice, market-off log-loss changes by {_signed(forward_no)} and market-blend log-loss changes by {_signed(forward_market)}. "
-            "That n is too small to move the production default."
+            "This sample was not used to choose weights or the production default."
         )
     summary = report.get("weight_summary") or {}
     no_odds_sel = summary.get("v098_no_odds") or {}

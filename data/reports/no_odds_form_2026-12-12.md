@@ -14,10 +14,11 @@ History matches: 12885. Seasons: 2223, 2324, 2425, 2526, 2627. Download errors: 
 - Paired sample n=10408. De-vigged closing 1X2 is the lowest Brier, log-loss, and RPS (0.577320, 0.969998, 0.195342).
 - Market-off v0.9.8 is worse than market-blended v0.9.8 on 1X2 log-loss in every league. The largest gap is PPL (+0.133805). The smallest is ELC (+0.041969).
 - Validation-selected last-5 goal form changes 1X2 log-loss by -0.018336 on market-off v0.9.8 (Brier -0.012405) and by -0.000991 on market-blended v0.9.8 (Brier -0.000817). The market-blend scoreline log-loss changes by +0.007637. Dixon-Coles log-loss changes by +0.002179.
-- The market-off lift is the large one. The market-blend lift is small, so most of that recent-goal signal is already in the closing prices. The lowest-loss form row is still v098_market_form, because the market-off model remains well behind the market blend.
+- The market-off log-loss change is larger than the market-blend change. Most of that recent-goal signal is already in the closing prices.
+- The lowest-loss validation-selected form row is v098_market_form. Market-off form log-loss is still above market-blended v0.9.8.
 - On the fixed grid, the lowest market-off 1X2 log-loss is grid:v098_no_odds:0.4:0.5 (1.052899). That point is a sensitivity check, not the selected result.
 - On the fixed grid, the lowest market-blend 1X2 log-loss is grid:v098_market:0.4:0.5 (0.987807). That point is a sensitivity check, not the selected result.
-- The settled forward sample has n=32. Form weights were not fit on it. On that slice, market-off log-loss changes by +0.010559 and market-blend log-loss changes by +0.012643. That n is too small to move the production default.
+- The settled forward sample has n=32. Form weights were not fit on it. On that slice, market-off log-loss changes by +0.010559 and market-blend log-loss changes by +0.012643. This sample was not used to choose weights or the production default.
 - Goal-form weight was re-selected on 94 windows. Market-off left the goals weight at 0 on 8 of them.
 - Market-blended v0.9.8 mean predicted goals are 2.454 against mean actual goals 2.809.
 - Production settings stay on v0.9.8. These are research probabilities.

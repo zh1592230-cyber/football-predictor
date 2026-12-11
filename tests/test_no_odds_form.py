@@ -7,6 +7,7 @@ import unittest
 from datetime import date, timedelta
 
 from src.backtest.no_odds_form_study import (
+    _findings,
     choose_form_weight,
     forecast_v098,
     no_odds_settings,
@@ -381,6 +382,51 @@ class WalkForwardLeakageTests(unittest.TestCase):
         lowered = text.casefold()
         for phrase in ("主推", "parlay", "betting tip", "recommended pick", "投注建议"):
             self.assertNotIn(phrase, lowered)
+
+    def test_findings_follow_the_table(self) -> None:
+        def row(brier: float, log_loss: float, rps: float) -> dict:
+            return {"n": 10, "brier": brier, "log_loss": log_loss, "rps": rps}
+
+        market_best = _findings(
+            {
+                "metrics": {
+                    "pooled": {
+                        "market": row(0.50, 0.90, 0.15),
+                        "v098_market": row(0.60, 1.00, 0.20),
+                        "v098_no_odds": row(0.70, 1.10, 0.25),
+                    },
+                    "by_league": {
+                        "PL": {"v098_no_odds": row(0.70, 1.10, 0.25), "v098_market": row(0.60, 1.00, 0.20)},
+                        "ELC": {"v098_no_odds": row(0.65, 1.05, 0.22), "v098_market": row(0.60, 1.00, 0.20)},
+                    },
+                }
+            }
+        )
+        text = " ".join(market_best)
+        self.assertIn("lowest Brier, log-loss, and RPS", text)
+        self.assertIn("worse than market-blended v0.9.8 on 1X2 log-loss in every league", text)
+
+        market_not_best = _findings(
+            {
+                "metrics": {
+                    "pooled": {
+                        "market": row(0.70, 1.10, 0.25),
+                        "v098_market": row(0.50, 0.90, 0.15),
+                        "v098_no_odds": row(0.40, 0.80, 0.10),
+                    },
+                    "by_league": {
+                        "PL": {"v098_no_odds": row(0.70, 1.20, 0.25), "v098_market": row(0.60, 1.00, 0.20)},
+                        "PPL": {"v098_no_odds": row(0.40, 0.80, 0.10), "v098_market": row(0.60, 1.00, 0.20)},
+                    },
+                }
+            }
+        )
+        other = " ".join(market_not_best)
+        self.assertNotIn("lowest Brier, log-loss, and RPS", other)
+        self.assertIn("not the lowest row on every 1X2 score", other)
+        self.assertNotIn("in every league", other)
+        self.assertIn("worse on 1X2 log-loss in PL", other)
+        self.assertIn("better in PPL", other)
 
 
 class ForwardSampleTests(unittest.TestCase):
