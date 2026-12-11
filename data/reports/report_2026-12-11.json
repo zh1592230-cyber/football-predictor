@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T13:41:23.709438+00:00",
+  "run_started_at": "2026-12-11T13:41:21+00:00",
+  "model_version": "0.9.8",
+  "dc_params_file": null,
+  "dc_params_applied": false,
+  "pipeline_version": "0.9.8",
+  "git_commit": "469d1c2",
+  "versions": {
+    "source": "src.runtime_config.RELEASE_VERSION",
+    "code": "0.9.8",
+    "config": "0.9.8",
+    "model": "0.9.8",
+    "pipeline": "0.9.8",
+    "git_commit": "469d1c2",
+    "aligned_with_config": true
+  },
+  "offline": false,
+  "data_source": "public",
+  "odds_route": {
+    "used": "sporttery.cn",
+    "requested": "sporttery.cn",
+    "fallback": false,
+    "reason": null
+  },
+  "sources": {
+    "schedule": "sporttery.cn",
+    "odds": "sporttery.cn",
+    "form": "missing",
+    "history": "missing",
+    "history_matches": 0,
+    "freshness": null,
+    "dixon_coles_rho_estimate": null,
+    "dixon_coles_rho_applied": false,
+    "live_fetch": "blocked",
+    "live_error": "HTTP 567; no in-TTL jingcai snapshot"
+  },
+  "manual_import": {
+    "applied": false,
+    "mode": null,
+    "added_fixtures": 0,
+    "added_odds": 0,
+    "rejected": [],
+    "files": []
+  },
+  "status": "skipped_public_unavailable",
+  "fixtures_count": 0,
+  "max_fixtures": null,
+  "predictions_count": 0,
+  "skipped_count": 0,
+  "skipped_fixtures": [],
+  "insufficient_data": [],
+  "predictions": [],
+  "uncalibrated_until_forward_samples": 200,
+  "empty_reason": "公开来源未读到，且没有未过期的竞彩快照，本份报告没有新的概率。\n\n云主机（包括 GitHub Actions）访问 sporttery.cn 时，经常得到 HTTP 567，读不到在售计算器。仓库里如果没有 36 小时内的 data/public/jingcai_calculator.json，公开来源这边就没有场次。\n\n请在能打开竞彩网的电脑上（例如中国大陆的本机）执行：\n\n```bash\npython scripts/refresh_jingcai_snapshot.py --commit --push\n```\n\nWindows 可以用 `py scripts/refresh_jingcai_snapshot.py --commit --push`。脚本只用 Python 标准库。写完后重新运行 `python -m src.pipeline`。\n",
+  "public_error": "HTTP 567; no in-TTL jingcai snapshot"
+}

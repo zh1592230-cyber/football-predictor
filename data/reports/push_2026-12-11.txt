@@ -1,0 +1,19 @@
+竞彩赛前概率 2026-12-11
+模型: 0.9.8 | 流水线: 0.9.8 | git: 469d1c2
+共 0 场概率
+概率尚未校准，大约 200 场向前样本之前只供回看。
+
+公开来源未读到，且没有未过期的竞彩快照，本份报告没有新的概率。
+
+云主机（包括 GitHub Actions）访问 sporttery.cn 时，经常得到 HTTP 567，读不到在售计算器。仓库里如果没有 36 小时内的 data/public/jingcai_calculator.json，公开来源这边就没有场次。
+
+请在能打开竞彩网的电脑上（例如中国大陆的本机）执行：
+
+```bash
+python scripts/refresh_jingcai_snapshot.py --commit --push
+```
+
+Windows 可以用 `py scripts/refresh_jingcai_snapshot.py --commit --push`。脚本只用 Python 标准库。写完后重新运行 `python -m src.pipeline`。
+
+
+生成于 2026-12-11T13:41:23.709438+00:00
