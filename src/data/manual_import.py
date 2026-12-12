@@ -681,8 +681,16 @@ def merge_manual_lowest(
     target_date: str,
     fixtures: dict[str, Any],
     odds: dict[str, Any],
+    *,
+    allow_new_fixtures: bool = True,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-    """Fill gaps from manual files. Rows already priced by a higher source stay."""
+    """Fill gaps from manual files. Rows already priced by a higher source stay.
+
+    When ``allow_new_fixtures`` is false, manual rows that are not already on
+    the slate are left out. That is the daily Jingcai-only path: manual files
+    may still price a match the slate already has, and ``manual`` mode remains
+    the caller that uses those files as the whole slate.
+    """
     target_date = validate_date(target_date)
     day = load_manual_day(target_date)
     if day is None:
@@ -692,10 +700,14 @@ def merge_manual_lowest(
     fixture_rows = list(fixtures.get("matches") or [])
     odds_rows = list(odds.get("matches") or [])
     added_fixtures: list[dict[str, Any]] = []
+    held_back = 0
     for row in day.fixtures:
         home = row["homeTeam"]["name"]
         away = row["awayTeam"]["name"]
         if _owned({"matches": fixture_rows}, home, away):
+            continue
+        if not allow_new_fixtures:
+            held_back += 1
             continue
         cleaned = {key: value for key, value in row.items() if not str(key).startswith("_")}
         fixture_rows.append(cleaned)
@@ -704,6 +716,8 @@ def merge_manual_lowest(
     for row in day.odds:
         home = str(row.get("home_team") or "")
         away = str(row.get("away_team") or "")
+        if not allow_new_fixtures and not _owned({"matches": fixture_rows}, home, away):
+            continue
         if row.get("implied_probs") and _odds_owned({"matches": odds_rows}, home, away):
             continue
         if not row.get("implied_probs") and _owned({"matches": fixture_rows}, home, away):
@@ -725,6 +739,8 @@ def merge_manual_lowest(
     if added_fixtures or added_odds or day.files:
         _save_slate(target_date, fixtures, odds)
         _archive(target_date, day, added_fixtures, added_odds)
+    if held_back:
+        print(f"  → 手工赛程有 {held_back} 场不在竞彩销售日上，未加入当日预测")
     if added_fixtures or added_odds:
         print(
             f"  → 手工导入补上赛程 {len(added_fixtures)} 场、赔率 {len(added_odds)} 条"

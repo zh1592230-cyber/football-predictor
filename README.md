@@ -65,7 +65,8 @@ python -m src.backtest.no_odds_form_study
 
 | 变量 | 用途 |
 | --- | --- |
-| `DATA_SOURCE` | `auto`（默认）、`keys` 或 `public`。环境变量优先于 `config/config.yaml` 的 `data_source` |
+| `DATA_SOURCE` | `auto`（默认）、`keys`、`public` 或 `manual`。环境变量优先于 `config/config.yaml` 的 `data_source` |
+| `JINGCAI_ONLY` | 默认 true。每日预测只覆盖目标北京销售日的竞彩足球场次。设为 false 才按密钥赛程扩场 |
 | `THE_ODDS_API_KEY` | The Odds API，实时赔率。`keys` 或 `auto` 且两项密钥都在时使用 |
 | `FOOTBALL_DATA_API_KEY` | football-data.org，请求头 `X-Auth-Token`。赛程在两项密钥都在时使用；赛果在该密钥存在且来源不是 `public` 时使用 |
 | `ODDS_API_REGIONS` | 可选。覆盖 `regions`，默认 `eu` |
@@ -100,7 +101,9 @@ python -m src.backtest.no_odds_form_study
 
 ## 无密钥公开来源
 
-`DATA_SOURCE=auto` 时，两项密钥都在就先走 The Odds API 与 football-data.org。若赔率鉴权失败、额度用尽，或所有请求的联赛都没有可用赔率，同一次运行改读公开来源，日志写明原因，报告 `odds_route` 记录实际来源（`used`）、原计划（`requested`）、`fallback` 和 `reason`。缺任何一项密钥时，不先打 The Odds API，赛前赛程和胜平负 SP 直接改读中国体育彩票竞彩网公开给浏览器的 JSON（`webapi.sporttery.cn` 的在售计算器）。历史赛果和收盘赔率改读 football-data.co.uk 的免费 CSV，供 Elo 和 Dixon–Coles 的 rho 估计。公开模式下的近期战绩也用这些已经踢完的比分：近 5 场、最旧的一场在字符串左边，窗口停在开球的 UTC 日期之前；同一对阵在 UTC 前一天的记录也丢掉，避免把欧洲深夜或美洲当晚的本场比分算进去。权重仍是原来的 λ 权重（胜 ×1.04、负 ×0.96，限制在 0.85–1.15）。报告战绩来源写 `football-data.co.uk`。CSV 里没有的球队保持缺失，不编造战绩。日终比分在没有 `FOOTBALL_DATA_API_KEY` 时先读竞彩网已公布赛果；竞彩没有终场比分时，再用当天已保存赛程对上 football-data.co.uk 的全场比分。对不上的场次保持未结算。手工 `results_override.json` 只在 CSV 没有这场已赛比分时作为后备。
+`pipeline.jingcai_only` 默认为 true（定时工作流再设 `JINGCAI_ONLY=true`）。每日预测的场次只来自目标北京销售日 `businessDate` 的竞彩足球：实时 `sporttery.cn`、未过期的 `data/public/jingcai_calculator.json`，或 `DATA_SOURCE=manual` 下 `data/manual/<日期>/`。`THE_ODDS_API_KEY` 与 `FOOTBALL_DATA_API_KEY` 只给已经在这份销售日上的场次补赔率和战绩，按队名别名和开球时间窗口对齐。不在该销售日上的联赛场次不会进入预测。竞彩赛程不可达且快照缺失或过期，或该 `businessDate` 场次为 0 时，当日预测为 0 场，报告和日志写明这是 Jingcai-only、需要一份新的竞彩赛程或快照。`--offline` 和走步回测仍重放已保存或历史样本，不受这条销售日限制。
+
+`DATA_SOURCE=auto` 时，两项密钥都在就先读 The Odds API。若赔率鉴权失败、额度用尽，或所有请求的联赛都没有可用赔率，同一次运行改读公开来源，日志写明原因，报告 `odds_route` 记录实际来源（`used`）、原计划（`requested`）、`fallback` 和 `reason`。赔率可用时，预测名单仍是当天竞彩销售日，密钥赔率和 football-data.org 战绩只做对齐补全。缺任何一项密钥时，不先打 The Odds API，赛前赛程和胜平负 SP 直接改读中国体育彩票竞彩网公开给浏览器的 JSON（`webapi.sporttery.cn` 的在售计算器）。历史赛果和收盘赔率改读 football-data.co.uk 的免费 CSV，供 Elo 和 Dixon–Coles 的 rho 估计。公开模式下的近期战绩也用这些已经踢完的比分：近 5 场、最旧的一场在字符串左边，窗口停在开球的 UTC 日期之前；同一对阵在 UTC 前一天的记录也丢掉，避免把欧洲深夜或美洲当晚的本场比分算进去。权重仍是原来的 λ 权重（胜 ×1.04、负 ×0.96，限制在 0.85–1.15）。报告战绩来源写 `football-data.co.uk`。CSV 里没有的球队保持缺失，不编造战绩。日终比分在没有 `FOOTBALL_DATA_API_KEY` 时先读竞彩网已公布赛果；竞彩没有终场比分时，再用当天已保存赛程对上 football-data.co.uk 的全场比分。对不上的场次保持未结算。手工 `results_override.json` 只在 CSV 没有这场已赛比分时作为后备。
 
 `DATA_SOURCE=keys` 只走原来的密钥路径，赔率不可用时不改走公开页，进程以非零状态结束并写明原因（不含密钥）。`DATA_SOURCE=public` 即使密钥存在也只用公开页。
 
@@ -122,7 +125,7 @@ Windows 可以用 `py scripts/refresh_jingcai_snapshot.py --commit --push`。脚
 
 密钥和竞彩网都没有时，可以把自己核对过的赛程、赔率和伤停放进 `data/manual/<日期>/`。格式见 [data/manual/README.md](data/manual/README.md)。每一行必须有 `source` 和带时区的 `captured_at`。赔率还要有 `market` 和 `bookmaker`。
 
-`DATA_SOURCE=manual` 只读这些文件，不访问网络。`DATA_SOURCE=auto` 会先用密钥或公开页，再用手工记录补上还没有胜平负价格的场次。实际用到的行会归档到 `data/raw/<日期>/manual_used.json`，方便以后用 `--offline` 重放。
+`DATA_SOURCE=manual` 只读这些文件，不访问网络，并把它们当作当日竞彩销售日名单。`DATA_SOURCE=auto` 在 `jingcai_only` 打开时，只用手工记录给已经在竞彩销售日上、且还没有胜平负价格的场次补价格，不会把销售日以外的手工场次加进预测。实际用到的行会归档到 `data/raw/<日期>/manual_used.json`，方便以后用 `--offline` 重放。
 
 竞彩胜平负、竞彩让球、国际胜平负、亚盘会分开标注。不是竞彩的价格不会写成竞彩 SP，让球和亚盘也不会拿去填胜平负概率。
 

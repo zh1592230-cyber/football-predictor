@@ -7,6 +7,11 @@
 # 2026-11-09 至 2026-12-06 的定时任务全部失败：cron 不会打开手动 demo，
 # 旧赛程地址密钥又是空的，步骤以 exit 1 结束。
 # v0.9.8 在密钥齐全时读取 THE_ODDS_API_KEY 与 FOOTBALL_DATA_API_KEY。
+# 每日预测只覆盖目标北京销售日 businessDate 的竞彩足球场次（pipeline.jingcai_only，
+# 本工作流用 JINGCAI_ONLY=true 固定）。密钥只给这些场次补赔率和战绩，队名按别名对齐，
+# 开球时间要落在同一窗口。不在该销售日上的欧联赛场次不会进入预测。
+# sporttery.cn 不可达且 data/public/jingcai_calculator.json 缺失、过期，或该 businessDate
+# 场次为 0 时，当日预测为 0 场，并写明需要一份新的竞彩赛程或快照。不会改去预测其他联赛。
 # 密钥缺失时，定时和默认手动运行改走公开来源（sporttery.cn、football-data.co.uk），
 # 不再因为缺密钥把 analyze 标成失败。
 # 定时和 source=auto 在两项密钥都在时仍是 DATA_SOURCE=auto。若 The Odds API 鉴权失败、
@@ -175,6 +180,7 @@ jobs:
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
           FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
           DATA_SOURCE: ${{ steps.gate.outputs.data_source }}
+          JINGCAI_ONLY: "true"
         run: |
           set -uo pipefail
           DAY="${{ steps.day.outputs.day }}"
@@ -246,10 +252,13 @@ jobs:
               echo "- manual keys run stopped because THE_ODDS_API_KEY or FOOTBALL_DATA_API_KEY is unset"
               echo "- results still refreshes scores and backtests, then commits that refresh when content changed"
             elif [ "$MODE" = "public" ]; then
+              echo "- jingcai_only: daily predictions stay on that Beijing sales day's Jingcai football slate"
               echo "- public sources: sporttery.cn for the slate and scores, football-data.co.uk for history"
               echo "- HTTP 567 from sporttery.cn uses data/public/jingcai_calculator.json when that snapshot is inside the TTL and flags sources.schedule_fallback"
               echo "- an unreachable public source with no in-TTL snapshot is a clean skip and does not fail the job"
             elif [ "${{ steps.stage.outputs.found }}" = "1" ]; then
+              echo "- jingcai_only: API keys enrich the Jingcai slate and do not add other leagues"
+              echo "- a missing or stale Jingcai slate predicts 0 matches and does not use non-Jingcai fixtures"
               echo "- same-run reports uploaded for the results job; the durable copy is the git commit"
             fi
             if [ -f "data/logs/pipeline_${DAY}.log" ]; then

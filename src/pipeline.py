@@ -39,6 +39,13 @@ from src.data.manual_import import (
 from src.data.odds_collector import OddsCollector, OddsSourceError
 from src.data.public_http import PublicSourceError
 from src.data.sentiment_collector import SentimentCollector
+from src.data.jingcai_scope import (
+    REASON_EMPTY,
+    REASON_UNAVAILABLE,
+    empty_jingcai_scope,
+    jingcai_only_enabled,
+    restrict_daily_fixtures,
+)
 from src.data.source_select import configured_data_source, resolve_pipeline_source
 from src.model.dixon_coles import match_rates, match_rates_for_clubs, score_rho_for_fixture
 from src.notify.pusher import ReportPusher
@@ -54,7 +61,9 @@ from src.utils import ensure_dir, get_data_dir, validate_date
 from src.utils.team_names import teams_match
 
 _EMPTY_PUBLIC = (
-    "公开来源未读到，且没有未过期的竞彩快照，本份报告没有新的概率。\n\n"
+    "Daily run is Jingcai-only and needs a fresh Jingcai slate or snapshot. "
+    "公开来源未读到，且没有未过期的竞彩快照，本份报告没有新的概率。"
+    "不预测非竞彩联赛场次。\n\n"
     "云主机（包括 GitHub Actions）访问 sporttery.cn 时，经常得到 HTTP 567，读不到在售计算器。"
     "仓库里如果没有 36 小时内的 data/public/jingcai_calculator.json，公开来源这边就没有场次。\n\n"
     "请在能打开竞彩网的电脑上（例如中国大陆的本机）执行：\n\n"
@@ -499,17 +508,52 @@ def _source_block(
     history_meta: Dict[str, Any],
     public_freshness: str | None,
     public_meta: Dict[str, Any] | None = None,
+    jingcai_only: bool = False,
+    odds_label: str | None = None,
 ) -> Dict[str, Any]:
     if pipeline_source == "offline":
-        return {"schedule": "offline", "odds": "offline", "form": "offline", "history": "not_used"}
+        return {
+            "schedule": "offline",
+            "odds": "offline",
+            "form": "offline",
+            "history": "not_used",
+            "fixture_scope": "offline",
+        }
     if pipeline_source == "manual":
-        return {"schedule": "manual", "odds": "manual", "form": "missing", "history": "not_used"}
+        block = {"schedule": "manual", "odds": "manual", "form": "missing", "history": "not_used"}
+        block["fixture_scope"] = "manual"
+        if jingcai_only:
+            block["jingcai_only"] = True
+        return block
+    if pipeline_source == "keys" and jingcai_only:
+        block = {
+            "schedule": "sporttery.cn",
+            "odds": odds_label or "sporttery.cn",
+            "form": "football-data.org",
+            "history": "not_used",
+            "fixture_scope": "jingcai",
+            "jingcai_only": True,
+        }
+        for key in (
+            "live_fetch",
+            "live_error",
+            "schedule_fallback",
+            "fallback_fetched_at",
+            "fallback_age_seconds",
+        ):
+            if not public_meta or public_meta.get(key) is None:
+                continue
+            block[key] = public_meta[key]
+        if public_freshness:
+            block["freshness"] = public_freshness
+        return block
     if pipeline_source == "keys":
         return {
             "schedule": "football-data.org",
             "odds": "the-odds-api",
             "form": "football-data.org",
             "history": "not_used",
+            "fixture_scope": "football-data.org",
         }
     history_source = history_meta.get("source") or "missing"
     block = {
@@ -532,6 +576,9 @@ def _source_block(
         if not public_meta or public_meta.get(key) is None:
             continue
         block[key] = public_meta[key]
+    block["fixture_scope"] = "jingcai"
+    if jingcai_only:
+        block["jingcai_only"] = True
     return block
 
 
@@ -634,6 +681,106 @@ def _odds_route(used: str) -> Dict[str, Any]:
     }
 
 
+def _saved_report_has_predictions(target_date: str) -> bool:
+    """True when this date already has a report that scored at least one match."""
+    existing = _read_json(get_data_dir("reports", f"report_{target_date}.json"))
+    return isinstance(existing, dict) and bool(existing.get("predictions"))
+
+
+def _jingcai_odds_label(odds_data: Dict[str, Any], scope: Dict[str, Any]) -> str:
+    if scope.get("withhold_non_jingcai"):
+        return "not_applied"
+    rows = odds_data.get("matches") or []
+    enriched = any(isinstance(row, dict) and row.get("enriched_from") for row in rows)
+    if enriched:
+        return "sporttery.cn+the-odds-api"
+    return "sporttery.cn"
+
+
+def _scope_keys_to_jingcai(
+    target_date: str,
+    project_config: Dict[str, Any],
+    api_odds: Dict[str, Any],
+) -> tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any], Dict[str, Any], str | None]:
+    """Keep keys-mode predictions on the Jingcai sales day.
+
+    The Odds API rows already collected are matched onto that slate. football-data.org
+    is queried only so those same matches can pick up team ids for form. A missing,
+    stale, or empty slate returns zero matches and does not score the API list.
+    """
+    from src.data.public_sporttery import collect_slate
+
+    api_rows = [row for row in (api_odds.get("matches") or []) if isinstance(row, dict)]
+    try:
+        slate = collect_slate(target_date)
+    except PublicSourceError as exc:
+        print(f"  → {REASON_UNAVAILABLE}")
+        print(f"  → 竞彩赛程不可用: {exc}")
+        scope = empty_jingcai_scope(
+            target_date,
+            status="unavailable",
+            reason=REASON_UNAVAILABLE,
+            api_odds=api_rows,
+        )
+        scope["enabled"] = True
+        scope["fixture_scope"] = "jingcai"
+        return scope["fixtures"], scope["odds"], scope, {}, None
+
+    public_meta = _public_meta(slate)
+    freshness = slate.get("freshness")
+    if public_meta.get("schedule_fallback"):
+        print(
+            "  → 赛程使用已保存快照 "
+            f"{public_meta['schedule_fallback']}，时间 {public_meta.get('fallback_fetched_at')}，"
+            "本次 sporttery.cn 未返回在售 JSON"
+        )
+    slate_matches = slate["fixtures"].get("matches") or []
+    if not slate_matches:
+        print(f"  → {REASON_EMPTY}")
+        scope = empty_jingcai_scope(
+            target_date,
+            status="empty",
+            reason=REASON_EMPTY,
+            api_odds=api_rows,
+        )
+        scope["enabled"] = True
+        scope["fixture_scope"] = "jingcai"
+        return scope["fixtures"], scope["odds"], scope, public_meta, freshness
+
+    fixture_col = FixtureCollector(project_config)
+    api_fixtures = fixture_col.collect_today(target_date)
+    api_fixture_rows: list = []
+    if api_fixtures.get("api_status") in ("error", "unavailable"):
+        print(
+            "  → football-data.org 赛程失败，竞彩场次仍保留，战绩不对齐 "
+            f"status={api_fixtures.get('api_status')} "
+            f"HTTP {api_fixtures.get('http_status')}: {api_fixtures.get('error')}"
+        )
+    else:
+        api_fixture_rows = list(api_fixtures.get("matches") or [])
+    restricted = restrict_daily_fixtures(
+        slate["fixtures"],
+        slate["odds"],
+        api_fixture_rows,
+        api_rows,
+    )
+    scope = {
+        "enabled": True,
+        "fixture_scope": "jingcai",
+        "status": "ok",
+        "reason": None,
+        "excluded_non_jingcai": restricted["excluded_non_jingcai"],
+        "enriched": restricted["enriched"],
+        "withhold_non_jingcai": False,
+        "slate_count": restricted["fixtures"].get("count", 0),
+    }
+    print(
+        f"  → 竞彩销售日 {scope['slate_count']} 场；"
+        f"外部场次未纳入 {len(scope['excluded_non_jingcai'])} 条"
+    )
+    return restricted["fixtures"], restricted["odds"], scope, public_meta, freshness
+
+
 def run_pipeline(
     target_date: str | None = None,
     save_report: bool = True,
@@ -648,6 +795,21 @@ def run_pipeline(
 
     print(f"=== 赛前分析流水线 v{PIPELINE_VERSION} | 目标日期: {target_date} ===")
     project_config = load_project_config()
+    jingcai_only_flag = jingcai_only_enabled(project_config)
+    apply_jingcai_scope = jingcai_only_flag and not offline
+    jingcai_scope: Dict[str, Any] = {
+        "enabled": apply_jingcai_scope,
+        "fixture_scope": "offline" if offline else None,
+        "status": "offline" if offline else None,
+        "reason": None,
+        "excluded_non_jingcai": [],
+        "enriched": [],
+        "withhold_non_jingcai": False,
+    }
+    if offline:
+        print("赛程范围: offline，重放已保存的赛程和赔率")
+    elif apply_jingcai_scope:
+        print("赛程范围: 竞彩足球销售日 businessDate（jingcai_only）")
     warn_if_code_older_than_config(project_config)
     settings = load_settings()
     print(f"模型版本: {settings.get('version')} | 代码版本: {RELEASE_VERSION}")
@@ -791,19 +953,44 @@ def run_pipeline(
             )
         else:
             fixture_col = FixtureCollector(project_config)
-            fixtures = fixture_col.collect_today(target_date)
-            if fixtures.get("api_status") in ("error", "unavailable"):
-                print(
-                    "  → football-data.org 赛程失败 "
-                    f"status={fixtures.get('api_status')} "
-                    f"HTTP {fixtures.get('http_status')}: {fixtures.get('error')}"
+            preserve_saved_raw = False
+            if apply_jingcai_scope:
+                print("  → 每日预测只保留竞彩足球销售日，外部赔率与战绩只对齐已有场次")
+                scoped_fixtures, scoped_odds, jingcai_scope, scoped_meta, scoped_freshness = _scope_keys_to_jingcai(
+                    target_date,
+                    project_config,
+                    odds_data,
                 )
-            fixture_path = fixture_col.save(fixtures, target_date)
-            print(f"  → {fixtures['count']} 场, 已保存 {fixture_path}")
-            odds_path = odds_col.save(odds_data, target_date)
-            print(f"  → {len(odds_data['matches'])} 场赔率, 已保存 {odds_path}")
-            snap_path = odds_col.record_snapshot(odds_data, target_date, tag="prematch")
-            print(f"  → 赔率快照已记录: {snap_path}")
+                fixtures = scoped_fixtures
+                odds_data = scoped_odds
+                if scoped_meta:
+                    public_meta = scoped_meta
+                if scoped_freshness:
+                    public_freshness = scoped_freshness
+                # A blocked slate keeps the previous report when that report
+                # already has probabilities. Leave its raw files in place so
+                # --offline still replays the same matches.
+                preserve_saved_raw = bool(jingcai_scope.get("withhold_non_jingcai")) and _saved_report_has_predictions(
+                    target_date
+                )
+            else:
+                fixtures = fixture_col.collect_today(target_date)
+                if fixtures.get("api_status") in ("error", "unavailable"):
+                    print(
+                        "  → football-data.org 赛程失败 "
+                        f"status={fixtures.get('api_status')} "
+                        f"HTTP {fixtures.get('http_status')}: {fixtures.get('error')}"
+                    )
+            if preserve_saved_raw:
+                print("  → 竞彩赛程不可用，保留已有赛程和赔率，供离线重放对照已有报告")
+            else:
+                fixture_path = fixture_col.save(fixtures, target_date)
+                print(f"  → {fixtures['count']} 场, 已保存 {fixture_path}")
+                odds_path = odds_col.save(odds_data, target_date)
+                print(f"  → {len(odds_data.get('matches', []))} 场赔率, 已保存 {odds_path}")
+                if odds_data.get("matches"):
+                    snap_path = odds_col.record_snapshot(odds_data, target_date, tag="prematch")
+                    print(f"  → 赔率快照已记录: {snap_path}")
     elif public_error:
         print(f"  → 公开赔率未采集: {public_error}")
     else:
@@ -816,7 +1003,54 @@ def run_pipeline(
             print(f"  → {len(odds_data.get('matches', []))} 场公开 SP, freshness={public_freshness}")
 
     if not offline and pipeline_source != "manual" and configured_data_source(project_config) == "auto":
-        fixtures, odds_data, manual_meta = merge_manual_lowest(target_date, fixtures, odds_data)
+        fixtures, odds_data, manual_meta = merge_manual_lowest(
+            target_date,
+            fixtures,
+            odds_data,
+            allow_new_fixtures=not apply_jingcai_scope,
+        )
+
+    if apply_jingcai_scope and jingcai_scope.get("status") is None:
+        if pipeline_source == "manual":
+            jingcai_scope = {
+                "enabled": True,
+                "fixture_scope": "manual",
+                "status": "manual",
+                "reason": None,
+                "excluded_non_jingcai": [],
+                "enriched": [],
+                "withhold_non_jingcai": False,
+            }
+        elif public_error:
+            jingcai_scope = {
+                "enabled": True,
+                "fixture_scope": "jingcai",
+                "status": "unavailable",
+                "reason": REASON_UNAVAILABLE,
+                "excluded_non_jingcai": [],
+                "enriched": [],
+                "withhold_non_jingcai": True,
+            }
+        elif not (fixtures.get("matches") or []):
+            jingcai_scope = {
+                "enabled": True,
+                "fixture_scope": "jingcai",
+                "status": "empty",
+                "reason": REASON_EMPTY,
+                "excluded_non_jingcai": [],
+                "enriched": [],
+                "withhold_non_jingcai": True,
+            }
+        else:
+            jingcai_scope = {
+                "enabled": True,
+                "fixture_scope": "jingcai",
+                "status": "ok",
+                "reason": None,
+                "excluded_non_jingcai": [],
+                "enriched": [],
+                "withhold_non_jingcai": False,
+            }
 
     print("\n[3/5] 战绩 + 伤停采集 + 模型预测...")
     form_col = FormCollector(project_config) if pipeline_source == "keys" else None
@@ -878,7 +1112,23 @@ def run_pipeline(
                 target_date,
             )
             _save_form(form_data, form_key, target_date)
-        elif form_col is None:
+        elif form_col is not None and isinstance(fx.get("external_team_ids"), dict):
+            external_ids = fx["external_team_ids"]
+            home_external = external_ids.get("home")
+            away_external = external_ids.get("away")
+            if home_external in (None, "") or away_external in (None, ""):
+                form_data = _empty_form()
+                form_data["status"] = "missing"
+                form_data["source"] = None
+            else:
+                form_data = form_col.collect_for_match(
+                    home_external,
+                    away_external,
+                    competition_code=external_ids.get("competition") or comp_code,
+                )
+                form_data["source"] = external_ids.get("source") or "football-data.org"
+                form_col.save(form_data, form_key, target_date)
+        elif form_col is None or apply_jingcai_scope:
             form_data = _empty_form()
             form_data["status"] = "missing"
             form_data["source"] = None
@@ -998,6 +1248,10 @@ def run_pipeline(
         else:
             odds_fallback = "sporttery.cn"
         provenance = _provenance(fx, matched_odds, odds_fallback)
+        if matched_odds.get("enriched_from"):
+            provenance["enriched_from"] = matched_odds.get("enriched_from")
+        if matched_odds.get("jingcai_fixture") or fx.get("jingcai"):
+            provenance["jingcai_fixture"] = True
         coverage = _coverage(form_data, elo_record, matched_odds)
 
         item = {
@@ -1056,7 +1310,14 @@ def run_pipeline(
 
     print("\n[4/5] 生成报告...")
     started = current_run_started_at()
-    sources = _source_block(pipeline_source, history_meta, public_freshness, public_meta)
+    sources = _source_block(
+        pipeline_source,
+        history_meta,
+        public_freshness,
+        public_meta,
+        jingcai_only=apply_jingcai_scope,
+        odds_label=_jingcai_odds_label(odds_data, jingcai_scope) if apply_jingcai_scope else None,
+    )
     if odds_quota_report is not None:
         sources["odds_quota"] = odds_quota_report
     config_version = ""
@@ -1068,6 +1329,9 @@ def run_pipeline(
     if not predictions and public_error:
         empty_reason = _EMPTY_PUBLIC
         report_status = "skipped_public_unavailable"
+    elif not predictions and jingcai_scope.get("withhold_non_jingcai"):
+        empty_reason = str(jingcai_scope.get("reason") or REASON_UNAVAILABLE)
+        report_status = "jingcai_slate_unavailable"
     elif not predictions and pipeline_source == "manual" and not fixtures.get("matches"):
         empty_reason = (
             "DATA_SOURCE=manual，但 data/manual/这一天没有通过校验的赛程，所以没有概率。"
@@ -1101,6 +1365,8 @@ def run_pipeline(
             "aligned_with_config": (config_version or RELEASE_VERSION) == RELEASE_VERSION,
         },
         "offline": offline,
+        "jingcai_only": bool(jingcai_only_flag),
+        "jingcai_scope": jingcai_scope,
         "data_source": pipeline_source,
         "odds_route": odds_route,
         "sources": sources,
@@ -1129,8 +1395,12 @@ def run_pipeline(
             print("  → 已有较新的同日报告，不覆盖")
             print("\n=== 流水线完成 ===")
             return existing
-        if public_error and existing and existing.get("predictions"):
-            print("  → 公开来源不可达，保留已有报告，不覆盖")
+        slate_blocked = bool(public_error) or bool(jingcai_scope.get("withhold_non_jingcai"))
+        if slate_blocked and existing and existing.get("predictions"):
+            if public_error:
+                print("  → 公开来源不可达，保留已有报告，不覆盖")
+            else:
+                print("  → 竞彩赛程不可用，保留已有报告，不覆盖")
             print("\n=== 流水线完成 ===")
             return existing
 
@@ -1165,6 +1435,19 @@ def run_pipeline(
                 f"战绩 `{sources.get('form')}` / "
                 f"历史 `{sources.get('history')}`\n\n"
             )
+            scope = report.get("jingcai_scope") or {}
+            if scope.get("enabled"):
+                handle.write("赛程范围: 竞彩足球销售日 businessDate。\n\n")
+                if scope.get("reason") and not (public_error and not predictions):
+                    handle.write(str(scope.get("reason")) + "\n\n")
+                excluded = scope.get("excluded_non_jingcai") or []
+                if excluded:
+                    handle.write(f"未纳入非竞彩场次 {len(excluded)} 条。\n\n")
+                    for row in excluded:
+                        handle.write(
+                            f"- {row.get('match')}: {row.get('reason')} ({row.get('source')})\n"
+                        )
+                    handle.write("\n")
             if sources.get("schedule_fallback"):
                 handle.write(
                     "赛程与胜平负 SP 来自已保存的竞彩快照"
@@ -1198,7 +1481,8 @@ def run_pipeline(
                     f"last={quota.get('requests_last')}\n\n"
                 )
             handle.write(f"共分析 **{len(predictions)}** 场\n\n")
-            if empty_reason and not public_error:
+            scope_reason_written = bool(scope.get("enabled") and scope.get("reason") and not (public_error and not predictions))
+            if empty_reason and not public_error and not scope_reason_written:
                 handle.write(empty_reason)
                 handle.write("\n")
             if skipped_fixtures or (manual_meta.get("rejected") or []):
