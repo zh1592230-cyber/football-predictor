@@ -200,6 +200,47 @@ class JingcaiScopeUnitTests(unittest.TestCase):
         self.assertTrue(restricted["enriched"][0]["odds"])
         self.assertTrue(restricted["enriched"][0]["form"])
 
+    def test_empty_external_totals_keep_the_jingcai_goal_bucket(self) -> None:
+        jingcai_fixtures = {
+            "target_date": DAY,
+            "source": "sporttery.cn",
+            "matches": [_fixture("阿森纳", "切尔西", NEAR, home_id=1, away_id=2)],
+        }
+        jingcai_totals = {"over_avg": None, "under_avg": None, "over_implied": 0.55}
+        jingcai_odds = {
+            "source": "sporttery.cn",
+            "matches": [
+                {
+                    "home_team": "阿森纳",
+                    "away_team": "切尔西",
+                    "commence_time": NEAR,
+                    "implied_probs": {"home": 0.61, "draw": 0.22, "away": 0.17},
+                    "totals": jingcai_totals,
+                    "source": "sporttery.cn",
+                    "sport_key": "jingcai",
+                }
+            ],
+        }
+        external = _odds("Arsenal", "Chelsea", NEAR, (2.5, 3.2, 2.8))
+        external["totals"] = {"over_avg": None, "under_avg": None, "over_implied": None}
+        kept = restrict_daily_fixtures(
+            jingcai_fixtures,
+            jingcai_odds,
+            [_fixture("Arsenal FC", "Chelsea FC", NEAR, home_id=57, away_id=61)],
+            [external],
+        )["odds"]["matches"][0]
+        self.assertEqual(kept["enriched_from"], "the-odds-api")
+        self.assertEqual(kept["totals"], jingcai_totals)
+        priced = _odds("Arsenal", "Chelsea", NEAR, (2.5, 3.2, 2.8))
+        priced["totals"] = {"over_avg": 1.91, "under_avg": 1.91, "over_implied": 0.5}
+        replaced = restrict_daily_fixtures(
+            jingcai_fixtures,
+            jingcai_odds,
+            [],
+            [priced],
+        )["odds"]["matches"][0]
+        self.assertEqual(replaced["totals"]["over_avg"], 1.91)
+
     def test_empty_slate_lists_external_rows_as_excluded(self) -> None:
         scope = empty_jingcai_scope(
             DAY,
@@ -425,6 +466,8 @@ class JingcaiDailyPipelineTests(unittest.TestCase):
         self.assertIn("Coventry City vs Hull City", excluded)
         self.assertIn("Arsenal vs Chelsea", excluded)
         self.assertNotIn("api.football-data.org", self.hosts)
+        saved = json.loads(Path(self._tmp.name, "raw", DAY, "fixtures.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["count"], 0)
         markdown = Path(self._tmp.name, "reports", f"report_{DAY}.md").read_text(encoding="utf-8")
         self.assertIn("Jingcai-only", markdown)
         self.assertIn("fresh Jingcai slate", markdown)
@@ -455,6 +498,59 @@ class JingcaiDailyPipelineTests(unittest.TestCase):
         self.assertTrue(report["jingcai_scope"]["withhold_non_jingcai"])
         names = {row["match"] for row in report["jingcai_scope"]["excluded_non_jingcai"]}
         self.assertIn("Coventry City vs Hull City", names)
+
+    def test_failed_slate_keeps_raw_files_when_the_report_already_has_probabilities(self) -> None:
+        from src.data.public_http import PublicSourceError
+
+        raw = Path(self._tmp.name) / "raw" / DAY
+        reports = Path(self._tmp.name) / "reports"
+        raw.mkdir(parents=True)
+        reports.mkdir(parents=True)
+        fixtures = {
+            "target_date": DAY,
+            "count": 1,
+            "matches": [_fixture("阿森纳", "切尔西", NEAR, home_id=1, away_id=2)],
+        }
+        odds = {
+            "matches": [
+                {
+                    "home_team": "阿森纳",
+                    "away_team": "切尔西",
+                    "implied_probs": {"home": 0.5, "draw": 0.25, "away": 0.25},
+                    "totals": {"over_implied": 0.55},
+                    "source": "sporttery.cn",
+                }
+            ]
+        }
+        (raw / "fixtures.json").write_text(json.dumps(fixtures), encoding="utf-8")
+        (raw / "odds.json").write_text(json.dumps(odds), encoding="utf-8")
+        (reports / f"report_{DAY}.json").write_text(
+            json.dumps(
+                {
+                    "date": DAY,
+                    "predictions": [{"match": "阿森纳 vs 切尔西"}],
+                    "predictions_count": 1,
+                    "marker": "kept-report",
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        def blocked(url, **_kwargs):
+            raise PublicSourceError("HTTP 567")
+
+        report, log = self._run("keys", blocked)
+        self.assertEqual(report.get("marker"), "kept-report")
+        self.assertEqual(report["predictions_count"], 1)
+        self.assertIn("保留已有赛程和赔率", log)
+        self.assertEqual(
+            json.loads((raw / "fixtures.json").read_text(encoding="utf-8"))["count"],
+            1,
+        )
+        self.assertEqual(
+            json.loads((raw / "odds.json").read_text(encoding="utf-8"))["matches"][0]["totals"]["over_implied"],
+            0.55,
+        )
 
     def test_fresh_snapshot_can_enrich_when_the_live_page_is_blocked(self) -> None:
         from src.data.public_http import PublicSourceError

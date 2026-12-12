@@ -681,6 +681,12 @@ def _odds_route(used: str) -> Dict[str, Any]:
     }
 
 
+def _saved_report_has_predictions(target_date: str) -> bool:
+    """True when this date already has a report that scored at least one match."""
+    existing = _read_json(get_data_dir("reports", f"report_{target_date}.json"))
+    return isinstance(existing, dict) and bool(existing.get("predictions"))
+
+
 def _jingcai_odds_label(odds_data: Dict[str, Any], scope: Dict[str, Any]) -> str:
     if scope.get("withhold_non_jingcai"):
         return "not_applied"
@@ -940,6 +946,7 @@ def run_pipeline(
             )
         else:
             fixture_col = FixtureCollector(project_config)
+            preserve_saved_raw = False
             if apply_jingcai_scope:
                 print("  → 每日预测只保留竞彩足球销售日，外部赔率与战绩只对齐已有场次")
                 scoped_fixtures, scoped_odds, jingcai_scope, scoped_meta, scoped_freshness = _scope_keys_to_jingcai(
@@ -953,6 +960,12 @@ def run_pipeline(
                     public_meta = scoped_meta
                 if scoped_freshness:
                     public_freshness = scoped_freshness
+                # A blocked slate keeps the previous report when that report
+                # already has probabilities. Leave its raw files in place so
+                # --offline still replays the same matches.
+                preserve_saved_raw = bool(jingcai_scope.get("withhold_non_jingcai")) and _saved_report_has_predictions(
+                    target_date
+                )
             else:
                 fixtures = fixture_col.collect_today(target_date)
                 if fixtures.get("api_status") in ("error", "unavailable"):
@@ -961,13 +974,16 @@ def run_pipeline(
                         f"status={fixtures.get('api_status')} "
                         f"HTTP {fixtures.get('http_status')}: {fixtures.get('error')}"
                     )
-            fixture_path = fixture_col.save(fixtures, target_date)
-            print(f"  → {fixtures['count']} 场, 已保存 {fixture_path}")
-            odds_path = odds_col.save(odds_data, target_date)
-            print(f"  → {len(odds_data.get('matches', []))} 场赔率, 已保存 {odds_path}")
-            if odds_data.get("matches"):
-                snap_path = odds_col.record_snapshot(odds_data, target_date, tag="prematch")
-                print(f"  → 赔率快照已记录: {snap_path}")
+            if preserve_saved_raw:
+                print("  → 竞彩赛程不可用，保留已有赛程和赔率，供离线重放对照已有报告")
+            else:
+                fixture_path = fixture_col.save(fixtures, target_date)
+                print(f"  → {fixtures['count']} 场, 已保存 {fixture_path}")
+                odds_path = odds_col.save(odds_data, target_date)
+                print(f"  → {len(odds_data.get('matches', []))} 场赔率, 已保存 {odds_path}")
+                if odds_data.get("matches"):
+                    snap_path = odds_col.record_snapshot(odds_data, target_date, tag="prematch")
+                    print(f"  → 赔率快照已记录: {snap_path}")
     elif public_error:
         print(f"  → 公开赔率未采集: {public_error}")
     else:

@@ -159,6 +159,31 @@ def _find_jingcai_odds(odds_rows: list[dict[str, Any]], fixture: dict[str, Any])
     return None
 
 
+def _usable_totals(totals: Any) -> bool:
+    """True when a totals object can move the over/under market.
+
+    The Odds API row always carries a totals object. Empty prices must not
+    replace a Jingcai goal-bucket probability.
+    """
+    if not isinstance(totals, dict):
+        return False
+    over = totals.get("over_avg")
+    under = totals.get("under_avg")
+    if (
+        isinstance(over, (int, float))
+        and not isinstance(over, bool)
+        and isinstance(under, (int, float))
+        and not isinstance(under, bool)
+        and float(over) > 1
+        and float(under) > 1
+    ):
+        return True
+    implied = totals.get("over_implied")
+    if isinstance(implied, bool) or not isinstance(implied, (int, float)):
+        return False
+    return 0.0 < float(implied) < 1.0
+
+
 def _overlay_odds(baseline: dict[str, Any] | None, external: dict[str, Any], fixture: dict[str, Any]) -> dict[str, Any]:
     homes, aways = _fixture_names(fixture)
     merged = dict(baseline or {})
@@ -167,7 +192,7 @@ def _overlay_odds(baseline: dict[str, Any] | None, external: dict[str, Any], fix
     merged["implied_probs"] = external.get("implied_probs") or {}
     if external.get("avg_odds"):
         merged["avg_odds"] = external.get("avg_odds")
-    if external.get("totals"):
+    if _usable_totals(external.get("totals")):
         merged["totals"] = external.get("totals")
     merged["source"] = "the-odds-api"
     if external.get("sport_key"):
