@@ -14,7 +14,7 @@ History matches: 12885. Seasons: 2223, 2324, 2425, 2526, 2627. Download errors: 
 - Paired sample n=10408. De-vigged closing 1X2 is the lowest Brier, log-loss, and RPS (0.577320, 0.969998, 0.195342).
 - Market-off v0.9.8 is worse than market-blended v0.9.8 on 1X2 log-loss in every league. The largest gap is PPL (+0.133805). The smallest is ELC (+0.041969).
 - Validation-selected last-5 goal form changes 1X2 log-loss by -0.018336 on market-off v0.9.8 (Brier -0.012405) and by -0.000991 on market-blended v0.9.8 (Brier -0.000817). The market-blend scoreline log-loss changes by +0.007637. Dixon-Coles log-loss changes by +0.002179.
-- The market-off log-loss change is larger than the market-blend change. Most of that recent-goal signal is already in the closing prices.
+- The absolute market-off log-loss change is larger than the market-blend change. Most of that recent-goal signal is already in the closing prices.
 - The lowest-loss validation-selected form row is v098_market_form. Market-off form log-loss is still above market-blended v0.9.8.
 - On the fixed grid, the lowest market-off 1X2 log-loss is grid:v098_no_odds:0.4:0.5 (1.052899). That point is a sensitivity check, not the selected result.
 - On the fixed grid, the lowest market-blend 1X2 log-loss is grid:v098_market:0.4:0.5 (0.987807). That point is a sensitivity check, not the selected result.

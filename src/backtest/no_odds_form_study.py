@@ -938,18 +938,16 @@ def _findings(report: dict[str, Any]) -> list[str]:
     )
     no_odds_form_loss = _metric(pooled, "v098_no_odds_form", "log_loss")
     market_loss = _metric(pooled, "v098_market", "log_loss")
-    if (
-        no_odds_lift is not None
-        and market_lift is not None
-        and no_odds_lift < -1.0e-12
-        and abs(market_lift) + 1.0e-12 < abs(no_odds_lift) / 3.0
-    ):
-        notes.append(
-            "The market-off log-loss change is larger than the market-blend change. "
-            "Most of that recent-goal signal is already in the closing prices."
-        )
-    elif no_odds_lift is not None and market_lift is not None and market_lift < no_odds_lift - 1.0e-12:
-        notes.append("The market-blend log-loss change is larger than the market-off change.")
+    if no_odds_lift is not None and market_lift is not None:
+        if abs(no_odds_lift - market_lift) <= 1.0e-12:
+            size_sentence = "The market-off and market-blend log-loss changes are about the same size."
+        elif abs(no_odds_lift) > abs(market_lift):
+            size_sentence = "The absolute market-off log-loss change is larger than the market-blend change."
+        else:
+            size_sentence = "The absolute market-blend log-loss change is larger than the market-off change."
+        if no_odds_lift < -1.0e-12 and abs(market_lift) + 1.0e-12 < abs(no_odds_lift) / 3.0:
+            size_sentence += " Most of that recent-goal signal is already in the closing prices."
+        notes.append(size_sentence)
     best_name = report.get("best_form_variant")
     if (
         best_name

@@ -428,6 +428,32 @@ class WalkForwardLeakageTests(unittest.TestCase):
         self.assertIn("worse on 1X2 log-loss in PL", other)
         self.assertIn("better in PPL", other)
 
+    def test_lift_size_uses_absolute_change(self) -> None:
+        def row(log_loss: float) -> dict:
+            return {"n": 10, "brier": 0.5, "log_loss": log_loss, "rps": 0.2}
+
+        # Market-off form is worse by 0.05. Market-blend form is better by 0.001.
+        # The favorable move is smaller, so it must not be called the larger change.
+        text = " ".join(
+            _findings(
+                {
+                    "metrics": {
+                        "pooled": {
+                            "market": row(0.9),
+                            "v098_market": row(1.0),
+                            "v098_market_form": row(0.999),
+                            "v098_no_odds": row(1.0),
+                            "v098_no_odds_form": row(1.05),
+                        },
+                        "by_league": {},
+                    }
+                }
+            )
+        )
+        self.assertIn("absolute market-off log-loss change is larger", text)
+        self.assertNotIn("market-blend log-loss change is larger", text)
+        self.assertNotIn("already in the closing prices", text)
+
 
 class ForwardSampleTests(unittest.TestCase):
     def test_same_day_score_does_not_change_the_forward_forecast(self) -> None:
