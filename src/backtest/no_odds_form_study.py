@@ -939,7 +939,7 @@ def _findings(report: dict[str, Any]) -> list[str]:
     no_odds_form_loss = _metric(pooled, "v098_no_odds_form", "log_loss")
     market_loss = _metric(pooled, "v098_market", "log_loss")
     if no_odds_lift is not None and market_lift is not None:
-        if abs(no_odds_lift - market_lift) <= 1.0e-12:
+        if abs(abs(no_odds_lift) - abs(market_lift)) <= 1.0e-12:
             size_sentence = "The market-off and market-blend log-loss changes are about the same size."
         elif abs(no_odds_lift) > abs(market_lift):
             size_sentence = "The absolute market-off log-loss change is larger than the market-blend change."

@@ -454,6 +454,26 @@ class WalkForwardLeakageTests(unittest.TestCase):
         self.assertNotIn("market-blend log-loss change is larger", text)
         self.assertNotIn("already in the closing prices", text)
 
+        opposite = " ".join(
+            _findings(
+                {
+                    "metrics": {
+                        "pooled": {
+                            "market": row(0.9),
+                            "v098_market": row(1.0),
+                            "v098_market_form": row(0.98),
+                            "v098_no_odds": row(1.0),
+                            "v098_no_odds_form": row(1.02),
+                        },
+                        "by_league": {},
+                    }
+                }
+            )
+        )
+        self.assertIn("about the same size", opposite)
+        self.assertNotIn("absolute market-blend log-loss change is larger", opposite)
+        self.assertNotIn("absolute market-off log-loss change is larger", opposite)
+
 
 class ForwardSampleTests(unittest.TestCase):
     def test_same_day_score_does_not_change_the_forward_forecast(self) -> None:
