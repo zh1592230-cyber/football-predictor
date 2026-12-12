@@ -2,7 +2,7 @@
 
 把核对过的赛程、赔率和伤停放到 `data/manual/<YYYY-MM-DD>/`。流水线不会编造缺了的字段。
 
-`DATA_SOURCE=manual` 只读这一天的文件，不访问网络。`DATA_SOURCE=auto` 先用密钥或竞彩网，再用这里的记录补上还没有胜平负价格的场次。用到的行会复制到 `data/raw/<日期>/manual_used.json`，之后可以用 `python -m src.pipeline --date <日期> --offline` 重放。
+`DATA_SOURCE=manual` 只读这一天的文件，不访问网络，并把它们当作当日竞彩名单。`DATA_SOURCE=auto` 先用密钥或竞彩网。`jingcai_only` 打开时，这里的记录只给已经在竞彩销售日上、还没有胜平负价格的场次补价格，不会加入销售日以外的比赛。用到的行会复制到 `data/raw/<日期>/manual_used.json`，之后可以用 `python -m src.pipeline --date <日期> --offline` 重放。
 
 示例在 `data/manual/example/`，不会被当成某一天的数据。
 

@@ -24,7 +24,7 @@ python -m src.persist commit --push-ref <当前分支> --day <北京时间当天
 
 同一分支同时只保留一次 `daily-jingcai`。后启动的运行会取消仍在进行的上一次。报告、回测、周报和赛果带 `run_started_at`。persist 在推送前会先 rebase，并且不会用较旧的 `run_started_at` 覆盖较新的文件。报告文件名仍是 `report_YYYY-MM-DD`。
 
-第一段在两项密钥都存在时走原来的实时采集。密钥缺失时（定时任务，以及手动 source 为 `auto` 或 `public`）改用公开来源，并成功结束。公开来源不可达时流水线写明来源、不编造数据，退出码为 0。手动 source 为 `keys` 且密钥缺失时，分析步骤失败。第二段在 `FOOTBALL_DATA_API_KEY` 已设置且来源不是 `public` 时访问 football-data.org；否则在 `auto`/`public` 下读取竞彩网赛果。公开赛果不可达时不发 football-data.org 请求，仍把手工赛果写入 `data/results/` 并重算日回测和 ISO 周回测，退出码为 0。第三段把有实质变化的产出提交回当前分支。
+第一段的预测名单是目标北京销售日的竞彩足球（`jingcai_only`，工作流设 `JINGCAI_ONLY=true`）。两项密钥都存在时，The Odds API 与 football-data.org 只给这份名单补赔率和战绩，不把其他联赛场次加进来。竞彩赛程不可达且快照缺失或过期，或该销售日场次为 0 时，预测为 0 场并写明需要新的竞彩赛程或快照，退出码为 0。密钥缺失时（定时任务，以及手动 source 为 `auto` 或 `public`）改用公开来源，并成功结束。公开来源不可达时流水线写明来源、不编造数据，退出码为 0。手动 source 为 `keys` 且密钥缺失时，分析步骤失败。赔率密钥不可用且 source 为 `keys` 时，仍不改走公开来源。第二段在 `FOOTBALL_DATA_API_KEY` 已设置且来源不是 `public` 时访问 football-data.org；否则在 `auto`/`public` 下读取竞彩网赛果。公开赛果不可达时不发 football-data.org 请求，仍把手工赛果写入 `data/results/` 并重算日回测和 ISO 周回测，退出码为 0。第三段把有实质变化的产出提交回当前分支。走步回测不按这条销售日过滤。
 
 手动勾选 offline 时，采集追加 `--offline`，赛果同步追加 `--no-network`。填写日期时，赛果同步改为 `--sync --date <该日>`。
 
@@ -90,9 +90,9 @@ demo 只在 `workflow_dispatch` 的输入里赋值，cron 到不了那个分支�
 
 - **schedule**，且 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 为空：`DATA_SOURCE=public`，读取竞彩网在售赛程/SP 和 football-data.co.uk 历史 CSV。公开页不可达时 exit 0。`results` 仍刷新赛果和回测，并在内容有变化时提交回当前分支。
 - **workflow_dispatch**，勾选 offline：运行 `python -m src.pipeline --offline`。
-- **workflow_dispatch**，source 为 `auto` 或留空，且密钥齐全：`DATA_SOURCE=auto`，使用 v0.9.8。若 The Odds API 鉴权失败、额度用尽或没有可用赔率，同一次运行改用公开来源，报告 `odds_route.fallback=true` 并写明 `reason`。公开来源不可达时 exit 0。
+- **workflow_dispatch**，source 为 `auto` 或留空，且密钥齐全：`DATA_SOURCE=auto`，使用 v0.9.8，预测名单仍是当天竞彩销售日。若 The Odds API 鉴权失败、额度用尽或没有可用赔率，同一次运行改用公开来源，报告 `odds_route.fallback=true` 并写明 `reason`。公开来源不可达时 exit 0。竞彩销售日不可用时预测 0 场，不改去预测其他联赛。
 - **workflow_dispatch**，source 为 `auto`、`public`，或定时任务，且密钥缺失：公开来源。不可达则 exit 0。
-- **workflow_dispatch**，source 为 `keys` 且密钥齐全：`DATA_SOURCE=keys`。赔率不可用时不改走公开来源，分析步骤失败，便于确认密钥。
+- **workflow_dispatch**，source 为 `keys` 且密钥齐全：`DATA_SOURCE=keys`。赔率不可用时不改走公开来源，分析步骤失败，便于确认密钥。赔率可用时，预测名单仍是当天竞彩销售日；销售日不可用则预测 0 场并 exit 0，不使用非竞彩场次。
 - **workflow_dispatch**，source 为 `keys` 且密钥缺失：exit 1，便于手动排查。`results` 仍会跑完并保存有变化的赛果刷新。
 
 密钥路径的默认额度是 `regions=eu`、`markets=h2h,totals`、8 个联赛（含英冠，不含日职）。忙日 16 分，按每天 1 次、30 天约 480，低于免费 500。响应头 `x-requests-remaining` / `x-requests-used` / `x-requests-last` 写在当次 `data/raw/<date>/odds_meta.json` 和报告 `sources.odds_quota`。见 README 的额度一节。
@@ -103,7 +103,7 @@ demo 只在 `workflow_dispatch` 的输入里赋值，cron 到不了那个分支�
 
 GitHub 托管 runner 读取 sporttery.cn 时经常得到 HTTP 567（腾讯 EdgeOne）。`daily-jingcai` 的分析作业仍先请求一次。失败时若 `data/public/jingcai_calculator.json` 的 `fetched_at` 在 TTL 内（默认 36 小时），报告用这份快照并写 `sources.schedule_fallback=committed_snapshot`。没有未过期快照时，分析空跑并 exit 0。定时任务的结果提交名单不包含这份快照。
 
-要更新快照，在能打开竞彩网的机器上运行 `python scripts/refresh_jingcai_snapshot.py --commit --push`。脚本和 `refresh-jingcai-snapshot` 都调用 `write_snapshot`：校验在售 JSON，写入 `fetched_at`（UTC 与北京时间）、`source_url` 和 `sha256`。该工作流在托管 runner 上通常同样收到 HTTP 567，这时不写文件、不提交，退出码为 0。手工赛程和赔率放在 `data/manual/<日期>/`，说明见 `data/manual/README.md`。`DATA_SOURCE=manual` 只读这些文件；`auto` 只在更高优先级来源没有胜平负价格时才补上。
+要更新快照，在能打开竞彩网的机器上运行 `python scripts/refresh_jingcai_snapshot.py --commit --push`。脚本和 `refresh-jingcai-snapshot` 都调用 `write_snapshot`：校验在售 JSON，写入 `fetched_at`（UTC 与北京时间）、`source_url` 和 `sha256`。该工作流在托管 runner 上通常同样收到 HTTP 567，这时不写文件、不提交，退出码为 0。手工赛程和赔率放在 `data/manual/<日期>/`，说明见 `data/manual/README.md`。`DATA_SOURCE=manual` 只读这些文件，作为当日名单。`auto` 在竞彩销售日限制下，只给已经在名单上的场次补还没有的胜平负价格。
 
 客户端使用浏览器 User-Agent，超时 12 秒。只有超时和 HTTP 429/500/502/503/504 会再试一次，间隔 0.8 秒。HTTP 403/567 这类拒绝立即停止，避免对着拦截页反复请求。同日赛程、赔率、赛果缓存在 `data/cache/public/`，CSV 默认缓存 12 小时。联赛文件之间间隔 0.5 秒。这些缓存不进入 git。已提交快照在 `data/public/`。
 

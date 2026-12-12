@@ -342,12 +342,13 @@ class ManualAndReportTests(unittest.TestCase):
             report = run_pipeline(day)
         names = {item["match"] for item in report["predictions"]}
         self.assertIn("美国 vs 澳大利亚", names)
-        self.assertIn("Ipswich vs Hull", names)
+        self.assertNotIn("Ipswich vs Hull", names)
         by_name = {item["match"]: item for item in report["predictions"]}
         self.assertEqual(by_name["美国 vs 澳大利亚"]["odds_source"], "sporttery.cn")
         self.assertTrue(by_name["美国 vs 澳大利亚"]["provenance"]["jingcai_odds"])
-        self.assertFalse(by_name["Ipswich vs Hull"]["provenance"]["jingcai_odds"])
-        self.assertGreaterEqual(report["manual_import"]["added_fixtures"], 1)
+        self.assertEqual(report["manual_import"]["added_fixtures"], 0)
+        self.assertTrue(report["jingcai_only"])
+        self.assertEqual(report["jingcai_scope"]["fixture_scope"], "jingcai")
 
     def test_override_without_provenance_is_rejected(self) -> None:
         day = "2026-12-10"

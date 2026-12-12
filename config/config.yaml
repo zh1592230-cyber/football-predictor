@@ -62,8 +62,14 @@ leagues:
     - CL      # 欧冠等（按需）
 
 # 流水线。max_fixtures 为空表示不限制场次。
+# jingcai_only: 每日预测只覆盖目标北京销售日 businessDate 的竞彩足球场次。
+# 密钥存在时，The Odds API 与 football-data.org 只给这些场次补赔率和战绩
+# （队名别名 + 开球时间窗口），不会把销售日以外的联赛场次加进预测。
+# DATA_SOURCE=manual 仍只读 data/manual/<日期>/。--offline 仍重放已保存的原始文件。
+# 环境变量 JINGCAI_ONLY 可覆盖这里。定时工作流设为 true。
 pipeline:
   max_fixtures: null
+  jingcai_only: true
 
 # 数据采集开关
 collectors:
