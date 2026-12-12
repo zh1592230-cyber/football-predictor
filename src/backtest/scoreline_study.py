@@ -25,7 +25,7 @@ from src.data.public_history import load_historical_matches
 from src.data.public_http import PublicSourceError
 from src.data.results_collector import find_result, is_final, load_results
 from src.fit_dc import default_seasons
-from src.model.dixon_coles import match_rates_for_clubs
+from src.model.dixon_coles import match_rates_for_clubs, score_rho_for_fixture
 from src.predict import load_settings, predict
 from src.utils import save_json
 
@@ -77,6 +77,8 @@ def build_experiment_settings(
     notes = [
         "Opt-in research settings. Production remains v0.9.8 until this file is selected with FOOTBALL_MODEL_SETTINGS or model.settings_file.",
         f"Walk-forward selection chose {name} by scoreline log-loss among variants whose 1X2 Brier, log-loss, and RPS were not worse than v0.9.8.",
+        "When keep_stacked_1x2 is true, the score matrix is reconciled to the v0.9.8 1X2. Iterative proportional fitting keeps the market-calibrated total-goals distribution when both margins can be hit. Otherwise the three result blocks are rescaled so the 1X2 is exact.",
+        "dc_params_file is loaded for the daily score matrix even while stacked draw corrections stay on. Both clubs in one league use that rho. A cross-league match uses the mean of the two domestic rhos, or the one club that resolves. fallback_rho is only for a club pair that is not in the file. Attack rates are not mixed across leagues.",
         "correct_score_blend_weight is 0. Jingcai 比分 prices can be blended when a future snapshot contains them. They are not in the historical walk-forward.",
         "These are research probabilities. They are not a recommendation.",
     ]
@@ -134,7 +136,8 @@ def build_experiment_settings(
         settings["league_draw_boost"] = {}
     settings["summary"] = (
         "Opt-in scoreline experiment. The reported score matrix does not stack the v0.9.8 draw corrections "
-        "when score_matrix_without_draw_inflation is true. 1X2 keeps those corrections only when keep_stacked_1x2 is true."
+        "when score_matrix_without_draw_inflation is true. When keep_stacked_1x2 is true the matrix is "
+        "reconciled to that 1X2, keeping the market-calibrated total-goals shape when both margins fit."
     )
     settings["notes"] = notes
     return settings
@@ -164,11 +167,21 @@ def _replay(
         kwargs["elo_home"] = elo["home"]
         kwargs["elo_away"] = elo["away"]
     source = str(settings.get("score_matrix_source") or "")
+    home, _, away = str(item.get("match") or "").partition(" vs ")
     looked = None
     if params and source:
-        home, _, away = str(item.get("match") or "").partition(" vs ")
         looked = match_rates_for_clubs(params, context, [home], [away])
     score_rates = looked if source == "dixon_coles" and looked is not None else None
+    resolved_rho = None
+    resolved_source = None
+    if source:
+        resolved_rho, resolved_source = score_rho_for_fixture(
+            params,
+            context,
+            [home],
+            [away],
+            settings.get("fallback_rho", settings.get("base_rho")),
+        )
     if str(settings.get("selected_variant") or "") == "blend" and looked is not None and isinstance(params, dict):
         home_name, _, away_name = str(item.get("match") or "").partition(" vs ")
         weight = 0.5
@@ -189,10 +202,11 @@ def _replay(
         )
     score_rho = None
     if source == "dixon_coles" and looked is None:
-        score_rho = settings.get("fallback_rho", settings.get("base_rho"))
+        score_rho = resolved_rho
     elif source == "market_lambda_dc_rho":
-        score_rho = looked[2] if looked is not None else settings.get("fallback_rho", settings.get("base_rho"))
-    return predict(
+        score_rho = resolved_rho
+    dc_applied = bool(score_rates is not None or (resolved_source not in {None, "fallback"}))
+    result = predict(
         float(lam.get("home")),
         float(lam.get("away")),
         context=context,
@@ -204,8 +218,12 @@ def _replay(
         score_rho=score_rho,
         market_correct_scores=item.get("correct_score"),
         return_intermediate=True,
+        dc_params_applied=dc_applied,
         **kwargs,
     )
+    if resolved_source:
+        result["score_rho_source"] = resolved_source
+    return result
 
 
 def _goals(actual: dict[str, Any]) -> tuple[int, int] | None:
@@ -389,11 +407,13 @@ def score_forward_samples(
             "Stored reports do not keep the Jingcai total-goals price. "
             "Forward over/under prices are the football-data.co.uk closing 2.5 line joined on club names "
             "when the dates are within two days. "
-            "Dixon-Coles rates, when both clubs sit in one league block, come from "
-            "configs/dc_params_2026-12-07.json, whose samples end between 2026-11-29 and 2026-12-03. "
-            "Those rates are not a pure holdout for matches on or before that end date. "
+            "Dixon-Coles rho comes from configs/dc_params_2026-12-07.json, whose samples end between "
+            "2026-11-29 and 2026-12-03. Those rates are not a pure holdout for matches on or before that end date. "
             "The walk-forward table is the selection sample. "
-            "Matches whose clubs do not share a fitted league are scored from the stored lambda instead."
+            "A match whose clubs share one league block uses that block's rho. "
+            "A cross-league match uses the mean of the two domestic rhos, or the one club that resolves. "
+            "fallback_rho is used only when neither club is in the file. "
+            "Attack rates are not mixed across leagues, so the score matrix otherwise keeps the stored lambda."
         ),
         "lambda_scales_applied": scales,
     }
@@ -478,6 +498,88 @@ def _fmt_stage_table(diagnosis: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _metric_cell(row: dict[str, Any] | None, key: str) -> str:
+    value = None if not isinstance(row, dict) else row.get(key)
+    if value is None:
+        return "—"
+    if isinstance(value, float):
+        return f"{value:.6f}"
+    return str(value)
+
+
+def _revision_lines(payload: dict[str, Any]) -> list[str]:
+    """Method note and the pre-reconciliation comparison, when that file is present."""
+    lines = [
+        "## One distribution",
+        "",
+        "Hybrid variants keep the v0.9.8 1X2 as the target and move the score matrix onto that marginal. "
+        "The adjustment is iterative proportional fitting: each score is scaled by a factor for its result "
+        "and a factor for its total goals. That is the smallest change, in Kullback-Leibler divergence, "
+        "that hits both margins. The market-calibrated total-goals shape, including over/under 2.5, stays "
+        "put when the target draw fits inside the even-total bins. Extra draw probability is taken from "
+        "the home and away cells that share a total with a draw, so 0-0, which is the entire 0-goal bin, "
+        "does not move. Scaling the three result blocks instead would keep the conditional scoreline given "
+        "the result and would put the extra draw mass on 0-0 and 1-1, pulling over 2.5 off the market total. "
+        "When the draw target cannot fit, the last step matches the 1X2 exactly and lets the total-goals shape move.",
+        "",
+        "Per-league rho is loaded whenever the settings name a Dixon-Coles file, including when stacked draw "
+        "corrections stay on. Both clubs in one league use that league's rho. A cross-league fixture uses the "
+        "mean of the two clubs' domestic rhos. A club fit in more than one league uses the block with the "
+        "latest sample end. One resolved club uses that rho. `fallback_rho` remains only when neither club "
+        "is in the file. Attack and defence rates are not averaged across leagues.",
+        "",
+    ]
+    previous_path = REPORT_DIR / "scoreline_2026-12-09.json"
+    if not previous_path.is_file():
+        return lines
+    try:
+        previous = json.loads(previous_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return lines
+    if not isinstance(previous, dict):
+        return lines
+    lines.extend(
+        [
+            "## Before and after",
+            "",
+            "Before is the 2026-12-09 study, when a hybrid score matrix was not fit to the reported 1X2. "
+            "After is this run. These are research scores, not a recommendation. "
+            "The earlier walk-forward scored 10395 rows through 2026-12-07. "
+            "This run reads the current football-data.co.uk files and scores through 2026-12-09, "
+            "so v0.9.8 and the naive baseline move with the extra rows. "
+            "The hybrid scoreline change on top of that sample shift is the reconciliation.",
+            "",
+            "| Sample | Stage | Variant | n | top3 | scoreline log-loss | mean predicted goals | 1X2 Brier | 1X2 log-loss | 1X2 RPS |",
+            "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    samples = (
+        ("Walk-forward", (previous.get("walk_forward") or {}), payload.get("walk_forward") or {}),
+        ("Forward", ((previous.get("forward") or {}).get("metrics") or {}), (payload.get("forward") or {}).get("metrics") or {}),
+    )
+    labels = {"naive": "Naive historical top scores", "v098": "v0.9.8", "hybrid_clean_cal": "hybrid_clean_cal"}
+    for sample, before, after in samples:
+        for stage, table in (("before", before), ("after", after)):
+            for name, label in labels.items():
+                row = table.get(name) if isinstance(table, dict) else None
+                lines.append(
+                    "| {sample} | {stage} | {label} | {n} | {top3} | {ll} | {goals} | {brier} | {log_loss} | {rps} |".format(
+                        sample=sample,
+                        stage=stage,
+                        label=label,
+                        n=_metric_cell(row, "n"),
+                        top3=_metric_cell(row, "top3"),
+                        ll=_metric_cell(row, "scoreline_log_loss"),
+                        goals=_metric_cell(row, "mean_predicted_goals"),
+                        brier=_metric_cell(row, "brier"),
+                        log_loss=_metric_cell(row, "log_loss"),
+                        rps=_metric_cell(row, "rps"),
+                    )
+                )
+    lines.append("")
+    return lines
+
+
 def write_study(payload: dict[str, Any]) -> tuple[str, str]:
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     day = str(payload.get("generated_at") or "")[:10] or date.today().isoformat()
@@ -495,9 +597,10 @@ def write_study(payload: dict[str, Any]) -> tuple[str, str]:
         f"Selected opt-in variant: `{chosen}`.",
         f"Settings file: `{payload.get('settings_file')}`.",
         "",
-        "## Why the total-goals blend does not move lambda",
-        "",
     ]
+    lines.extend(_revision_lines(payload))
+    lines.append("## Why the total-goals blend does not move lambda")
+    lines.append("")
     for sentence in payload["diagnosis"]["mechanism"]:
         lines.append(f"- {sentence}")
     lines.append("")

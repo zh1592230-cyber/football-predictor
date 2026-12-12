@@ -40,7 +40,7 @@ from src.data.odds_collector import OddsCollector, OddsSourceError
 from src.data.public_http import PublicSourceError
 from src.data.sentiment_collector import SentimentCollector
 from src.data.source_select import configured_data_source, resolve_pipeline_source
-from src.model.dixon_coles import match_rates, match_rates_for_clubs
+from src.model.dixon_coles import match_rates, match_rates_for_clubs, score_rho_for_fixture
 from src.notify.pusher import ReportPusher
 from src.predict import load_settings, predict
 from src.runtime_config import (
@@ -651,8 +651,15 @@ def run_pipeline(
     warn_if_code_older_than_config(project_config)
     settings = load_settings()
     print(f"模型版本: {settings.get('version')} | 代码版本: {RELEASE_VERSION}")
-    stacked_draw = bool(settings.get("use_stacked_draw_corrections", True))
-    dc_params, dc_params_file = (None, None) if stacked_draw else _load_dc_params(settings)
+    # v0.9.8 names no dc_params_file, so this stays empty and its probabilities
+    # do not change. A file is loaded even when stacked draw corrections stay
+    # on: v0.11.0-exp uses those corrections for the 1X2 target and still asks
+    # for a per-league rho on the score matrix.
+    relative_dc = settings.get("dc_params_file")
+    if isinstance(relative_dc, str) and relative_dc.strip():
+        dc_params, dc_params_file = _load_dc_params(settings)
+    else:
+        dc_params, dc_params_file = None, None
     if dc_params_file:
         print(f"DC参数: {dc_params_file}")
     pipeline_source = "offline" if offline else resolve_pipeline_source(project_config)
@@ -915,26 +922,28 @@ def run_pipeline(
         score_source = str(settings.get("score_matrix_source") or "")
         score_rates = None
         score_rho = None
+        score_rho_source = None
         if score_source in {"dixon_coles", "market_lambda_dc_rho"}:
-            looked = match_rates_for_clubs(
+            home_names = [home_name, home_short]
+            away_names = [away_name, away_short]
+            looked = match_rates_for_clubs(dc_params, context, home_names, away_names)
+            fitted_rho, score_rho_source = score_rho_for_fixture(
                 dc_params,
                 context,
-                [home_name, home_short],
-                [away_name, away_short],
+                home_names,
+                away_names,
+                settings.get("fallback_rho", settings.get("base_rho")),
             )
             if score_source == "dixon_coles" and looked is not None:
+                # Full Dixon-Coles rates only when both clubs share a league.
+                # Attack parameters from two leagues are not on one scale.
                 score_rates = looked
-            elif score_source == "dixon_coles":
-                # Clubs that do not share a fitted league keep the market lambdas.
-                score_rho = settings.get("fallback_rho", settings.get("base_rho"))
-            elif score_source == "market_lambda_dc_rho":
-                if looked is not None:
-                    score_rho = looked[2]
-                else:
-                    score_rho = settings.get("fallback_rho", settings.get("base_rho"))
+            else:
+                score_rho = fitted_rho
+            dc_applied = looked is not None or score_rho_source != "fallback"
             # The 1X2 lambdas stay on the market estimate. Fitted rates, when
             # both clubs share a league, feed only the score matrix.
-            lam_h, lam_a, match_settings, dc_applied = lam_h, lam_a, dict(settings), looked is not None
+            lam_h, lam_a, match_settings = lam_h, lam_a, dict(settings)
         else:
             lam_h, lam_a, match_settings, dc_applied = blend_with_dc(
                 lam_h,
@@ -1028,6 +1037,10 @@ def run_pipeline(
             "lambda_adjustment": lambda_note,
             "prediction": pred,
         }
+        if score_rho_source:
+            used_rho = score_rates[2] if score_rates is not None else score_rho
+            item["score_rho"] = None if used_rho is None else round(float(used_rho), 6)
+            item["score_rho_source"] = score_rho_source
         predictions.append(item)
         outcomes = pred["outcomes"]
         print(
@@ -1238,6 +1251,10 @@ def run_pipeline(
                     f"- **近期状态**: 主 {item['form']['home']} / 客 {item['form']['away']}{form_label}\n"
                 )
                 handle.write(f"- **λ**: {item['lambda']['home']} / {item['lambda']['away']}\n")
+                if item.get("score_rho_source"):
+                    handle.write(
+                        f"- **Dixon-Coles ρ**: {item.get('score_rho')} ({item.get('score_rho_source')})\n"
+                    )
                 elo = item.get("elo") or {}
                 if elo.get("blend") == "applied":
                     handle.write(f"- **Elo**: {elo.get('home')} / {elo.get('away')}\n")

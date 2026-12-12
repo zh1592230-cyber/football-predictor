@@ -34,9 +34,9 @@ python -m src.backtest.walkforward
 
 ## v0.11.0-exp 比分矩阵试验
 
-`configs/MODEL_settings_v0.11.0-exp.json` 仍是可选项，默认报告继续用 v0.9.8。它保留 v0.9.8 的 1X2 修正，比分矩阵不再叠那些平局放大，并在有大小球价格时把 λ 乘到去水后的大 2.5 上。ρ 来自 `configs/dc_params_2026-12-07.json` 里两队同属的联赛；对不上时用文件中各位 ρ 的中位数。竞彩比分 SP 的混合权重是 0，历史走步里没有这项价格。
+`configs/MODEL_settings_v0.11.0-exp.json` 仍是可选项，默认报告继续用 v0.9.8。比分矩阵用市场 λ，在有大小球价格时乘到去水后的大 2.5，ρ 来自 `configs/dc_params_2026-12-07.json`。报告里的 1X2 和这张比分矩阵是同一个分布：矩阵用迭代比例拟合对齐到 v0.9.8 的胜平负，并尽量保住已经校准过的总进球形状。两队在同一个已拟合联赛里时用该联赛的 ρ；跨联赛场次用两队各自国内联赛 ρ 的平均，只有一队能对上时用那一队的 ρ，都对不上才用文件里各位 ρ 的中位数。攻击和防守参数不跨联赛混用。竞彩比分 SP 的混合权重是 0，历史走步里没有这项价格。
 
-选择依据是八个联赛走步样本上的比分对数损失，同时要求 1X2 的 Brier、对数损失和 RPS 不差于 v0.9.8。数字在 `data/reports/scoreline_2026-12-09.md`。34 场已结算前向样本还没有复现这项比分收益，所以不要把这份文件改成默认。
+选择依据是八个联赛走步样本上的比分对数损失，同时要求 1X2 的 Brier、对数损失和 RPS 不差于 v0.9.8。修订后的数字在 `data/reports/scoreline_2026-12-10.md`。修订前、矩阵和 1X2 还不一致时的表留在 `data/reports/scoreline_2026-12-09.md`。对齐之后，同一条规则会把 `hybrid_dc_cal` 排在 `hybrid_clean_cal` 前面一点，1X2 仍然与 v0.9.8 相同。设置文件仍是 `hybrid_clean_cal`。34 场已结算前向样本里，这两个混合矩阵的比分对数损失都没有好过 v0.9.8 回放，所以不要把这份文件改成默认。
 
 ```bash
 FOOTBALL_MODEL_SETTINGS=configs/MODEL_settings_v0.11.0-exp.json python -m src.pipeline

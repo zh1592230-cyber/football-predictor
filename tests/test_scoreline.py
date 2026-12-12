@@ -3,31 +3,40 @@
 from __future__ import annotations
 
 import json
+import os
 import random
+import tempfile
 from datetime import date, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 import unittest
 
 from src.backtest.scoreline import (
     ScorelineBatch,
     empirical_forecast,
+    matrix_from_labels,
     select_configuration,
     top_score_keys,
 )
-from src.backtest.scoreline_study import _closing_row, _top_parts
+from src.backtest.scoreline_study import _closing_row, _replay, _top_parts
 from src.backtest.walkforward import walk_forward
 from src.data.public_sporttery import CALCULATOR_URL, map_calculator
+from src.model.dixon_coles import rho_for_fixture, score_rho_for_fixture
+from src.pipeline import run_pipeline
 from src.predict import (
     blend_matrix_with_correct_score,
     calibrate_lambdas_to_over,
     devig_correct_score,
     load_settings,
     matrix_over_probability,
+    outcomes_from_matrix,
     parse_correct_score_prices,
     predict,
+    reconcile_matrix_to_outcomes,
     score_matrix,
 )
+from src.runtime_config import FOOTBALL_DATA_KEY_ENV, ODDS_API_KEY_ENV
 from src.runtime_config import PRODUCTION_SETTINGS_PATH, RELEASE_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,7 +90,7 @@ class ScoreMatrixExperimentTests(unittest.TestCase):
         untouched = calibrate_lambdas_to_over(1.1, 0.9, 0.0, 0.75, weight=0.0)
         self.assertEqual(untouched, (1.1, 0.9))
 
-    def test_clean_matrix_drops_draw_mass_and_can_keep_the_1x2(self) -> None:
+    def test_clean_matrix_keeps_the_1x2_and_the_total_goals_shape(self) -> None:
         kwargs = dict(
             context="欧冠",
             market_probs={"home": 0.3538, "draw": 0.2437, "away": 0.4025},
@@ -94,13 +103,22 @@ class ScoreMatrixExperimentTests(unittest.TestCase):
         settings["score_matrix_without_draw_inflation"] = True
         settings["keep_stacked_1x2"] = True
         alternative = predict(1.504, 1.274, settings_override=settings, return_intermediate=True, **kwargs)
-        self.assertEqual(alternative["outcomes"], baseline["outcomes"])
-
-        def _cell(result: dict, label: str) -> float:
-            return float(result["intermediate"]["matrix"][label])
-
-        self.assertLess(_cell(alternative, "1-1"), _cell(baseline, "1-1"))
-        self.assertLess(_cell(alternative, "0-0"), _cell(baseline, "0-0"))
+        clean_settings = dict(settings)
+        clean_settings["keep_stacked_1x2"] = False
+        clean = predict(1.504, 1.274, settings_override=clean_settings, return_intermediate=True, **kwargs)
+        for outcome in ("home", "draw", "away"):
+            self.assertAlmostEqual(alternative["outcomes"][outcome], baseline["outcomes"][outcome], places=4)
+        marginal = outcomes_from_matrix(matrix_from_labels(alternative["intermediate"]["matrix"]))
+        for outcome in ("home", "draw", "away"):
+            self.assertAlmostEqual(alternative["outcomes"][outcome], round(marginal[outcome], 4))
+        self.assertTrue(alternative["intermediate"]["matrix_reconciled"])
+        self.assertTrue(alternative["intermediate"]["totals_shape_preserved"])
+        self.assertAlmostEqual(alternative["totals"]["over_2_5"], clean["totals"]["over_2_5"], delta=0.002)
+        self.assertAlmostEqual(
+            alternative["intermediate"]["matrix"]["0-0"],
+            clean["intermediate"]["matrix"]["0-0"],
+            delta=0.002,
+        )
 
     def test_correct_score_blend_is_off_unless_asked(self) -> None:
         matrix = score_matrix(1.4, 1.1, 0.0)
@@ -255,6 +273,206 @@ class ForwardJoinTests(unittest.TestCase):
                 history,
             )
         )
+
+
+class MatrixConsistencyTests(unittest.TestCase):
+    def test_reconcile_hits_1x2_and_keeps_total_goals(self) -> None:
+        matrix = score_matrix(2.2, 0.4, -0.04)
+        target = {"home": 0.66, "draw": 0.21, "away": 0.13}
+        reconciled, preserved = reconcile_matrix_to_outcomes(matrix, target)
+        self.assertTrue(preserved)
+        marginal = outcomes_from_matrix(reconciled)
+        for outcome, probability in target.items():
+            self.assertAlmostEqual(marginal[outcome], probability, places=6)
+        before = {goals: 0.0 for goals in range(0, 17)}
+        after = {goals: 0.0 for goals in range(0, 17)}
+        for (home_goals, away_goals), probability in matrix.items():
+            before[home_goals + away_goals] += probability
+        for (home_goals, away_goals), probability in reconciled.items():
+            after[home_goals + away_goals] += probability
+        for goals in before:
+            self.assertAlmostEqual(before[goals], after[goals], places=6)
+        self.assertAlmostEqual(reconciled[(0, 0)], matrix[(0, 0)], places=6)
+
+    def test_v011_report_replay_is_one_distribution(self) -> None:
+        report = json.loads((ROOT / "data" / "reports" / "report_2026-12-10.json").read_text(encoding="utf-8"))
+        settings = load_settings(str(ROOT / "configs" / "MODEL_settings_v0.11.0-exp.json"))
+        baseline = load_settings(str(ROOT / "configs" / "MODEL_settings_v0.9.8.json"))
+        params = json.loads((ROOT / "configs" / "dc_params_2026-12-07.json").read_text(encoding="utf-8"))
+        self.assertTrue(settings["keep_stacked_1x2"])
+        self.assertEqual(len(report["predictions"]), 7)
+        fallback = float(settings["fallback_rho"])
+        for item in report["predictions"]:
+            result = _replay(item, settings, params)
+            stored = _replay(item, baseline, None)
+            matrix = matrix_from_labels(result["intermediate"]["matrix"])
+            marginal = outcomes_from_matrix(matrix)
+            for outcome in ("home", "draw", "away"):
+                self.assertEqual(result["outcomes"][outcome], round(marginal[outcome], 4))
+                self.assertEqual(result["outcomes"][outcome], stored["outcomes"][outcome])
+            self.assertTrue(result["intermediate"]["totals_shape_preserved"])
+            self.assertNotEqual(result.get("score_rho_source"), "fallback")
+            self.assertAlmostEqual(result["intermediate"]["rho"], round(float(result["intermediate"]["rho"]), 4))
+            self.assertNotAlmostEqual(result["intermediate"]["rho"], round(fallback, 4), places=4)
+            top_label, top_probability = result["top_scores"][0]
+            home_goals, away_goals = (int(part) for part in top_label.split("-"))
+            self.assertAlmostEqual(matrix[(home_goals, away_goals)], top_probability, places=4)
+            over = sum(probability for (home, away), probability in matrix.items() if home + away >= 3)
+            self.assertAlmostEqual(result["totals"]["over_2_5"], round(over, 4))
+
+    def test_v098_replay_matches_the_stored_report(self) -> None:
+        report = json.loads((ROOT / "data" / "reports" / "report_2026-12-10.json").read_text(encoding="utf-8"))
+        settings = load_settings()
+        self.assertEqual(settings["version"], "0.9.8")
+        self.assertIsNone(report["dc_params_file"])
+        for item in report["predictions"]:
+            result = _replay(item, settings, None)
+            stored = item["prediction"]
+            self.assertEqual(result["outcomes"], stored["outcomes"])
+            self.assertEqual(result["totals"], stored["totals"])
+            self.assertEqual(result["version"], "0.9.8")
+            self.assertFalse(result["dc_params_applied"])
+            self.assertEqual(
+                [[label, probability] for label, probability in result["top_scores"]],
+                stored["top_scores"],
+            )
+
+
+class PerLeagueRhoTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.params = json.loads((ROOT / "configs" / "dc_params_2026-12-07.json").read_text(encoding="utf-8"))
+
+    def test_cross_league_rho_uses_each_clubs_domestic_league(self) -> None:
+        rho, source = rho_for_fixture(self.params, "欧罗巴", ["马赛", "Marseille"], ["塞尔塔", "Celta"])
+        self.assertEqual(source, "mean_domestic:FL1+PD")
+        self.assertAlmostEqual(rho, (self.params["leagues"]["FL1"]["rho"] + self.params["leagues"]["PD"]["rho"]) / 2.0)
+        single, single_source = rho_for_fixture(self.params, "欧罗巴", ["阿尔克马"], ["格风暴"])
+        self.assertEqual(single_source, "single_club:DED")
+        self.assertAlmostEqual(single, self.params["leagues"]["DED"]["rho"])
+        shared, shared_source = rho_for_fixture(self.params, "PL", ["Arsenal"], ["Liverpool"])
+        self.assertEqual(shared_source, "shared_league:PL")
+        self.assertAlmostEqual(shared, self.params["leagues"]["PL"]["rho"])
+        mixed, mixed_source = score_rho_for_fixture(self.params, "欧罗巴", ["AC米兰"], ["桑德兰"], -0.040104)
+        self.assertEqual(mixed_source, "mean_domestic:SA+PL")
+        self.assertAlmostEqual(mixed, (self.params["leagues"]["SA"]["rho"] + self.params["leagues"]["PL"]["rho"]) / 2.0)
+        missing, missing_source = score_rho_for_fixture(self.params, "欧罗巴", ["格风暴"], ["贝西克塔"], -0.040104)
+        self.assertEqual(missing_source, "fallback")
+        self.assertAlmostEqual(missing, -0.040104)
+
+    def test_daily_pipeline_applies_the_requested_rho(self) -> None:
+        exp = str(ROOT / "configs" / "MODEL_settings_v0.11.0-exp.json")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            raw = root / "raw" / "2026-12-10"
+            raw.mkdir(parents=True)
+            fixtures = {
+                "target_date": "2026-12-10",
+                "count": 2,
+                "matches": [
+                    {
+                        "id": 1,
+                        "utcDate": "2026-12-10T20:00:00Z",
+                        "status": "TIMED",
+                        "competition": {"id": 2021, "name": "Premier League", "code": "PL"},
+                        "homeTeam": {"id": 57, "name": "Arsenal", "shortName": "Arsenal"},
+                        "awayTeam": {"id": 64, "name": "Liverpool", "shortName": "Liverpool"},
+                    },
+                    {
+                        "id": 2,
+                        "utcDate": "2026-12-10T17:45:00Z",
+                        "status": "TIMED",
+                        "competition": {"id": 2146, "name": "欧罗巴", "code": "欧罗巴"},
+                        "homeTeam": {"id": 516, "name": "马赛", "shortName": "马赛"},
+                        "awayTeam": {"id": 558, "name": "塞尔塔", "shortName": "塞尔塔"},
+                    },
+                ],
+            }
+            odds = {
+                "matches": [
+                    {
+                        "home_team": "Arsenal",
+                        "away_team": "Liverpool",
+                        "implied_probs": {"home": 0.46, "draw": 0.27, "away": 0.27},
+                        "totals": {"over_implied": 0.55},
+                    },
+                    {
+                        "home_team": "马赛",
+                        "away_team": "塞尔塔",
+                        "implied_probs": {"home": 0.45, "draw": 0.27, "away": 0.28},
+                        "totals": {"over_implied": 0.52},
+                    },
+                ]
+            }
+            (raw / "fixtures.json").write_text(json.dumps(fixtures), encoding="utf-8")
+            (raw / "odds.json").write_text(json.dumps(odds), encoding="utf-8")
+            saved = {
+                "FOOTBALL_DATA_ROOT": os.environ.get("FOOTBALL_DATA_ROOT"),
+                "FOOTBALL_MODEL_SETTINGS": os.environ.get("FOOTBALL_MODEL_SETTINGS"),
+                ODDS_API_KEY_ENV: os.environ.get(ODDS_API_KEY_ENV),
+                FOOTBALL_DATA_KEY_ENV: os.environ.get(FOOTBALL_DATA_KEY_ENV),
+            }
+            os.environ["FOOTBALL_DATA_ROOT"] = str(root)
+            os.environ["FOOTBALL_MODEL_SETTINGS"] = exp
+            os.environ.pop(ODDS_API_KEY_ENV, None)
+            os.environ.pop(FOOTBALL_DATA_KEY_ENV, None)
+            try:
+                with patch("urllib.request.urlopen") as urlopen:
+                    report = run_pipeline("2026-12-10", save_report=False, offline=True)
+                    urlopen.assert_not_called()
+                    os.environ.pop("FOOTBALL_MODEL_SETTINGS", None)
+                    baseline = run_pipeline("2026-12-10", save_report=False, offline=True)
+                    urlopen.assert_not_called()
+            finally:
+                for name, value in saved.items():
+                    if value is None:
+                        os.environ.pop(name, None)
+                    else:
+                        os.environ[name] = value
+        self.assertEqual(report["model_version"], "0.11.0-exp")
+        self.assertEqual(report["dc_params_file"], "configs/dc_params_2026-12-07.json")
+        self.assertTrue(report["dc_params_applied"])
+        by_match = {item["match"]: item for item in report["predictions"]}
+        premier = by_match["Arsenal vs Liverpool"]
+        europe = by_match["马赛 vs 塞尔塔"]
+        self.assertEqual(premier["score_rho_source"], "shared_league:PL")
+        self.assertAlmostEqual(premier["score_rho"], self.params["leagues"]["PL"]["rho"])
+        self.assertTrue(premier["prediction"]["dc_params_applied"])
+        self.assertEqual(europe["score_rho_source"], "mean_domestic:FL1+PD")
+        self.assertAlmostEqual(
+            europe["score_rho"],
+            (self.params["leagues"]["FL1"]["rho"] + self.params["leagues"]["PD"]["rho"]) / 2.0,
+        )
+        self.assertTrue(europe["prediction"]["dc_params_applied"])
+        for item in report["predictions"]:
+            self.assertAlmostEqual(sum(item["prediction"]["outcomes"].values()), 1.0, places=3)
+        fallback_settings = load_settings(exp)
+        fallback_only = predict(
+            europe["lambda"]["home"],
+            europe["lambda"]["away"],
+            context="欧罗巴",
+            market_probs=europe["market_probs"],
+            market_totals=europe["market_totals"],
+            settings_override=fallback_settings,
+            score_rho=fallback_settings["fallback_rho"],
+        )
+        self.assertNotEqual(europe["prediction"]["top_scores"], fallback_only["top_scores"])
+        self.assertIsNone(baseline["dc_params_file"])
+        self.assertFalse(baseline["dc_params_applied"])
+        self.assertEqual(baseline["model_version"], "0.9.8")
+        base_match = {item["match"]: item for item in baseline["predictions"]}
+        self.assertNotIn("score_rho", base_match["Arsenal vs Liverpool"])
+        # The reported 1X2 stays the v0.9.8 marginal. The score list changes
+        # because the matrix uses the fitted rho and the market total.
+        for match in ("Arsenal vs Liverpool", "马赛 vs 塞尔塔"):
+            self.assertEqual(
+                base_match[match]["prediction"]["outcomes"],
+                by_match[match]["prediction"]["outcomes"],
+            )
+            self.assertNotEqual(
+                base_match[match]["prediction"]["top_scores"],
+                by_match[match]["prediction"]["top_scores"],
+            )
 
 
 if __name__ == "__main__":

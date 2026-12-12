@@ -128,23 +128,143 @@ def league_draw_multiplier(context: str, settings: Dict) -> float:
         return 1.0
 
 
+def _result_side(home_goals: int, away_goals: int) -> str:
+    if home_goals > away_goals:
+        return "home"
+    if home_goals == away_goals:
+        return "draw"
+    return "away"
+
+
+def _normalized_outcomes(outcomes: Dict) -> Dict[str, float]:
+    target: Dict[str, float] = {}
+    for key in ("home", "draw", "away"):
+        try:
+            value = float(outcomes.get(key) or 0.0)
+        except (TypeError, ValueError):
+            value = 0.0
+        if not math.isfinite(value) or value < 0.0:
+            value = 0.0
+        target[key] = value
+    total = sum(target.values())
+    if total <= 0.0:
+        return {"home": 0.0, "draw": 1.0, "away": 0.0}
+    return {key: value / total for key, value in target.items()}
+
+
+def _goal_totals(matrix: Dict) -> Dict[int, float]:
+    totals: Dict[int, float] = {}
+    for (home_goals, away_goals), probability in matrix.items():
+        goals = int(home_goals) + int(away_goals)
+        totals[goals] = totals.get(goals, 0.0) + float(probability)
+    return totals
+
+
 def align_matrix_to_outcomes(matrix: Dict, outcomes: Dict) -> Dict:
     """Rescale home, draw, and away cells so the marginal matches ``outcomes``."""
     current = outcomes_from_matrix(matrix)
+    target = _normalized_outcomes(outcomes)
     aligned: Dict[Tuple[int, int], float] = {}
     for (home_goals, away_goals), probability in matrix.items():
-        if home_goals > away_goals:
-            key = "home"
-        elif home_goals == away_goals:
-            key = "draw"
-        else:
-            key = "away"
+        key = _result_side(home_goals, away_goals)
         base = current.get(key) or 0.0
-        target = float(outcomes.get(key) or 0.0)
-        scale = target / base if base > 1e-15 else 0.0
+        scale = target[key] / base if base > 1e-15 else 0.0
         aligned[(home_goals, away_goals)] = max(0.0, probability * scale)
     total = sum(aligned.values()) or 1.0
     return {cell: value / total for cell, value in aligned.items()}
+
+
+def reconcile_matrix_to_outcomes(
+    matrix: Dict,
+    outcomes: Dict,
+    *,
+    iterations: int = 80,
+    tolerance: float = 1e-10,
+) -> Tuple[Dict, bool]:
+    """Match a 1X2 marginal and keep the total-goals shape when that is feasible.
+
+    Iterative proportional fitting multiplies each cell by one factor for its
+    result and one factor for its total goals. That is the minimum-KL change
+    that hits both margins, so a market-calibrated total-goals distribution
+    stays put while the reported 1X2 becomes the matrix marginal.
+
+    Extra draw probability is taken from the home and away cells that share a
+    total with a draw. The 0-0 cell is the whole of the 0-goal bin, so it does
+    not move to make room for draws. When the target draw cannot fit inside
+    the even-total bins, both margins cannot be hit. The last step then
+    rescales the three result blocks, the 1X2 matches exactly, and the
+    total-goals shape moves only as far as that exact match requires.
+
+    Returns the reconciled matrix and whether the total-goals distribution was
+    kept. False means the 1X2 was enforced by result-block scaling.
+    """
+    target = _normalized_outcomes(outcomes)
+    work: Dict[Tuple[int, int], float] = {}
+    for (home_goals, away_goals), probability in matrix.items():
+        try:
+            value = float(probability)
+        except (TypeError, ValueError):
+            value = 0.0
+        if not math.isfinite(value) or value < 0.0:
+            value = 0.0
+        work[(int(home_goals), int(away_goals))] = value
+    total = math.fsum(work.values())
+    if total <= 0.0:
+        return align_matrix_to_outcomes(matrix, target), False
+    work = {cell: probability / total for cell, probability in work.items()}
+    target_totals = _goal_totals(work)
+
+    def _outcome_error(table: Dict) -> float:
+        current = outcomes_from_matrix(table)
+        return max(abs(current[key] - target[key]) for key in ("home", "draw", "away"))
+
+    def _total_error(table: Dict) -> float:
+        current = _goal_totals(table)
+        keys = set(current) | set(target_totals)
+        if not keys:
+            return 0.0
+        return max(abs(current.get(key, 0.0) - target_totals.get(key, 0.0)) for key in keys)
+
+    def _unit(table: Dict) -> Dict[Tuple[int, int], float]:
+        scale = math.fsum(table.values()) or 1.0
+        return {cell: probability / scale for cell, probability in table.items()}
+
+    if _outcome_error(work) <= tolerance and _total_error(work) <= tolerance:
+        return work, True
+
+    for _ in range(max(1, iterations)):
+        current = outcomes_from_matrix(work)
+        scaled: Dict[Tuple[int, int], float] = {}
+        for cell, probability in work.items():
+            side = _result_side(cell[0], cell[1])
+            base = current[side]
+            factor = target[side] / base if base > 1e-15 else 0.0
+            scaled[cell] = probability * factor
+        current_totals = _goal_totals(scaled)
+        impossible = False
+        refit: Dict[Tuple[int, int], float] = {}
+        for cell, probability in scaled.items():
+            goals = cell[0] + cell[1]
+            base = current_totals.get(goals, 0.0)
+            goal = target_totals.get(goals, 0.0)
+            if goal > 1e-15 and base <= 1e-15:
+                impossible = True
+                factor = 0.0
+            elif base <= 1e-15:
+                factor = 1.0
+            else:
+                factor = goal / base
+            refit[cell] = probability * factor
+        work = refit
+        if impossible:
+            break
+        if _outcome_error(work) <= tolerance and _total_error(work) <= tolerance:
+            return _unit(work), True
+
+    work = _unit(work)
+    if _outcome_error(work) <= 1e-8:
+        return work, _total_error(work) <= 1e-6
+    return align_matrix_to_outcomes(work, target), False
 
 
 _SCORE_EXPERIMENT_KEYS = (
@@ -549,8 +669,11 @@ def predict(
       over/under 2.5 price. It does not run unless that flag is true.
     - ``lambda_scale`` multiplies both rates. 1.0 is a no-op.
     - ``score_matrix_without_draw_inflation`` builds the reported score matrix
-      from the Dixon-Coles tau only. ``keep_stacked_1x2`` can still report the
-      v0.9.8 1X2 marginal from a separate call.
+      from the Dixon-Coles tau only. ``keep_stacked_1x2`` still takes the
+      v0.9.8 1X2 as the target, then reconciles the score matrix to that
+      marginal so the reported 1X2, top scores, and over/under are one
+      distribution. The reconciliation keeps the matrix's total-goals shape
+      when both margins can be hit together.
     - ``correct_score_blend_weight`` mixes a de-vigged 比分 book into the
       score matrix. Weight 0 leaves the matrix alone.
     """
@@ -592,6 +715,7 @@ def predict(
         cs_weight = 0.0
     cs_weight = min(1.0, max(0.0, cs_weight))
     keep_stacked = bool(settings.get("keep_stacked_1x2", False))
+    totals_preserved: Optional[bool] = None
     # Flags off: the block below is the historical v0.9.8 / v0.10.0 pipeline.
     rate_adjustment = calibrate or abs(lambda_scale - 1.0) > 1e-12
     if not clean_matrix and rate_adjustment and score_rates is None and score_rho is None:
@@ -625,6 +749,7 @@ def predict(
             is_deep_favorite=is_deep_favorite,
             settings_override=_settings_without_score_experiments(settings),
             dc_params_applied=dc_params_applied,
+            return_intermediate=True,
         )
 
     if clean_matrix or score_rates is not None or score_rho is not None:
@@ -652,8 +777,16 @@ def predict(
         if cs_weight > 0.0:
             matrix = blend_matrix_with_correct_score(matrix, market_correct_scores, cs_weight)
         if stacked_result is not None:
-            # Already rounded by the stacked call. Rounding again keeps those digits.
-            outcomes = {key: float(stacked_result["outcomes"][key]) for key in ("home", "draw", "away")}
+            # Fit to the unrounded stacked marginal. Rounding that marginal is
+            # what v0.9.8 reports, so the rounded 1X2 stays on those digits.
+            target_matrix: Dict[Tuple[int, int], float] = {}
+            for label, probability in stacked_result["intermediate"]["matrix"].items():
+                home_goals, away_goals = str(label).split("-", 1)
+                target_matrix[(int(home_goals), int(away_goals))] = float(probability)
+            matrix, totals_preserved = reconcile_matrix_to_outcomes(
+                matrix, outcomes_from_matrix(target_matrix)
+            )
+            outcomes = outcomes_from_matrix(matrix)
             elo_applied = stacked_result.get("elo_blend") == "applied"
         else:
             outcomes = outcomes_from_matrix(matrix)
@@ -730,6 +863,9 @@ def predict(
             "matrix_sum_check": round(sum(matrix.values()), 4),
             "matrix": {f"{home_goals}-{away_goals}": probability for (home_goals, away_goals), probability in matrix.items()},
         }
+        if totals_preserved is not None:
+            result["intermediate"]["matrix_reconciled"] = True
+            result["intermediate"]["totals_shape_preserved"] = bool(totals_preserved)
 
     return result
 
