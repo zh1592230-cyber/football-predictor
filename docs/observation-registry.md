@@ -13,6 +13,7 @@ BASELINE-001 治理期观察记录。冻结期内只记录、不改模型 v0.9.8
 | OBS-004 | 2026-12-28 | 输出规范 | 报告 JSON 无 decision / risk_level 字段，与冻结规范 Prediction Layer 未对齐 | 全部报告 | open | 调模型（决策层） |
 | OBS-005 | 2026-12-28 | 模型 | 报告头显示 DC 参数未使用，Dixon-Coles 低比分修正未生效 | 全部预测 | open | 调模型 |
 | OBS-006 | 2026-12-28 | 数据 | 仅有让球胜平负 SP 的场次记为 no_odds，不输出概率（处理正确，属覆盖缺口） | 波尔图 vs 葡国民 | monitoring | 补数据（单独验证后） |
+| OBS-007 | 2026-12-28 | 工程/测试 | 数据-only 提交 2baf9d2 触发 CI tests 失败；本机复现确认 test_public_form_changes_lambda_and_missing_had_is_not_scored 与 test_sales_day_keeps_each_match_on_one_date 依赖 data/public/jingcai_calculator.json 快照中的历史场次（断言 0 != 10），快照更新后失败 | CI 信号可信度；每次数据提交后 CI 呈红色 | open | 闭环（测试改用固定 fixture，冻结期只记录） |
 
 ## 记录规则
 
