@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LLLLD",
+    "recent": [
+      {
+        "date": "2026-11-01",
+        "home": "Maritimo",
+        "away": "Santa Clara",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-27",
+        "home": "Maritimo",
+        "away": "Nacional",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-04",
+        "home": "Sp Lisbon",
+        "away": "Maritimo",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Maritimo",
+        "away": "Rio Ave",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Estrela",
+        "away": "Maritimo",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WDWLW",
+    "recent": [
+      {
+        "date": "2026-11-08",
+        "home": "Rio Ave",
+        "away": "Sp Braga",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-30",
+        "home": "Casa Pia",
+        "away": "Sp Braga",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Sp Braga",
+        "away": "Arouca",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-14",
+        "home": "Benfica",
+        "away": "Sp Braga",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-22",
+        "home": "Sp Braga",
+        "away": "Academico Viseu",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-28T05:47:43.802217+00:00"
+}

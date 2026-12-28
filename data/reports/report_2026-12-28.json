@@ -1,19 +1,19 @@
 {
   "date": "2026-12-28",
-  "generated_at": "2026-12-28T04:47:27.889750+00:00",
-  "run_started_at": "2026-12-28T04:47:26+00:00",
+  "generated_at": "2026-12-28T05:47:43.934108+00:00",
+  "run_started_at": "2026-12-28T05:47:43.874172+00:00",
   "model_version": "0.9.8",
   "dc_params_file": null,
   "dc_params_applied": false,
   "pipeline_version": "0.9.8",
-  "git_commit": "7e6284b",
+  "git_commit": "832a9a6",
   "versions": {
     "source": "src.runtime_config.RELEASE_VERSION",
     "code": "0.9.8",
     "config": "0.9.8",
     "model": "0.9.8",
     "pipeline": "0.9.8",
-    "git_commit": "7e6284b",
+    "git_commit": "832a9a6",
     "aligned_with_config": true
   },
   "offline": false,
@@ -21,11 +21,11 @@
   "jingcai_scope": {
     "enabled": true,
     "fixture_scope": "jingcai",
-    "status": "unavailable",
-    "reason": "Daily run is Jingcai-only and needs a fresh Jingcai slate or snapshot. sporttery.cn 不可达，且本地竞彩快照缺失或已过期。这一次不预测 football-data.org 或 The Odds API 里的非竞彩场次。",
+    "status": "ok",
+    "reason": null,
     "excluded_non_jingcai": [],
     "enriched": [],
-    "withhold_non_jingcai": true
+    "withhold_non_jingcai": false
   },
   "data_source": "public",
   "odds_route": {
@@ -37,34 +37,408 @@
   "sources": {
     "schedule": "sporttery.cn",
     "odds": "sporttery.cn",
-    "form": "missing",
-    "history": "missing",
-    "history_matches": 0,
-    "freshness": null,
-    "dixon_coles_rho_estimate": null,
+    "form": "football-data.co.uk",
+    "history": "football-data.co.uk",
+    "history_matches": 3166,
+    "freshness": "fresh",
+    "dixon_coles_rho_estimate": -0.02,
     "dixon_coles_rho_applied": false,
-    "live_fetch": "blocked",
-    "live_error": "HTTP 567; no in-TTL jingcai snapshot",
+    "live_fetch": "ok",
     "fixture_scope": "jingcai",
     "jingcai_only": true
   },
   "manual_import": {
     "applied": false,
-    "mode": null,
+    "mode": "auto",
     "added_fixtures": 0,
     "added_odds": 0,
     "rejected": [],
     "files": []
   },
-  "status": "skipped_public_unavailable",
-  "fixtures_count": 0,
+  "status": "completed",
+  "fixtures_count": 4,
   "max_fixtures": null,
-  "predictions_count": 0,
-  "skipped_count": 0,
-  "skipped_fixtures": [],
-  "insufficient_data": [],
-  "predictions": [],
+  "predictions_count": 3,
+  "skipped_count": 1,
+  "skipped_fixtures": [
+    {
+      "match": "波尔图 vs 葡国民",
+      "competition": "PPL",
+      "utcDate": "2026-12-28T20:45:00Z",
+      "reason": "no_odds",
+      "odds_type": "jingcai_hhad",
+      "odds_label": "竞彩让球胜平负 SP，不代入胜平负"
+    }
+  ],
+  "insufficient_data": [
+    {
+      "match": "波尔图 vs 葡国民",
+      "competition": "PPL",
+      "utcDate": "2026-12-28T20:45:00Z",
+      "reason": "no_odds",
+      "odds_type": "jingcai_hhad",
+      "odds_label": "竞彩让球胜平负 SP，不代入胜平负"
+    }
+  ],
+  "predictions": [
+    {
+      "match": "悉尼FC vs 麦克阿瑟",
+      "competition": "澳超",
+      "utcDate": "2026-12-28T08:00:00Z",
+      "lambda": {
+        "home": 1.889,
+        "away": 0.733
+      },
+      "market_probs": {
+        "home": 0.5523,
+        "draw": 0.2361,
+        "away": 0.2116
+      },
+      "form": {
+        "home": "",
+        "away": "",
+        "source": "football-data.co.uk"
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": [],
+        "source": "placeholder_v0.9.7",
+        "captured_at": null,
+        "rejected_override": null
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "elo": {
+        "home": null,
+        "away": null,
+        "source": "missing",
+        "blend": "skipped",
+        "reason": "missing_elo"
+      },
+      "avg_odds": {
+        "home": 1.59,
+        "draw": 3.72,
+        "away": 4.15
+      },
+      "market_totals": {
+        "over_2.5": 0.6345
+      },
+      "odds_source": "sporttery.cn",
+      "provenance": {
+        "fixture_source": "sporttery.cn",
+        "fixture_captured_at": null,
+        "odds_source": "sporttery.cn",
+        "odds_captured_at": null,
+        "odds_type": "jingcai_had",
+        "odds_label": "竞彩胜平负 SP",
+        "jingcai_odds": true,
+        "bookmaker": "1 bookmakers"
+      },
+      "data_coverage": {
+        "odds_present": true,
+        "form_present": false,
+        "history_present": false
+      },
+      "lambda_adjustment": null,
+      "prediction": {
+        "outcomes": {
+          "home": 0.5738,
+          "draw": 0.2816,
+          "away": 0.1447
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1336
+          ],
+          [
+            "1-0",
+            0.11
+          ],
+          [
+            "2-0",
+            0.1097
+          ],
+          [
+            "2-1",
+            0.0985
+          ],
+          [
+            "0-0",
+            0.0963
+          ],
+          [
+            "3-0",
+            0.0794
+          ]
+        ],
+        "totals": {
+          "over_2_5": 0.4848,
+          "under_2_5": 0.5152
+        },
+        "context": "澳超",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 1.889,
+          "away": 0.733
+        },
+        "elo_blend": "skipped",
+        "dc_params_file": null,
+        "dc_params_applied": false
+      }
+    },
+    {
+      "match": "马里迪莫 vs 布拉加",
+      "competition": "PPL",
+      "utcDate": "2026-12-28T18:00:00Z",
+      "lambda": {
+        "home": 0.799,
+        "away": 1.817
+      },
+      "market_probs": {
+        "home": 0.1775,
+        "draw": 0.2407,
+        "away": 0.5818
+      },
+      "form": {
+        "home": "LLLLD",
+        "away": "WDWLW",
+        "source": "football-data.co.uk"
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": [],
+        "source": "placeholder_v0.9.7",
+        "captured_at": null,
+        "rejected_override": null
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "elo": {
+        "home": 1435.894,
+        "away": 1518.415,
+        "source": "football-data.co.uk",
+        "blend": "applied",
+        "reason": null
+      },
+      "avg_odds": {
+        "home": 4.95,
+        "draw": 3.65,
+        "away": 1.51
+      },
+      "market_totals": {
+        "over_2.5": 0.5513
+      },
+      "odds_source": "sporttery.cn",
+      "provenance": {
+        "fixture_source": "sporttery.cn",
+        "fixture_captured_at": null,
+        "odds_source": "sporttery.cn",
+        "odds_captured_at": null,
+        "odds_type": "jingcai_had",
+        "odds_label": "竞彩胜平负 SP",
+        "jingcai_odds": true,
+        "bookmaker": "1 bookmakers"
+      },
+      "data_coverage": {
+        "odds_present": true,
+        "form_present": true,
+        "history_present": true
+      },
+      "lambda_adjustment": null,
+      "prediction": {
+        "outcomes": {
+          "home": 0.1737,
+          "draw": 0.2981,
+          "away": 0.5283
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1444
+          ],
+          [
+            "0-1",
+            0.1076
+          ],
+          [
+            "0-2",
+            0.104
+          ],
+          [
+            "0-0",
+            0.0999
+          ],
+          [
+            "1-2",
+            0.0935
+          ],
+          [
+            "0-3",
+            0.0668
+          ]
+        ],
+        "totals": {
+          "over_2_5": 0.4636,
+          "under_2_5": 0.5364
+        },
+        "context": "PPL",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 0.799,
+          "away": 1.817
+        },
+        "elo_blend": "applied",
+        "dc_params_file": null,
+        "dc_params_applied": false
+      }
+    },
+    {
+      "match": "吉维森特 vs 阿罗卡",
+      "competition": "PPL",
+      "utcDate": "2026-12-28T18:45:00Z",
+      "lambda": {
+        "home": 1.737,
+        "away": 0.815
+      },
+      "market_probs": {
+        "home": 0.462,
+        "draw": 0.2975,
+        "away": 0.2405
+      },
+      "form": {
+        "home": "",
+        "away": "LDLDD",
+        "source": "football-data.co.uk"
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": [],
+        "source": "placeholder_v0.9.7",
+        "captured_at": null,
+        "rejected_override": null
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "elo": {
+        "home": null,
+        "away": 1512.57,
+        "source": "missing",
+        "blend": "skipped",
+        "reason": "missing_elo"
+      },
+      "avg_odds": {
+        "home": 1.9,
+        "draw": 2.95,
+        "away": 3.65
+      },
+      "market_totals": {
+        "over_2.5": 0.4687
+      },
+      "odds_source": "sporttery.cn",
+      "provenance": {
+        "fixture_source": "sporttery.cn",
+        "fixture_captured_at": null,
+        "odds_source": "sporttery.cn",
+        "odds_captured_at": null,
+        "odds_type": "jingcai_had",
+        "odds_label": "竞彩胜平负 SP",
+        "jingcai_odds": true,
+        "bookmaker": "1 bookmakers"
+      },
+      "data_coverage": {
+        "odds_present": true,
+        "form_present": true,
+        "history_present": false
+      },
+      "lambda_adjustment": null,
+      "prediction": {
+        "outcomes": {
+          "home": 0.5013,
+          "draw": 0.3286,
+          "away": 0.1701
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1607
+          ],
+          [
+            "0-0",
+            0.1137
+          ],
+          [
+            "1-0",
+            0.1127
+          ],
+          [
+            "2-0",
+            0.1043
+          ],
+          [
+            "2-1",
+            0.0887
+          ],
+          [
+            "3-0",
+            0.0591
+          ]
+        ],
+        "totals": {
+          "over_2_5": 0.4255,
+          "under_2_5": 0.5745
+        },
+        "context": "PPL",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 1.737,
+          "away": 0.815
+        },
+        "elo_blend": "skipped",
+        "dc_params_file": null,
+        "dc_params_applied": false
+      }
+    }
+  ],
   "uncalibrated_until_forward_samples": 200,
-  "empty_reason": "Daily run is Jingcai-only and needs a fresh Jingcai slate or snapshot. 公开来源未读到，且没有未过期的竞彩快照，本份报告没有新的概率。不预测非竞彩联赛场次。\n\n云主机（包括 GitHub Actions）访问 sporttery.cn 时，经常得到 HTTP 567，读不到在售计算器。仓库里如果没有 36 小时内的 data/public/jingcai_calculator.json，公开来源这边就没有场次。\n\n请在能打开竞彩网的电脑上（例如中国大陆的本机）执行：\n\n```bash\npython scripts/refresh_jingcai_snapshot.py --commit --push\n```\n\nWindows 可以用 `py scripts/refresh_jingcai_snapshot.py --commit --push`。脚本只用 Python 标准库。写完后重新运行 `python -m src.pipeline`。\n",
-  "public_error": "HTTP 567; no in-TTL jingcai snapshot"
+  "empty_reason": null
 }

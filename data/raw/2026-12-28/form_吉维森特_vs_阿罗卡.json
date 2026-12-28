@@ -1,0 +1,54 @@
+{
+  "home": {
+    "form_string": "",
+    "recent": []
+  },
+  "away": {
+    "form_string": "LDLDD",
+    "recent": [
+      {
+        "date": "2026-11-06",
+        "home": "Famalicao",
+        "away": "Arouca",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Arouca",
+        "away": "Rio Ave",
+        "score": "0-0",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Sp Braga",
+        "away": "Arouca",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-11",
+        "home": "Academico Viseu",
+        "away": "Arouca",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Arouca",
+        "away": "Casa Pia",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-28T05:47:43.867270+00:00"
+}

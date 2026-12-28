@@ -1,0 +1,116 @@
+{
+  "target_date": "2026-12-28",
+  "collected_at": "2026-12-28T05:46:21.786631+00:00",
+  "count": 4,
+  "source": "sporttery.cn",
+  "matches": [
+    {
+      "id": 2043704,
+      "utcDate": "2026-12-28T08:00:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 2,
+        "name": "澳大利亚超级联赛",
+        "code": "澳超"
+      },
+      "homeTeam": {
+        "id": 753,
+        "name": "悉尼FC",
+        "shortName": "悉尼FC",
+        "tla": "SYD"
+      },
+      "awayTeam": {
+        "id": 1025286,
+        "name": "麦克阿瑟FC",
+        "shortName": "麦克阿瑟",
+        "tla": "MCF"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    },
+    {
+      "id": 2043705,
+      "utcDate": "2026-12-28T18:00:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 55,
+        "name": "葡萄牙超级联赛",
+        "code": "PPL"
+      },
+      "homeTeam": {
+        "id": 873,
+        "name": "马里迪莫",
+        "shortName": "马里迪莫",
+        "tla": "MAI"
+      },
+      "awayTeam": {
+        "id": 269,
+        "name": "布拉加",
+        "shortName": "布拉加",
+        "tla": "BRG"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    },
+    {
+      "id": 2043706,
+      "utcDate": "2026-12-28T18:45:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 55,
+        "name": "葡萄牙超级联赛",
+        "code": "PPL"
+      },
+      "homeTeam": {
+        "id": 393,
+        "name": "吉维森特",
+        "shortName": "吉维森特",
+        "tla": "GIV"
+      },
+      "awayTeam": {
+        "id": 1498,
+        "name": "阿罗卡",
+        "shortName": "阿罗卡",
+        "tla": "AOU"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    },
+    {
+      "id": 2043707,
+      "utcDate": "2026-12-28T20:45:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 55,
+        "name": "葡萄牙超级联赛",
+        "code": "PPL"
+      },
+      "homeTeam": {
+        "id": 937,
+        "name": "波尔图",
+        "shortName": "波尔图",
+        "tla": "POT"
+      },
+      "awayTeam": {
+        "id": 875,
+        "name": "葡萄牙国民",
+        "shortName": "葡国民",
+        "tla": "NAI"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    }
+  ]
+}

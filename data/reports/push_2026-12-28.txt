@@ -1,19 +1,19 @@
 竞彩赛前概率 2026-12-28
-模型: 0.9.8 | 流水线: 0.9.8 | git: 7e6284b
-共 0 场概率
+模型: 0.9.8 | 流水线: 0.9.8 | git: 832a9a6
+共 3 场概率
 概率尚未校准，大约 200 场向前样本之前只供回看。
 
-Daily run is Jingcai-only and needs a fresh Jingcai slate or snapshot. 公开来源未读到，且没有未过期的竞彩快照，本份报告没有新的概率。不预测非竞彩联赛场次。
+• 悉尼FC vs 麦克阿瑟 (澳超) 主57% 平28% 客14%
+  数据: 赔率有 战绩无 历史无
+  赔率类型: 竞彩胜平负 SP
+• 马里迪莫 vs 布拉加 (PPL) 主17% 平30% 客53%
+  数据: 赔率有 战绩有 历史有
+  赔率类型: 竞彩胜平负 SP
+• 吉维森特 vs 阿罗卡 (PPL) 主50% 平33% 客17%
+  数据: 赔率有 战绩有 历史无
+  赔率类型: 竞彩胜平负 SP
 
-云主机（包括 GitHub Actions）访问 sporttery.cn 时，经常得到 HTTP 567，读不到在售计算器。仓库里如果没有 36 小时内的 data/public/jingcai_calculator.json，公开来源这边就没有场次。
+数据不足，不输出概率:
+• 波尔图 vs 葡国民: no_odds
 
-请在能打开竞彩网的电脑上（例如中国大陆的本机）执行：
-
-```bash
-python scripts/refresh_jingcai_snapshot.py --commit --push
-```
-
-Windows 可以用 `py scripts/refresh_jingcai_snapshot.py --commit --push`。脚本只用 Python 标准库。写完后重新运行 `python -m src.pipeline`。
-
-
-生成于 2026-12-28T04:47:27.889750+00:00
+生成于 2026-12-28T05:47:43.934108+00:00
