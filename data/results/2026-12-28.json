@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-28",
+  "updated_at": "2026-12-29T04:45:17.622335+00:00",
+  "run_started_at": "2026-12-29T04:45:17.622137+00:00",
+  "matches": [
+    {
+      "match_id": "2043705",
+      "match": "马里迪莫 vs 布拉加",
+      "home": "马里迪莫",
+      "away": "布拉加",
+      "home_goals": 0,
+      "away_goals": 2,
+      "score": "0-2",
+      "winner": "AWAY_TEAM",
+      "status": "FINISHED",
+      "competition": "PPL",
+      "kickoff": "2026-12-28T18:00:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/P1.csv"
+    },
+    {
+      "match_id": "manual-20261228-sydney-macarthur",
+      "match": "悉尼FC vs 麦克阿瑟",
+      "home": "悉尼FC",
+      "away": "麦克阿瑟",
+      "home_goals": 1,
+      "away_goals": 1,
+      "score": "1-1",
+      "winner": "DRAW",
+      "status": "FINISHED",
+      "competition": "澳超",
+      "kickoff": "2026-12-28T08:00:00Z",
+      "source": "manual-verified-public-result",
+      "source_url": ""
+    },
+    {
+      "match_id": "manual-20261228-gilvicente-arouca",
+      "match": "吉维森特 vs 阿罗卡",
+      "home": "吉维森特",
+      "away": "阿罗卡",
+      "home_goals": 1,
+      "away_goals": 1,
+      "score": "1-1",
+      "winner": "DRAW",
+      "status": "FINISHED",
+      "competition": "PPL",
+      "kickoff": "2026-12-28T18:45:00Z",
+      "source": "manual-verified-public-result",
+      "source_url": ""
+    }
+  ]
+}

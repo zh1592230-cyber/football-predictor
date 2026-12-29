@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-28",
+  "status": "completed",
+  "model_version": "0.9.8",
+  "dc_params_file": null,
+  "total_predictions": 3,
+  "evaluated": 3,
+  "hit_1x2": 1,
+  "hit_score_top1": 2,
+  "hit_score_top3": 3,
+  "hit_rate": 0.333,
+  "model_scores": {
+    "count": 3,
+    "brier": 0.646277,
+    "log_loss": 1.006158,
+    "rps": 0.147178
+  },
+  "market_scores": {
+    "count": 3,
+    "brier": 0.654143,
+    "log_loss": 1.065804,
+    "rps": 0.13791
+  },
+  "results_file": "data/results/2026-12-28.json",
+  "final_results": 3,
+  "evaluations": [
+    {
+      "match": "悉尼FC vs 麦克阿瑟",
+      "predicted_best": "home",
+      "predicted_prob": 0.5738,
+      "actual_score": "1-1",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top1": true,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 0.866254,
+      "log_loss": 1.267368,
+      "rps": 0.175057,
+      "market_brier": 0.933421,
+      "market_log_loss": 1.443621,
+      "market_rps": 0.174917,
+      "market_probabilities": {
+        "home": 0.552318,
+        "draw": 0.236071,
+        "away": 0.211611
+      }
+    },
+    {
+      "match": "马里迪莫 vs 布拉加",
+      "predicted_best": "away",
+      "predicted_prob": 0.5283,
+      "actual_score": "0-2",
+      "actual_side": "away",
+      "hit_1x2": true,
+      "hit_score_top1": false,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.8",
+      "brier": 0.341562,
+      "log_loss": 0.638191,
+      "rps": 0.126358,
+      "market_brier": 0.264312,
+      "market_log_loss": 0.541597,
+      "market_rps": 0.103188,
+      "market_probabilities": {
+        "home": 0.177484,
+        "draw": 0.240698,
+        "away": 0.581818
+      }
+    },
+    {
+      "match": "吉维森特 vs 阿罗卡",
+      "predicted_best": "home",
+      "predicted_prob": 0.5013,
+      "actual_score": "1-1",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top1": true,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 0.731014,
+      "log_loss": 1.112914,
+      "rps": 0.140118,
+      "market_brier": 0.764697,
+      "market_log_loss": 1.212194,
+      "market_rps": 0.135626,
+      "market_probabilities": {
+        "home": 0.461976,
+        "draw": 0.297544,
+        "away": 0.240481
+      }
+    }
+  ],
+  "generated_at": "2026-12-29T04:45:17.631554+00:00",
+  "run_started_at": "2026-12-29T04:45:17.631584+00:00"
+}
