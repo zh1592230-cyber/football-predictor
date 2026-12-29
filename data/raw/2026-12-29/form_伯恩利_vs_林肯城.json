@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "DDLDL",
+    "recent": [
+      {
+        "date": "2026-12-06",
+        "home": "Burnley",
+        "away": "Preston",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-09",
+        "home": "Southampton",
+        "away": "Burnley",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Sheffield United",
+        "away": "Burnley",
+        "score": "3-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Burnley",
+        "away": "Stoke",
+        "score": "3-3",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Bolton",
+        "away": "Burnley",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "LWDDD",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Cardiff",
+        "away": "Lincoln",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-09",
+        "home": "Lincoln",
+        "away": "Stoke",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Lincoln",
+        "away": "Norwich",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Derby",
+        "away": "Lincoln",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Lincoln",
+        "away": "West Brom",
+        "score": "0-0",
+        "result": "D",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-29T05:11:57.191622+00:00"
+}

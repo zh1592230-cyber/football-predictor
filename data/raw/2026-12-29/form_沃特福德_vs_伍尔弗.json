@@ -1,0 +1,54 @@
+{
+  "home": {
+    "form_string": "LDLWD",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Watford",
+        "away": "Millwall",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-08",
+        "home": "Birmingham",
+        "away": "Watford",
+        "score": "3-3",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "QPR",
+        "away": "Watford",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Watford",
+        "away": "Bolton",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Portsmouth",
+        "away": "Watford",
+        "score": "4-4",
+        "result": "D",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "",
+    "recent": []
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-29T05:11:57.721630+00:00"
+}

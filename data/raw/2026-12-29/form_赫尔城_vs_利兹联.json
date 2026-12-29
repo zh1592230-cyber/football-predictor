@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "DWWLD",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Hull",
+        "away": "Nott'm Forest",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Bournemouth",
+        "away": "Hull",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-14",
+        "home": "Hull",
+        "away": "Tottenham",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Man City",
+        "away": "Hull",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Hull",
+        "away": "Liverpool",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      }
+    ]
+  },
+  "away": {
+    "form_string": "LWDWL",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Man City",
+        "away": "Leeds",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Leeds",
+        "away": "Ipswich",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Liverpool",
+        "away": "Leeds",
+        "score": "0-0",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Leeds",
+        "away": "Fulham",
+        "score": "3-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Aston Villa",
+        "away": "Leeds",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-29T05:11:57.124252+00:00"
+}

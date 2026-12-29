@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LDLLL",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Aston Villa",
+        "away": "Everton",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Everton",
+        "away": "Fulham",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Brighton",
+        "away": "Everton",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Nott'm Forest",
+        "away": "Everton",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Everton",
+        "away": "Sunderland",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WDDWW",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Man City",
+        "away": "Leeds",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Brentford",
+        "away": "Man City",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Man City",
+        "away": "Chelsea",
+        "score": "3-3",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Man City",
+        "away": "Hull",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Newcastle",
+        "away": "Man City",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-29T05:11:57.872855+00:00"
+}

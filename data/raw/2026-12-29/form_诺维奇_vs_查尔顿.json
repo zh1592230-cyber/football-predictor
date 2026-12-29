@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "DDDWD",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Norwich",
+        "away": "Wrexham",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-08",
+        "home": "Blackburn",
+        "away": "Norwich",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Lincoln",
+        "away": "Norwich",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Norwich",
+        "away": "Wolves",
+        "score": "3-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "West Ham",
+        "away": "Norwich",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WLDDW",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Charlton",
+        "away": "Birmingham",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-08",
+        "home": "Wrexham",
+        "away": "Charlton",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Charlton",
+        "away": "Swansea",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Millwall",
+        "away": "Charlton",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Charlton",
+        "away": "Southampton",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-29T05:11:57.327055+00:00"
+}

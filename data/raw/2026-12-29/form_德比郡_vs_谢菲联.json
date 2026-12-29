@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "DWWDD",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Middlesbrough",
+        "away": "Derby",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-09",
+        "home": "Derby",
+        "away": "Bristol City",
+        "score": "3-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Blackburn",
+        "away": "Derby",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Derby",
+        "away": "Lincoln",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Preston",
+        "away": "Derby",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "DDWLW",
+    "recent": [
+      {
+        "date": "2026-12-04",
+        "home": "Sheffield United",
+        "away": "West Ham",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-08",
+        "home": "Millwall",
+        "away": "Sheffield United",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Sheffield United",
+        "away": "Burnley",
+        "score": "3-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-18",
+        "home": "West Brom",
+        "away": "Sheffield United",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Sheffield United",
+        "away": "Middlesbrough",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-29T05:11:57.467306+00:00"
+}

@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "WLDDD",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Bristol City",
+        "away": "Swansea",
+        "score": "2-4",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-08",
+        "home": "Swansea",
+        "away": "Bolton",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Charlton",
+        "away": "Swansea",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Swansea",
+        "away": "Preston",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Wolves",
+        "away": "Swansea",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "LLWLD",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Stoke",
+        "away": "QPR",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-08",
+        "home": "QPR",
+        "away": "Wolves",
+        "score": "0-1",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "QPR",
+        "away": "Watford",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Wrexham",
+        "away": "QPR",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "QPR",
+        "away": "Bristol City",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-29T05:11:57.396996+00:00"
+}

@@ -1,0 +1,54 @@
+{
+  "home": {
+    "form_string": "WDDDW",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Watford",
+        "away": "Millwall",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-08",
+        "home": "Millwall",
+        "away": "Sheffield United",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Wolves",
+        "away": "Millwall",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Millwall",
+        "away": "Charlton",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Cardiff",
+        "away": "Millwall",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "",
+    "recent": []
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-29T05:11:57.615779+00:00"
+}

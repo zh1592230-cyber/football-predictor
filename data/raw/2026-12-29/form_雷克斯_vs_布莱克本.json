@@ -1,0 +1,54 @@
+{
+  "home": {
+    "form_string": "",
+    "recent": []
+  },
+  "away": {
+    "form_string": "LDLLL",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Bolton",
+        "away": "Blackburn",
+        "score": "3-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-08",
+        "home": "Blackburn",
+        "away": "Norwich",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Blackburn",
+        "away": "Derby",
+        "score": "0-1",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Southampton",
+        "away": "Blackburn",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Blackburn",
+        "away": "Birmingham",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-29T05:11:56.983396+00:00"
+}

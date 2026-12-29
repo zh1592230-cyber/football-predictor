@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "DWWWL",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Middlesbrough",
+        "away": "Derby",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-08",
+        "home": "West Ham",
+        "away": "Middlesbrough",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Preston",
+        "away": "Middlesbrough",
+        "score": "1-3",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Middlesbrough",
+        "away": "Portsmouth",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Sheffield United",
+        "away": "Middlesbrough",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WWWLW",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Bolton",
+        "away": "Blackburn",
+        "score": "3-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-08",
+        "home": "Swansea",
+        "away": "Bolton",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-11",
+        "home": "Bolton",
+        "away": "Wrexham",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Watford",
+        "away": "Bolton",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Bolton",
+        "away": "Burnley",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-29T05:11:57.260273+00:00"
+}

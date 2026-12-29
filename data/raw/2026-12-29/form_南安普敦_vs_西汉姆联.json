@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LDLWL",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Wolves",
+        "away": "Southampton",
+        "score": "4-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-09",
+        "home": "Southampton",
+        "away": "Burnley",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Cardiff",
+        "away": "Southampton",
+        "score": "4-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Southampton",
+        "away": "Blackburn",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Charlton",
+        "away": "Southampton",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "DLWWD",
+    "recent": [
+      {
+        "date": "2026-12-04",
+        "home": "Sheffield United",
+        "away": "West Ham",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-08",
+        "home": "West Ham",
+        "away": "Middlesbrough",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "West Ham",
+        "away": "Bristol City",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Birmingham",
+        "away": "West Ham",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "West Ham",
+        "away": "Norwich",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-29T05:11:57.944288+00:00"
+}
