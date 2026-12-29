@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-28",
+  "updated_at": "2026-12-29T05:56:59.571225+00:00",
+  "run_started_at": "2026-12-29T05:55:10+00:00",
+  "matches": [
+    {
+      "match_id": "2043705",
+      "match": "马里迪莫 vs 布拉加",
+      "home": "马里迪莫",
+      "away": "布拉加",
+      "home_goals": 0,
+      "away_goals": 2,
+      "score": "0-2",
+      "winner": "AWAY_TEAM",
+      "status": "FINISHED",
+      "competition": "PPL",
+      "kickoff": "2026-12-28T18:00:00Z",
+      "source": "football-data.co.uk",
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/P1.csv"
+    }
+  ]
+}

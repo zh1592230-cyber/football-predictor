@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-28",
+  "status": "completed",
+  "model_version": "0.9.8",
+  "dc_params_file": null,
+  "total_predictions": 3,
+  "evaluated": 1,
+  "hit_1x2": 1,
+  "hit_score_top1": 0,
+  "hit_score_top3": 1,
+  "hit_rate": 1.0,
+  "model_scores": {
+    "count": 1,
+    "brier": 0.341562,
+    "log_loss": 0.638191,
+    "rps": 0.126358
+  },
+  "market_scores": {
+    "count": 1,
+    "brier": 0.264312,
+    "log_loss": 0.541597,
+    "rps": 0.103188
+  },
+  "results_file": "data/results/2026-12-28.json",
+  "final_results": 1,
+  "evaluations": [
+    {
+      "match": "悉尼FC vs 麦克阿瑟",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "马里迪莫 vs 布拉加",
+      "predicted_best": "away",
+      "predicted_prob": 0.5283,
+      "actual_score": "0-2",
+      "actual_side": "away",
+      "hit_1x2": true,
+      "hit_score_top1": false,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.8",
+      "brier": 0.341562,
+      "log_loss": 0.638191,
+      "rps": 0.126358,
+      "market_brier": 0.264312,
+      "market_log_loss": 0.541597,
+      "market_rps": 0.103188,
+      "market_probabilities": {
+        "home": 0.177484,
+        "draw": 0.240698,
+        "away": 0.581818
+      }
+    },
+    {
+      "match": "吉维森特 vs 阿罗卡",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    }
+  ],
+  "generated_at": "2026-12-29T05:56:59.571978+00:00",
+  "run_started_at": "2026-12-29T05:55:10+00:00"
+}
