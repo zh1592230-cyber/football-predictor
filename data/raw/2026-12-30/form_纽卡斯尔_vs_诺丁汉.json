@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "WLWWL",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Newcastle",
+        "away": "Man United",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Newcastle",
+        "away": "Sunderland",
+        "score": "0-1",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Ipswich",
+        "away": "Newcastle",
+        "score": "0-3",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Brentford",
+        "away": "Newcastle",
+        "score": "1-4",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Newcastle",
+        "away": "Man City",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "away": {
+    "form_string": "DDDWL",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Hull",
+        "away": "Nott'm Forest",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Nott'm Forest",
+        "away": "Brighton",
+        "score": "0-0",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Sunderland",
+        "away": "Nott'm Forest",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Nott'm Forest",
+        "away": "Everton",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-27",
+        "home": "Man United",
+        "away": "Nott'm Forest",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-30T04:11:14.265633+00:00"
+}

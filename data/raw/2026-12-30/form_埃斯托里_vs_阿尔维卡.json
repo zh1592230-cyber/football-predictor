@@ -1,0 +1,54 @@
+{
+  "home": {
+    "form_string": "LLDWL",
+    "recent": [
+      {
+        "date": "2026-10-31",
+        "home": "Porto",
+        "away": "Estoril",
+        "score": "4-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Gil Vicente",
+        "away": "Estoril",
+        "score": "4-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Estoril",
+        "away": "Guimaraes",
+        "score": "0-0",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Estoril",
+        "away": "Santa Clara",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-22",
+        "home": "Sp Lisbon",
+        "away": "Estoril",
+        "score": "3-1",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "",
+    "recent": []
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-30T04:11:14.537155+00:00"
+}

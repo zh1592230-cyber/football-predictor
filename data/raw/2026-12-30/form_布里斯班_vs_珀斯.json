@@ -1,0 +1,13 @@
+{
+  "home": {
+    "form_string": "",
+    "recent": []
+  },
+  "away": {
+    "form_string": "",
+    "recent": []
+  },
+  "source": "football-data.co.uk",
+  "status": "missing",
+  "collected_at": "2026-12-30T04:11:13.988675+00:00"
+}

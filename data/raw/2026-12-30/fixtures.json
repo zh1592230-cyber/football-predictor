@@ -1,0 +1,251 @@
+{
+  "target_date": "2026-12-30",
+  "collected_at": "2026-12-30T04:11:12.265680+00:00",
+  "count": 9,
+  "source": "sporttery.cn",
+  "matches": [
+    {
+      "id": 2043770,
+      "utcDate": "2026-12-30T08:40:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 2,
+        "name": "澳大利亚超级联赛",
+        "code": "澳超"
+      },
+      "homeTeam": {
+        "id": 1138,
+        "name": "布里斯班狮吼",
+        "shortName": "布里斯班",
+        "tla": "QLR"
+      },
+      "awayTeam": {
+        "id": 1137,
+        "name": "珀斯光荣",
+        "shortName": "珀斯",
+        "tla": "PFG"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    },
+    {
+      "id": 2043771,
+      "utcDate": "2026-12-30T19:30:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 25,
+        "name": "英格兰超级联赛",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 13,
+        "name": "曼彻斯特联",
+        "shortName": "曼联",
+        "tla": "MNU"
+      },
+      "awayTeam": {
+        "id": 60,
+        "name": "桑德兰",
+        "shortName": "桑德兰",
+        "tla": "SUN"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    },
+    {
+      "id": 2043772,
+      "utcDate": "2026-12-30T19:30:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 25,
+        "name": "英格兰超级联赛",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 44,
+        "name": "考文垂",
+        "shortName": "考文垂",
+        "tla": "COV"
+      },
+      "awayTeam": {
+        "id": 69,
+        "name": "布伦特福德",
+        "shortName": "布伦特",
+        "tla": "BRN"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    },
+    {
+      "id": 2043773,
+      "utcDate": "2026-12-30T19:30:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 25,
+        "name": "英格兰超级联赛",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 8,
+        "name": "水晶宫",
+        "shortName": "水晶宫",
+        "tla": "CRY"
+      },
+      "awayTeam": {
+        "id": 67,
+        "name": "伯恩茅斯",
+        "shortName": "伯恩茅斯",
+        "tla": "BOU"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    },
+    {
+      "id": 2043774,
+      "utcDate": "2026-12-30T19:30:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 25,
+        "name": "英格兰超级联赛",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 15,
+        "name": "纽卡斯尔联",
+        "shortName": "纽卡斯尔",
+        "tla": "NEW"
+      },
+      "awayTeam": {
+        "id": 52,
+        "name": "诺丁汉森林",
+        "shortName": "诺丁汉",
+        "tla": "NOT"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    },
+    {
+      "id": 2043775,
+      "utcDate": "2026-12-30T19:30:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 25,
+        "name": "英格兰超级联赛",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 10,
+        "name": "富勒姆",
+        "shortName": "富勒姆",
+        "tla": "FUL"
+      },
+      "awayTeam": {
+        "id": 1,
+        "name": "阿森纳",
+        "shortName": "阿森纳",
+        "tla": "ARS"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    },
+    {
+      "id": 2043776,
+      "utcDate": "2026-12-30T20:15:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 25,
+        "name": "英格兰超级联赛",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 2,
+        "name": "阿斯顿维拉",
+        "shortName": "维拉",
+        "tla": "ASV"
+      },
+      "awayTeam": {
+        "id": 11,
+        "name": "利物浦",
+        "shortName": "利物浦",
+        "tla": "LIV"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    },
+    {
+      "id": 2043777,
+      "utcDate": "2026-12-30T20:15:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 25,
+        "name": "英格兰超级联赛",
+        "code": "PL"
+      },
+      "homeTeam": {
+        "id": 48,
+        "name": "伊普斯维奇",
+        "shortName": "伊普斯",
+        "tla": "IPS"
+      },
+      "awayTeam": {
+        "id": 7,
+        "name": "切尔西",
+        "shortName": "切尔西",
+        "tla": "CHE"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    },
+    {
+      "id": 2043778,
+      "utcDate": "2026-12-30T20:15:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 55,
+        "name": "葡萄牙超级联赛",
+        "code": "PPL"
+      },
+      "homeTeam": {
+        "id": 273,
+        "name": "埃斯托里尔",
+        "shortName": "埃斯托里",
+        "tla": "ESL"
+      },
+      "awayTeam": {
+        "id": 260,
+        "name": "阿尔维卡",
+        "shortName": "阿尔维卡",
+        "tla": "ALV"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    }
+  ]
+}

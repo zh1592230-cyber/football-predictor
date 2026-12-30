@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LWLLW",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Newcastle",
+        "away": "Man United",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Man United",
+        "away": "Coventry",
+        "score": "3-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Crystal Palace",
+        "away": "Man United",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Arsenal",
+        "away": "Man United",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-27",
+        "home": "Man United",
+        "away": "Nott'm Forest",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "away": {
+    "form_string": "LWDDW",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Liverpool",
+        "away": "Sunderland",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Newcastle",
+        "away": "Sunderland",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Sunderland",
+        "away": "Nott'm Forest",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Sunderland",
+        "away": "Crystal Palace",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Everton",
+        "away": "Sunderland",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-30T04:11:14.063332+00:00"
+}

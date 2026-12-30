@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LDWDD",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Chelsea",
+        "away": "Crystal Palace",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Aston Villa",
+        "away": "Crystal Palace",
+        "score": "3-3",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Crystal Palace",
+        "away": "Man United",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Sunderland",
+        "away": "Crystal Palace",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-27",
+        "home": "Crystal Palace",
+        "away": "Arsenal",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      }
+    ]
+  },
+  "away": {
+    "form_string": "DLLDL",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Bournemouth",
+        "away": "Brighton",
+        "score": "0-0",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Bournemouth",
+        "away": "Hull",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Arsenal",
+        "away": "Bournemouth",
+        "score": "4-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Bournemouth",
+        "away": "Coventry",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Tottenham",
+        "away": "Bournemouth",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-30T04:11:14.198309+00:00"
+}

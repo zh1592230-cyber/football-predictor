@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LLLLD",
+    "recent": [
+      {
+        "date": "2026-12-01",
+        "home": "Coventry",
+        "away": "Ipswich",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Leeds",
+        "away": "Ipswich",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Ipswich",
+        "away": "Newcastle",
+        "score": "0-3",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Brighton",
+        "away": "Ipswich",
+        "score": "4-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Ipswich",
+        "away": "Brentford",
+        "score": "0-0",
+        "result": "D",
+        "is_home": true
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WWDLW",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Chelsea",
+        "away": "Crystal Palace",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Chelsea",
+        "away": "Liverpool",
+        "score": "3-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Man City",
+        "away": "Chelsea",
+        "score": "3-3",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-21",
+        "home": "Chelsea",
+        "away": "Aston Villa",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-27",
+        "home": "Coventry",
+        "away": "Chelsea",
+        "score": "1-3",
+        "result": "W",
+        "is_home": false
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-30T04:11:14.469640+00:00"
+}
