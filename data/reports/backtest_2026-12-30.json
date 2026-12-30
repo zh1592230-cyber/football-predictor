@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-30",
+  "status": "completed",
+  "model_version": "0.9.8",
+  "dc_params_file": null,
+  "total_predictions": 9,
+  "evaluated": 0,
+  "hit_1x2": 0,
+  "hit_score_top1": 0,
+  "hit_score_top3": 0,
+  "hit_rate": 0,
+  "model_scores": {
+    "count": 0,
+    "brier": null,
+    "log_loss": null,
+    "rps": null
+  },
+  "market_scores": {
+    "count": 0,
+    "brier": null,
+    "log_loss": null,
+    "rps": null
+  },
+  "results_file": "data/results/2026-12-30.json",
+  "final_results": 0,
+  "evaluations": [
+    {
+      "match": "布里斯班 vs 珀斯",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "曼联 vs 桑德兰",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "考文垂 vs 布伦特",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "水晶宫 vs 伯恩茅斯",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "纽卡斯尔 vs 诺丁汉",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "富勒姆 vs 阿森纳",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "维拉 vs 利物浦",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "伊普斯 vs 切尔西",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "埃斯托里 vs 阿尔维卡",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    }
+  ],
+  "generated_at": "2026-12-30T04:58:28.904393+00:00",
+  "run_started_at": "2026-12-30T04:56:32+00:00"
+}
