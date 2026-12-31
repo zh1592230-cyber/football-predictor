@@ -1,0 +1,22 @@
+{
+  "home": {
+    "out": [],
+    "doubtful": [],
+    "predicted_xi": [],
+    "key_absences": [],
+    "note": "暂无自动伤停源，请使用 injury_override_*.json 手动补充或后续接入 Sofascore"
+  },
+  "away": {
+    "out": [],
+    "doubtful": [],
+    "predicted_xi": [],
+    "key_absences": [],
+    "note": "暂无自动伤停源，请使用 injury_override_*.json 手动补充或后续接入 Sofascore"
+  },
+  "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+  "source": "placeholder_v0.9.7",
+  "collected_at": "2026-12-31T07:04:52.756907+00:00",
+  "status": "placeholder",
+  "match": "沃特福德 vs 女王巡游",
+  "competition": "ELC"
+}

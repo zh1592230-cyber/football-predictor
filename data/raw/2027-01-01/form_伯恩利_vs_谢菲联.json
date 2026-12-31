@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "DDLDL",
+    "recent": [
+      {
+        "date": "2026-12-06",
+        "home": "Burnley",
+        "away": "Preston",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-09",
+        "home": "Southampton",
+        "away": "Burnley",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Sheffield United",
+        "away": "Burnley",
+        "score": "3-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Burnley",
+        "away": "Stoke",
+        "score": "3-3",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Bolton",
+        "away": "Burnley",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "DDWLW",
+    "recent": [
+      {
+        "date": "2026-12-04",
+        "home": "Sheffield United",
+        "away": "West Ham",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-08",
+        "home": "Millwall",
+        "away": "Sheffield United",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Sheffield United",
+        "away": "Burnley",
+        "score": "3-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-18",
+        "home": "West Brom",
+        "away": "Sheffield United",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Sheffield United",
+        "away": "Middlesbrough",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-31T07:04:53.126237+00:00"
+}

@@ -1,0 +1,54 @@
+{
+  "home": {
+    "form_string": "LDWLW",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Charlton",
+        "away": "Birmingham",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-08",
+        "home": "Birmingham",
+        "away": "Watford",
+        "score": "3-3",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Portsmouth",
+        "away": "Birmingham",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Birmingham",
+        "away": "West Ham",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Blackburn",
+        "away": "Birmingham",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "",
+    "recent": []
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-31T07:04:52.684967+00:00"
+}

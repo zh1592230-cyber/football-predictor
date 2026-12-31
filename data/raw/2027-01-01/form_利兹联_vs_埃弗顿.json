@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LWDWL",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Man City",
+        "away": "Leeds",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Leeds",
+        "away": "Ipswich",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Liverpool",
+        "away": "Leeds",
+        "score": "0-0",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Leeds",
+        "away": "Fulham",
+        "score": "3-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Aston Villa",
+        "away": "Leeds",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "LDLLL",
+    "recent": [
+      {
+        "date": "2026-12-02",
+        "home": "Aston Villa",
+        "away": "Everton",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Everton",
+        "away": "Fulham",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Brighton",
+        "away": "Everton",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Nott'm Forest",
+        "away": "Everton",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Everton",
+        "away": "Sunderland",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-31T07:04:53.191459+00:00"
+}

@@ -1,0 +1,54 @@
+{
+  "home": {
+    "form_string": "",
+    "recent": []
+  },
+  "away": {
+    "form_string": "WLWDL",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Stoke",
+        "away": "QPR",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-09",
+        "home": "Lincoln",
+        "away": "Stoke",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Stoke",
+        "away": "West Brom",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Burnley",
+        "away": "Stoke",
+        "score": "3-3",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Stoke",
+        "away": "Wrexham",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2026-12-31T07:04:52.889247+00:00"
+}
