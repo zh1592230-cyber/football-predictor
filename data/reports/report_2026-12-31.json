@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T06:45:26.536726+00:00",
+  "run_started_at": "2026-12-31T06:45:26.478703+00:00",
+  "model_version": "0.9.8",
+  "dc_params_file": null,
+  "dc_params_applied": false,
+  "pipeline_version": "0.9.8",
+  "git_commit": "804c980",
+  "versions": {
+    "source": "src.runtime_config.RELEASE_VERSION",
+    "code": "0.9.8",
+    "config": "0.9.8",
+    "model": "0.9.8",
+    "pipeline": "0.9.8",
+    "git_commit": "804c980",
+    "aligned_with_config": true
+  },
+  "offline": false,
+  "jingcai_only": true,
+  "jingcai_scope": {
+    "enabled": true,
+    "fixture_scope": "jingcai",
+    "status": "ok",
+    "reason": null,
+    "excluded_non_jingcai": [],
+    "enriched": [],
+    "withhold_non_jingcai": false
+  },
+  "data_source": "public",
+  "odds_route": {
+    "used": "sporttery.cn",
+    "requested": "sporttery.cn",
+    "fallback": false,
+    "reason": null
+  },
+  "sources": {
+    "schedule": "sporttery.cn",
+    "odds": "sporttery.cn",
+    "form": "football-data.co.uk",
+    "history": "football-data.co.uk",
+    "history_matches": 3201,
+    "freshness": "fresh",
+    "dixon_coles_rho_estimate": -0.02,
+    "dixon_coles_rho_applied": false,
+    "live_fetch": "ok",
+    "fixture_scope": "jingcai",
+    "jingcai_only": true
+  },
+  "manual_import": {
+    "applied": false,
+    "mode": "auto",
+    "added_fixtures": 0,
+    "added_odds": 0,
+    "rejected": [],
+    "files": []
+  },
+  "status": "completed",
+  "fixtures_count": 1,
+  "max_fixtures": null,
+  "predictions_count": 1,
+  "skipped_count": 0,
+  "skipped_fixtures": [],
+  "insufficient_data": [],
+  "predictions": [
+    {
+      "match": "中央海岸 vs 墨尔本城",
+      "competition": "澳超",
+      "utcDate": "2026-12-31T08:00:00Z",
+      "lambda": {
+        "home": 0.983,
+        "away": 1.639
+      },
+      "market_probs": {
+        "home": 0.1964,
+        "draw": 0.2373,
+        "away": 0.5664
+      },
+      "form": {
+        "home": "",
+        "away": "",
+        "source": "football-data.co.uk"
+      },
+      "injury": {
+        "status": "placeholder",
+        "impact_summary": "伤停数据暂缺，模型按正常阵容处理",
+        "home_out": 0,
+        "away_out": 0,
+        "home_key_absences": [],
+        "away_key_absences": [],
+        "source": "placeholder_v0.9.7",
+        "captured_at": null,
+        "rejected_override": null
+      },
+      "sentiment": {
+        "status": "need_x_posts",
+        "heat_score": 0,
+        "sentiment": {
+          "positive": 0.0,
+          "neutral": 0.0,
+          "negative": 0.0
+        }
+      },
+      "stakes": "normal",
+      "elo": {
+        "home": null,
+        "away": null,
+        "source": "missing",
+        "blend": "skipped",
+        "reason": "missing_elo"
+      },
+      "avg_odds": {
+        "home": 4.47,
+        "draw": 3.7,
+        "away": 1.55
+      },
+      "market_totals": {
+        "over_2.5": 0.6447
+      },
+      "odds_source": "sporttery.cn",
+      "provenance": {
+        "fixture_source": "sporttery.cn",
+        "fixture_captured_at": null,
+        "odds_source": "sporttery.cn",
+        "odds_captured_at": null,
+        "odds_type": "jingcai_had",
+        "odds_label": "竞彩胜平负 SP",
+        "jingcai_odds": true,
+        "bookmaker": "1 bookmakers"
+      },
+      "data_coverage": {
+        "odds_present": true,
+        "form_present": false,
+        "history_present": false
+      },
+      "lambda_adjustment": null,
+      "prediction": {
+        "outcomes": {
+          "home": 0.1981,
+          "draw": 0.3107,
+          "away": 0.4913
+        },
+        "top_scores": [
+          [
+            "1-1",
+            0.1483
+          ],
+          [
+            "1-2",
+            0.1051
+          ],
+          [
+            "0-1",
+            0.0966
+          ],
+          [
+            "0-0",
+            0.0938
+          ],
+          [
+            "0-2",
+            0.086
+          ],
+          [
+            "2-2",
+            0.0618
+          ]
+        ],
+        "totals": {
+          "over_2_5": 0.4943,
+          "under_2_5": 0.5057
+        },
+        "context": "澳超",
+        "stakes": "normal",
+        "version": "0.9.8",
+        "lambda": {
+          "home": 0.983,
+          "away": 1.639
+        },
+        "elo_blend": "skipped",
+        "dc_params_file": null,
+        "dc_params_applied": false
+      }
+    }
+  ],
+  "uncalibrated_until_forward_samples": 200,
+  "empty_reason": null
+}

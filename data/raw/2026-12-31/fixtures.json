@@ -1,0 +1,35 @@
+{
+  "target_date": "2026-12-31",
+  "collected_at": "2026-12-31T06:43:53.348101+00:00",
+  "count": 1,
+  "source": "sporttery.cn",
+  "matches": [
+    {
+      "id": 2043779,
+      "utcDate": "2026-12-31T08:00:00Z",
+      "status": "TIMED",
+      "matchday": null,
+      "competition": {
+        "id": 2,
+        "name": "澳大利亚超级联赛",
+        "code": "澳超"
+      },
+      "homeTeam": {
+        "id": 1135,
+        "name": "中央海岸水手",
+        "shortName": "中央海岸",
+        "tla": "CCM"
+      },
+      "awayTeam": {
+        "id": 1427,
+        "name": "墨尔本城",
+        "shortName": "墨尔本城",
+        "tla": "MBH"
+      },
+      "source": "sporttery.cn",
+      "missing": [
+        "matchday"
+      ]
+    }
+  ]
+}
