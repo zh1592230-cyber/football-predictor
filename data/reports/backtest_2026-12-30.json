@@ -4,25 +4,25 @@
   "model_version": "0.9.8",
   "dc_params_file": null,
   "total_predictions": 9,
-  "evaluated": 0,
-  "hit_1x2": 0,
+  "evaluated": 4,
+  "hit_1x2": 3,
   "hit_score_top1": 0,
-  "hit_score_top3": 0,
-  "hit_rate": 0,
+  "hit_score_top3": 1,
+  "hit_rate": 0.75,
   "model_scores": {
-    "count": 0,
-    "brier": null,
-    "log_loss": null,
-    "rps": null
+    "count": 4,
+    "brier": 0.495743,
+    "log_loss": 0.86102,
+    "rps": 0.197613
   },
   "market_scores": {
-    "count": 0,
-    "brier": null,
-    "log_loss": null,
-    "rps": null
+    "count": 4,
+    "brier": 0.342472,
+    "log_loss": 0.644945,
+    "rps": 0.143709
   },
   "results_file": "data/results/2026-12-30.json",
-  "final_results": 0,
+  "final_results": 4,
   "evaluations": [
     {
       "match": "布里斯班 vs 珀斯",
@@ -32,9 +32,27 @@
     },
     {
       "match": "曼联 vs 桑德兰",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "home",
+      "predicted_prob": 0.5748,
+      "actual_score": "2-0",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top1": false,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.8",
+      "brier": 0.280991,
+      "log_loss": 0.553633,
+      "rps": 0.1005,
+      "market_brier": 0.21447,
+      "market_log_loss": 0.473132,
+      "market_rps": 0.08428,
+      "market_probabilities": {
+        "home": 0.623048,
+        "draw": 0.214268,
+        "away": 0.162685
+      }
     },
     {
       "match": "考文垂 vs 布伦特",
@@ -44,9 +62,27 @@
     },
     {
       "match": "水晶宫 vs 伯恩茅斯",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "away",
+      "predicted_prob": 0.3664,
+      "actual_score": "0-2",
+      "actual_side": "away",
+      "hit_1x2": true,
+      "hit_score_top1": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.8",
+      "brier": 0.605646,
+      "log_loss": 1.00413,
+      "rps": 0.238718,
+      "market_brier": 0.384143,
+      "market_log_loss": 0.705329,
+      "market_rps": 0.159598,
+      "market_probabilities": {
+        "home": 0.251207,
+        "draw": 0.254847,
+        "away": 0.493946
+      }
     },
     {
       "match": "纽卡斯尔 vs 诺丁汉",
@@ -56,15 +92,51 @@
     },
     {
       "match": "富勒姆 vs 阿森纳",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "away",
+      "predicted_prob": 0.5737,
+      "actual_score": "1-2",
+      "actual_side": "away",
+      "hit_1x2": true,
+      "hit_score_top1": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.8",
+      "brier": 0.282524,
+      "log_loss": 0.555649,
+      "rps": 0.101047,
+      "market_brier": 0.165437,
+      "market_log_loss": 0.399984,
+      "market_rps": 0.062803,
+      "market_probabilities": {
+        "home": 0.130094,
+        "draw": 0.199576,
+        "away": 0.670331
+      }
     },
     {
       "match": "维拉 vs 利物浦",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "home",
+      "predicted_prob": 0.3989,
+      "actual_score": "2-5",
+      "actual_side": "away",
+      "hit_1x2": false,
+      "hit_score_top1": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "football-data.co.uk",
+      "model_version": "0.9.8",
+      "brier": 0.81381,
+      "log_loss": 1.33067,
+      "rps": 0.350188,
+      "market_brier": 0.605836,
+      "market_log_loss": 1.001337,
+      "market_rps": 0.268154,
+      "market_probabilities": {
+        "home": 0.368931,
+        "draw": 0.263681,
+        "away": 0.367388
+      }
     },
     {
       "match": "伊普斯 vs 切尔西",
@@ -79,6 +151,6 @@
       "model_version": "0.9.8"
     }
   ],
-  "generated_at": "2026-12-30T04:58:28.904393+00:00",
-  "run_started_at": "2026-12-30T04:56:32+00:00"
+  "generated_at": "2027-01-01T05:23:27.989956+00:00",
+  "run_started_at": "2027-01-01T05:22:29+00:00"
 }

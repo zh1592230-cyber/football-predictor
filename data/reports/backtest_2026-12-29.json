@@ -82,7 +82,7 @@
       "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "result_source": "manual-verified-public-result",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.8",
       "brier": 0.638945,
       "log_loss": 1.057378,
@@ -106,7 +106,7 @@
       "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "result_source": "manual-verified-public-result",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.8",
       "brier": 0.562435,
       "log_loss": 0.938025,
@@ -130,7 +130,7 @@
       "hit_score_top1": false,
       "hit_score_top3": true,
       "stakes": "normal",
-      "result_source": "manual-verified-public-result",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.8",
       "brier": 0.51941,
       "log_loss": 0.87683,
@@ -178,7 +178,7 @@
       "hit_score_top1": false,
       "hit_score_top3": true,
       "stakes": "normal",
-      "result_source": "manual-verified-public-result",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.8",
       "brier": 0.248919,
       "log_loss": 0.512995,
@@ -346,7 +346,7 @@
       "hit_score_top1": false,
       "hit_score_top3": true,
       "stakes": "normal",
-      "result_source": "manual-verified-public-result",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.8",
       "brier": 0.786608,
       "log_loss": 1.18329,
@@ -370,7 +370,7 @@
       "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "result_source": "manual-verified-public-result",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.8",
       "brier": 0.735631,
       "log_loss": 1.204973,
@@ -409,6 +409,6 @@
       }
     }
   ],
-  "generated_at": "2026-12-30T04:01:15.834110+00:00",
-  "run_started_at": "2026-12-30T04:01:15.834179+00:00"
+  "generated_at": "2027-01-01T05:23:27.988230+00:00",
+  "run_started_at": "2027-01-01T05:22:29+00:00"
 }
