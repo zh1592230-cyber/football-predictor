@@ -21,3 +21,14 @@ BASELINE-001 治理期观察记录。冻结期内只记录、不改模型 v0.9.8
 2. 同一缺口重复出现时，更新原条目的影响范围，不新建条目。
 3. 关闭条目时注明解决版本和验证方式（如回测指标变化）。
 4. 冻结期内本文件只增改记录，不触发模型或参数变更。
+
+## CR-001 Candidates (2027-01-01, source Shadow v0.9.15)
+
+Status=OBSERVING / Action=NONE / Baseline Impact=NO / Requires Replay=YES / Candidate Version=v0.9.9 / Evidence Required=Benchmark Replay + A/B Test + Statistical Significance
+
+| ID | Item | Source | Status | Action |
+|---|---|---|---|---|
+| CR001-C01 | Real injury data (replace placeholder) | Shadow v0.9.15 | OBSERVING | Evaluate after BASELINE |
+| CR001-C02 | Market odds fusion (BSD/Bet365/Pinnacle) | Shadow v0.9.15 | OBSERVING | A/B test after Benchmark |
+| CR001-C03 | Asian handicap / totals as features | Shadow v0.9.15 | OBSERVING | Validate gain independently |
+| CR001-C04 | Expected lineup features | Shadow v0.9.15 | OBSERVING | Validate data quality |
