@@ -4,33 +4,51 @@
   "model_version": "0.9.8",
   "dc_params_file": null,
   "total_predictions": 1,
-  "evaluated": 0,
-  "hit_1x2": 0,
+  "evaluated": 1,
+  "hit_1x2": 1,
   "hit_score_top1": 0,
   "hit_score_top3": 0,
-  "hit_rate": 0,
+  "hit_rate": 1.0,
   "model_scores": {
-    "count": 0,
-    "brier": null,
-    "log_loss": null,
-    "rps": null
+    "count": 1,
+    "brier": 0.394577,
+    "log_loss": 0.7108,
+    "rps": 0.149031
   },
   "market_scores": {
-    "count": 0,
-    "brier": null,
-    "log_loss": null,
-    "rps": null
+    "count": 1,
+    "brier": 0.282906,
+    "log_loss": 0.568533,
+    "rps": 0.113308
   },
   "results_file": "data/results/2026-12-31.json",
-  "final_results": 0,
+  "final_results": 1,
   "evaluations": [
     {
       "match": "中央海岸 vs 墨尔本城",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "away",
+      "predicted_prob": 0.4913,
+      "actual_score": "2-5",
+      "actual_side": "away",
+      "hit_1x2": true,
+      "hit_score_top1": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 0.394577,
+      "log_loss": 0.7108,
+      "rps": 0.149031,
+      "market_brier": 0.282906,
+      "market_log_loss": 0.568533,
+      "market_rps": 0.113308,
+      "market_probabilities": {
+        "home": 0.196387,
+        "draw": 0.237257,
+        "away": 0.566356
+      }
     }
   ],
-  "generated_at": "2026-12-31T05:01:20.385306+00:00",
-  "run_started_at": "2026-12-31T04:59:25+00:00"
+  "generated_at": "2027-01-02T11:00:12.066498+00:00",
+  "run_started_at": "2027-01-02T11:00:12.066522+00:00"
 }

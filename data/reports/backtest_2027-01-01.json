@@ -4,81 +4,243 @@
   "model_version": "0.9.8",
   "dc_params_file": null,
   "total_predictions": 9,
-  "evaluated": 0,
-  "hit_1x2": 0,
-  "hit_score_top1": 0,
-  "hit_score_top3": 0,
-  "hit_rate": 0,
+  "evaluated": 9,
+  "hit_1x2": 4,
+  "hit_score_top1": 1,
+  "hit_score_top3": 2,
+  "hit_rate": 0.444,
   "model_scores": {
-    "count": 0,
-    "brier": null,
-    "log_loss": null,
-    "rps": null
+    "count": 9,
+    "brier": 0.589755,
+    "log_loss": 0.998255,
+    "rps": 0.220458
   },
   "market_scores": {
-    "count": 0,
-    "brier": null,
-    "log_loss": null,
-    "rps": null
+    "count": 9,
+    "brier": 0.56548,
+    "log_loss": 0.959154,
+    "rps": 0.22303
   },
   "results_file": "data/results/2027-01-01.json",
-  "final_results": 0,
+  "final_results": 9,
   "evaluations": [
     {
       "match": "西悉尼 vs 麦克阿瑟",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "home",
+      "predicted_prob": 0.6057,
+      "actual_score": "3-1",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top1": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 0.23927,
+      "log_loss": 0.50137,
+      "rps": 0.087832,
+      "market_brier": 0.243457,
+      "market_log_loss": 0.515574,
+      "market_rps": 0.100597,
+      "market_probabilities": {
+        "home": 0.597158,
+        "draw": 0.205579,
+        "away": 0.197263
+      }
     },
     {
       "match": "米尔沃尔 vs 伍尔弗",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "draw",
+      "predicted_prob": 0.3658,
+      "actual_score": "2-0",
+      "actual_side": "home",
+      "hit_1x2": false,
+      "hit_score_top1": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 0.752595,
+      "log_loss": 1.231687,
+      "rps": 0.309392,
+      "market_brier": 0.794324,
+      "market_log_loss": 1.276301,
+      "market_rps": 0.35943,
+      "market_probabilities": {
+        "home": 0.279068,
+        "draw": 0.274707,
+        "away": 0.446225
+      }
     },
     {
       "match": "伯明翰 vs 朴次茅斯",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "home",
+      "predicted_prob": 0.5369,
+      "actual_score": "2-1",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top1": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 0.337269,
+      "log_loss": 0.621943,
+      "rps": 0.117498,
+      "market_brier": 0.317164,
+      "market_log_loss": 0.613123,
+      "market_rps": 0.124481,
+      "market_probabilities": {
+        "home": 0.541657,
+        "draw": 0.261156,
+        "away": 0.197187
+      }
     },
     {
       "match": "沃特福德 vs 女王巡游",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "draw",
+      "predicted_prob": 0.3626,
+      "actual_score": "0-1",
+      "actual_side": "away",
+      "hit_1x2": false,
+      "hit_score_top1": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 0.712128,
+      "log_loss": 1.166998,
+      "rps": 0.290324,
+      "market_brier": 0.529497,
+      "market_log_loss": 0.900346,
+      "market_rps": 0.227118,
+      "market_probabilities": {
+        "home": 0.319231,
+        "draw": 0.27434,
+        "away": 0.406429
+      }
     },
     {
       "match": "西布罗姆 vs 斯托克城",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "home",
+      "predicted_prob": 0.4519,
+      "actual_score": "1-0",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top1": false,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 0.465568,
+      "log_loss": 0.794294,
+      "rps": 0.167804,
+      "market_brier": 0.457953,
+      "market_log_loss": 0.803442,
+      "market_rps": 0.186183,
+      "market_probabilities": {
+        "home": 0.447785,
+        "draw": 0.292553,
+        "away": 0.259662
+      }
     },
     {
       "match": "雷克斯 vs 博尔顿",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "home",
+      "predicted_prob": 0.4896,
+      "actual_score": "1-2",
+      "actual_side": "away",
+      "hit_1x2": false,
+      "hit_score_top1": false,
+      "hit_score_top3": false,
+      "stakes": "in_form",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 1.039832,
+      "log_loss": 1.760361,
+      "rps": 0.462636,
+      "market_brier": 0.917347,
+      "market_log_loss": 1.465766,
+      "market_rps": 0.424373,
+      "market_probabilities": {
+        "home": 0.507181,
+        "draw": 0.261918,
+        "away": 0.230901
+      }
     },
     {
       "match": "德比郡 vs 布莱克本",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "home",
+      "predicted_prob": 0.4577,
+      "actual_score": "1-1",
+      "actual_side": "draw",
+      "hit_1x2": false,
+      "hit_score_top1": true,
+      "hit_score_top3": true,
+      "stakes": "normal",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 0.679148,
+      "log_loss": 1.067114,
+      "rps": 0.124406,
+      "market_brier": 0.770594,
+      "market_log_loss": 1.24917,
+      "market_rps": 0.130929,
+      "market_probabilities": {
+        "home": 0.417825,
+        "draw": 0.286743,
+        "away": 0.295432
+      }
     },
     {
       "match": "伯恩利 vs 谢菲联",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "draw",
+      "predicted_prob": 0.3615,
+      "actual_score": "4-2",
+      "actual_side": "home",
+      "hit_1x2": false,
+      "hit_score_top1": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 0.743186,
+      "log_loss": 1.21672,
+      "rps": 0.306252,
+      "market_brier": 0.715603,
+      "market_log_loss": 1.160402,
+      "market_rps": 0.319009,
+      "market_probabilities": {
+        "home": 0.31336,
+        "draw": 0.278543,
+        "away": 0.408097
+      }
     },
     {
       "match": "利兹联 vs 埃弗顿",
-      "status": "no_result_yet",
-      "result_status": null,
-      "model_version": "0.9.8"
+      "predicted_best": "home",
+      "predicted_prob": 0.5359,
+      "actual_score": "3-1",
+      "actual_side": "home",
+      "hit_1x2": true,
+      "hit_score_top1": false,
+      "hit_score_top3": false,
+      "stakes": "normal",
+      "result_source": "manual-verified-public-result",
+      "model_version": "0.9.8",
+      "brier": 0.338801,
+      "log_loss": 0.623808,
+      "rps": 0.117976,
+      "market_brier": 0.343383,
+      "market_log_loss": 0.648263,
+      "market_rps": 0.135153,
+      "market_probabilities": {
+        "home": 0.522953,
+        "draw": 0.270327,
+        "away": 0.20672
+      }
     }
   ],
-  "generated_at": "2027-01-02T04:52:22.722333+00:00",
-  "run_started_at": "2027-01-02T04:51:17+00:00"
+  "generated_at": "2027-01-02T11:00:12.084416+00:00",
+  "run_started_at": "2027-01-02T11:00:12.084463+00:00"
 }

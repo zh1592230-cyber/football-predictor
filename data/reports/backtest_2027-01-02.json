@@ -3,7 +3,7 @@
   "status": "completed",
   "model_version": "0.9.8",
   "dc_params_file": null,
-  "total_predictions": 0,
+  "total_predictions": 19,
   "evaluated": 0,
   "hit_1x2": 0,
   "hit_score_top1": 0,
@@ -23,7 +23,122 @@
   },
   "results_file": "data/results/2027-01-02.json",
   "final_results": 0,
-  "evaluations": [],
-  "generated_at": "2027-01-02T04:52:22.723739+00:00",
-  "run_started_at": "2027-01-02T04:51:17+00:00"
+  "evaluations": [
+    {
+      "match": "卡利亚里 vs 热那亚",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "巴列卡诺 vs 马竞",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "佛罗伦萨 vs 拉齐奥",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "都灵 vs 威尼斯",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "布伦特 vs 水晶宫",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "桑德兰 vs 赫尔城",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "利物浦 vs 考文垂",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "诺丁汉 vs 富勒姆",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "莱万特 vs 巴伦西亚",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "布雷斯特 vs 马赛",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "罗马 vs 弗洛西诺",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "伯恩茅斯 vs 维拉",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "皇家社会 vs 奥萨苏纳",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "蒙扎 vs AC米兰",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "图卢兹 vs 昂热",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "特鲁瓦 vs 雷恩",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "洛里昂 vs 欧塞尔",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "摩纳哥 vs 尼斯",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    },
+    {
+      "match": "里斯本 vs 圣克拉拉",
+      "status": "no_result_yet",
+      "result_status": null,
+      "model_version": "0.9.8"
+    }
+  ],
+  "generated_at": "2027-01-02T11:00:12.101804+00:00",
+  "run_started_at": "2027-01-02T11:00:12.101878+00:00"
 }

@@ -1,6 +1,22 @@
 {
   "date": "2026-12-31",
-  "updated_at": "2026-12-29T05:56:59.573730+00:00",
-  "run_started_at": "2026-12-29T05:55:10+00:00",
-  "matches": []
+  "updated_at": "2027-01-02T11:00:12.058867+00:00",
+  "run_started_at": "2027-01-02T11:00:12.058680+00:00",
+  "matches": [
+    {
+      "match_id": "manual-20261231-00",
+      "match": "中央海岸 vs 墨尔本城",
+      "home": "中央海岸",
+      "away": "墨尔本城",
+      "home_goals": 2,
+      "away_goals": 5,
+      "score": "2-5",
+      "winner": "AWAY_TEAM",
+      "status": "FINISHED",
+      "competition": "澳超",
+      "kickoff": "2026-12-31T08:00:00Z",
+      "source": "manual-verified-public-result",
+      "source_url": ""
+    }
+  ]
 }
