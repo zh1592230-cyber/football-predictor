@@ -184,3 +184,5 @@ python -m unittest discover -s tests -v
 定时与手动步骤见 [AUTOMATION.md](AUTOMATION.md)。GitHub Actions 的 `daily-jingcai` 先调用 `python -m src.pipeline`，再调用 `python -m src.backtest.runner`，与 `./run_daily.sh` 的顺序一致。定时触发在 `THE_ODDS_API_KEY` 或 `FOOTBALL_DATA_API_KEY` 缺失时改用公开来源并成功结束；公开来源不可达时同样以退出码 0 结束。赛果刷新仍会执行。手动运行可以选择 offline。手动把 source 设为 `keys` 且密钥缺失时，分析步骤失败，便于确认密钥。
 
 分析作业若写出了新的 `report_<date>`，同一次运行的赛果作业会先拿到这些报告再回测。随后有实质变化的 `data/results/`、赛前报告、`backtest_*.json`、`weekly_summary_*.md`，以及手工 `results_override.json` / `injury_override_*.json` 会提交回当前分支。仅有生成时间或 `run_started_at` 变化时不提交。日志、其它原始采集文件、`.env` 和 `config/config.local.yaml` 不会进入这次提交。本地 `./run_daily.sh` 走同一允许列表并在当前分支提交，不自动 push。定时任务的日期是北京时间 08:00 那一档；迟到的运行不会把报告写成下一天。
+
+Governance: See `AGENTS.md` for AI Working Rules v1.0.
