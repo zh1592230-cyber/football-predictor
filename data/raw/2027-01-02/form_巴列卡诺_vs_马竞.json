@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LWWLW",
+    "recent": [
+      {
+        "date": "2026-11-21",
+        "home": "Vallecano",
+        "away": "Valencia",
+        "score": "0-1",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Betis",
+        "away": "Vallecano",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Vallecano",
+        "away": "Levante",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Villarreal",
+        "away": "Vallecano",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Vallecano",
+        "away": "Malaga",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WLLDW",
+    "recent": [
+      {
+        "date": "2026-11-28",
+        "home": "Elche",
+        "away": "Ath Madrid",
+        "score": "2-3",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-02",
+        "home": "Barcelona",
+        "away": "Ath Madrid",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Ath Madrid",
+        "away": "Betis",
+        "score": "5-6",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Ath Madrid",
+        "away": "Valencia",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Celta",
+        "away": "Ath Madrid",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:33.347342+00:00"
+}

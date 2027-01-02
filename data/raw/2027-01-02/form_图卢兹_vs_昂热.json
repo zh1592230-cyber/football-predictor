@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "WDWLD",
+    "recent": [
+      {
+        "date": "2026-11-06",
+        "home": "Toulouse",
+        "away": "Strasbourg",
+        "score": "3-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Lens",
+        "away": "Toulouse",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Toulouse",
+        "away": "Rennes",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-04",
+        "home": "Toulouse",
+        "away": "Paris SG",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-11",
+        "home": "Auxerre",
+        "away": "Toulouse",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "LLLLW",
+    "recent": [
+      {
+        "date": "2026-11-08",
+        "home": "Angers",
+        "away": "Nice",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-22",
+        "home": "Paris FC",
+        "away": "Angers",
+        "score": "4-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Angers",
+        "away": "Lens",
+        "score": "2-5",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Monaco",
+        "away": "Angers",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Angers",
+        "away": "Strasbourg",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:34.248087+00:00"
+}

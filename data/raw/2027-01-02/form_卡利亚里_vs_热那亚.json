@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LLLDL",
+    "recent": [
+      {
+        "date": "2026-11-21",
+        "home": "Como",
+        "away": "Cagliari",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-30",
+        "home": "Cagliari",
+        "away": "Milan",
+        "score": "0-1",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-07",
+        "home": "Fiorentina",
+        "away": "Cagliari",
+        "score": "3-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Cagliari",
+        "away": "Venezia",
+        "score": "0-0",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Torino",
+        "away": "Cagliari",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WLDLL",
+    "recent": [
+      {
+        "date": "2026-11-22",
+        "home": "Sassuolo",
+        "away": "Genoa",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Inter",
+        "away": "Genoa",
+        "score": "4-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Genoa",
+        "away": "Torino",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-14",
+        "home": "Atalanta",
+        "away": "Genoa",
+        "score": "3-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Genoa",
+        "away": "Udinese",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:33.263239+00:00"
+}

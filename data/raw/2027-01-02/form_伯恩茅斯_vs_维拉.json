@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LLDLW",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Bournemouth",
+        "away": "Hull",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Arsenal",
+        "away": "Bournemouth",
+        "score": "4-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Bournemouth",
+        "away": "Coventry",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Tottenham",
+        "away": "Bournemouth",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-30",
+        "home": "Crystal Palace",
+        "away": "Bournemouth",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "DWWWL",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Aston Villa",
+        "away": "Crystal Palace",
+        "score": "3-3",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Coventry",
+        "away": "Aston Villa",
+        "score": "0-6",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-21",
+        "home": "Chelsea",
+        "away": "Aston Villa",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Aston Villa",
+        "away": "Leeds",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-30",
+        "home": "Aston Villa",
+        "away": "Liverpool",
+        "score": "2-5",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:34.039999+00:00"
+}

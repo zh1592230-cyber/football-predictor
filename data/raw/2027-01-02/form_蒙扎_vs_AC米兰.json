@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "WLWWW",
+    "recent": [
+      {
+        "date": "2026-11-23",
+        "home": "Monza",
+        "away": "Fiorentina",
+        "score": "3-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Roma",
+        "away": "Monza",
+        "score": "4-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Monza",
+        "away": "Como",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-14",
+        "home": "Juventus",
+        "away": "Monza",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Venezia",
+        "away": "Monza",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WWWDD",
+    "recent": [
+      {
+        "date": "2026-11-22",
+        "home": "Milan",
+        "away": "Frosinone",
+        "score": "5-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-30",
+        "home": "Cagliari",
+        "away": "Milan",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Milan",
+        "away": "Parma",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Napoli",
+        "away": "Milan",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Milan",
+        "away": "Como",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:34.180016+00:00"
+}

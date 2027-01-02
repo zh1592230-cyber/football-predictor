@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "WDDWL",
+    "recent": [
+      {
+        "date": "2026-12-06",
+        "home": "Newcastle",
+        "away": "Sunderland",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Sunderland",
+        "away": "Nott'm Forest",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Sunderland",
+        "away": "Crystal Palace",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Everton",
+        "away": "Sunderland",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-30",
+        "home": "Man United",
+        "away": "Sunderland",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WWLDL",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Bournemouth",
+        "away": "Hull",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-14",
+        "home": "Hull",
+        "away": "Tottenham",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Man City",
+        "away": "Hull",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Hull",
+        "away": "Liverpool",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-29",
+        "home": "Hull",
+        "away": "Leeds",
+        "score": "0-5",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:33.623053+00:00"
+}

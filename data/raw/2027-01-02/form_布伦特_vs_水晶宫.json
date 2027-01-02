@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "DWLDW",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Brentford",
+        "away": "Man City",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Fulham",
+        "away": "Brentford",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Brentford",
+        "away": "Newcastle",
+        "score": "1-4",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Ipswich",
+        "away": "Brentford",
+        "score": "0-0",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-30",
+        "home": "Coventry",
+        "away": "Brentford",
+        "score": "1-3",
+        "result": "W",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "DWDDL",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Aston Villa",
+        "away": "Crystal Palace",
+        "score": "3-3",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Crystal Palace",
+        "away": "Man United",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Sunderland",
+        "away": "Crystal Palace",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-27",
+        "home": "Crystal Palace",
+        "away": "Arsenal",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-30",
+        "home": "Crystal Palace",
+        "away": "Bournemouth",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:33.556365+00:00"
+}

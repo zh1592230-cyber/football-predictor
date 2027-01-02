@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LWLLW",
+    "recent": [
+      {
+        "date": "2026-11-07",
+        "home": "Paris SG",
+        "away": "Troyes",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-20",
+        "home": "Troyes",
+        "away": "Le Havre",
+        "score": "3-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Nice",
+        "away": "Troyes",
+        "score": "4-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Troyes",
+        "away": "Lyon",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Brest",
+        "away": "Troyes",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "LDLWW",
+    "recent": [
+      {
+        "date": "2026-11-08",
+        "home": "Rennes",
+        "away": "Lille",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-22",
+        "home": "Lorient",
+        "away": "Rennes",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Toulouse",
+        "away": "Rennes",
+        "score": "3-2",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Rennes",
+        "away": "Brest",
+        "score": "4-3",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Rennes",
+        "away": "Monaco",
+        "score": "4-2",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:34.314206+00:00"
+}

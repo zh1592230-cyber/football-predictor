@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "WDLWW",
+    "recent": [
+      {
+        "date": "2026-11-08",
+        "home": "Le Havre",
+        "away": "Lorient",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-22",
+        "home": "Lorient",
+        "away": "Rennes",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Paris SG",
+        "away": "Lorient",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Strasbourg",
+        "away": "Lorient",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Lorient",
+        "away": "Lille",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "away": {
+    "form_string": "LDLDD",
+    "recent": [
+      {
+        "date": "2026-11-07",
+        "home": "Auxerre",
+        "away": "Paris FC",
+        "score": "0-1",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Monaco",
+        "away": "Auxerre",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Auxerre",
+        "away": "Marseille",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Lille",
+        "away": "Auxerre",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-11",
+        "home": "Auxerre",
+        "away": "Toulouse",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:34.384789+00:00"
+}

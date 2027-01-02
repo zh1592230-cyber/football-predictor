@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "WWLLL",
+    "recent": [
+      {
+        "date": "2026-11-21",
+        "home": "Parma",
+        "away": "Roma",
+        "score": "1-5",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Roma",
+        "away": "Monza",
+        "score": "4-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-04",
+        "home": "Bologna",
+        "away": "Roma",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Lazio",
+        "away": "Roma",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Roma",
+        "away": "Juventus",
+        "score": "0-3",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "away": {
+    "form_string": "LWDWL",
+    "recent": [
+      {
+        "date": "2026-11-22",
+        "home": "Milan",
+        "away": "Frosinone",
+        "score": "5-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Frosinone",
+        "away": "Parma",
+        "score": "3-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Frosinone",
+        "away": "Inter",
+        "score": "4-4",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-11",
+        "home": "Udinese",
+        "away": "Frosinone",
+        "score": "2-3",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-18",
+        "home": "Frosinone",
+        "away": "Lazio",
+        "score": "2-6",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:33.969356+00:00"
+}

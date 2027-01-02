@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "WWWLL",
+    "recent": [
+      {
+        "date": "2026-11-08",
+        "home": "Brest",
+        "away": "Lyon",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-21",
+        "home": "Strasbourg",
+        "away": "Brest",
+        "score": "0-1",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-27",
+        "home": "Brest",
+        "away": "Paris FC",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Rennes",
+        "away": "Brest",
+        "score": "4-3",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Brest",
+        "away": "Troyes",
+        "score": "0-1",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WLWWW",
+    "recent": [
+      {
+        "date": "2026-11-08",
+        "home": "Lens",
+        "away": "Marseille",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-22",
+        "home": "Marseille",
+        "away": "Le Mans",
+        "score": "2-3",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Auxerre",
+        "away": "Marseille",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Marseille",
+        "away": "Nice",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Lyon",
+        "away": "Marseille",
+        "score": "1-2",
+        "result": "W",
+        "is_home": false
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:33.901501+00:00"
+}

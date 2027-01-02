@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LWWWL",
+    "recent": [
+      {
+        "date": "2026-11-29",
+        "home": "Porto",
+        "away": "Sp Lisbon",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-04",
+        "home": "Sp Lisbon",
+        "away": "Maritimo",
+        "score": "3-2",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Gil Vicente",
+        "away": "Sp Lisbon",
+        "score": "0-4",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-22",
+        "home": "Sp Lisbon",
+        "away": "Estoril",
+        "score": "3-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-29",
+        "home": "Benfica",
+        "away": "Sp Lisbon",
+        "score": "3-1",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WDLDW",
+    "recent": [
+      {
+        "date": "2026-11-28",
+        "home": "Moreirense",
+        "away": "Santa Clara",
+        "score": "0-2",
+        "result": "W",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Santa Clara",
+        "away": "Porto",
+        "score": "2-2",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Estoril",
+        "away": "Santa Clara",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Santa Clara",
+        "away": "Guimaraes",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-27",
+        "home": "Santa Clara",
+        "away": "Estrela",
+        "score": "4-0",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:34.561757+00:00"
+}

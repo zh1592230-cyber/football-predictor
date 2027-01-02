@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "DDWLD",
+    "recent": [
+      {
+        "date": "2026-12-05",
+        "home": "Nott'm Forest",
+        "away": "Brighton",
+        "score": "0-0",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Sunderland",
+        "away": "Nott'm Forest",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Nott'm Forest",
+        "away": "Everton",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-27",
+        "home": "Man United",
+        "away": "Nott'm Forest",
+        "score": "2-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-30",
+        "home": "Newcastle",
+        "away": "Nott'm Forest",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "DLLLL",
+    "recent": [
+      {
+        "date": "2026-12-06",
+        "home": "Everton",
+        "away": "Fulham",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Fulham",
+        "away": "Brentford",
+        "score": "0-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Leeds",
+        "away": "Fulham",
+        "score": "3-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-26",
+        "home": "Fulham",
+        "away": "Brighton",
+        "score": "0-4",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-30",
+        "home": "Fulham",
+        "away": "Arsenal",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:33.761720+00:00"
+}

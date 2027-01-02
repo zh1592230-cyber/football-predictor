@@ -1,0 +1,54 @@
+{
+  "home": {
+    "form_string": "DLLDL",
+    "recent": [
+      {
+        "date": "2026-11-23",
+        "home": "Levante",
+        "away": "Elche",
+        "score": "1-1",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-27",
+        "home": "Levante",
+        "away": "Santander",
+        "score": "1-3",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Vallecano",
+        "away": "Levante",
+        "score": "2-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Levante",
+        "away": "Alaves",
+        "score": "3-3",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Getafe",
+        "away": "Levante",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "",
+    "recent": []
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:33.829700+00:00"
+}

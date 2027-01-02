@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LLLWL",
+    "recent": [
+      {
+        "date": "2026-11-29",
+        "home": "Sociedad",
+        "away": "Sevilla",
+        "score": "2-4",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-02",
+        "home": "Sociedad",
+        "away": "Real Madrid",
+        "score": "0-4",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-05",
+        "home": "Villarreal",
+        "away": "Sociedad",
+        "score": "3-1",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Sociedad",
+        "away": "Getafe",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Barcelona",
+        "away": "Sociedad",
+        "score": "3-0",
+        "result": "L",
+        "is_home": false
+      }
+    ]
+  },
+  "away": {
+    "form_string": "WDWLL",
+    "recent": [
+      {
+        "date": "2026-11-22",
+        "home": "Osasuna",
+        "away": "Malaga",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-11-29",
+        "home": "Valencia",
+        "away": "Osasuna",
+        "score": "1-1",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Osasuna",
+        "away": "Elche",
+        "score": "2-0",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Real Madrid",
+        "away": "Osasuna",
+        "score": "5-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-19",
+        "home": "Osasuna",
+        "away": "Villarreal",
+        "score": "1-3",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:34.111348+00:00"
+}

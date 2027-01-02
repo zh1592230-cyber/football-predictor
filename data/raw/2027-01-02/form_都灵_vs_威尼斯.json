@@ -1,0 +1,95 @@
+{
+  "home": {
+    "form_string": "LLDDW",
+    "recent": [
+      {
+        "date": "2026-11-21",
+        "home": "Napoli",
+        "away": "Torino",
+        "score": "1-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-28",
+        "home": "Torino",
+        "away": "Lazio",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-06",
+        "home": "Genoa",
+        "away": "Torino",
+        "score": "2-2",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-13",
+        "home": "Inter",
+        "away": "Torino",
+        "score": "3-3",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Torino",
+        "away": "Cagliari",
+        "score": "1-0",
+        "result": "W",
+        "is_home": true
+      }
+    ]
+  },
+  "away": {
+    "form_string": "LDWDL",
+    "recent": [
+      {
+        "date": "2026-11-22",
+        "home": "Juventus",
+        "away": "Venezia",
+        "score": "4-0",
+        "result": "L",
+        "is_home": false
+      },
+      {
+        "date": "2026-11-27",
+        "home": "Venezia",
+        "away": "Bologna",
+        "score": "0-0",
+        "result": "D",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-07",
+        "home": "Venezia",
+        "away": "Sassuolo",
+        "score": "2-1",
+        "result": "W",
+        "is_home": true
+      },
+      {
+        "date": "2026-12-12",
+        "home": "Cagliari",
+        "away": "Venezia",
+        "score": "0-0",
+        "result": "D",
+        "is_home": false
+      },
+      {
+        "date": "2026-12-20",
+        "home": "Venezia",
+        "away": "Monza",
+        "score": "1-2",
+        "result": "L",
+        "is_home": true
+      }
+    ]
+  },
+  "source": "football-data.co.uk",
+  "status": "ok",
+  "collected_at": "2027-01-02T10:29:33.485441+00:00"
+}
