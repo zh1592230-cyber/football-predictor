@@ -58,7 +58,7 @@
       "hit_score_top1": false,
       "hit_score_top3": true,
       "stakes": "normal",
-      "result_source": "manual-verified-public-result",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.8",
       "brier": 0.280991,
       "log_loss": 0.553633,
@@ -106,7 +106,7 @@
       "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "result_source": "manual-verified-public-result",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.8",
       "brier": 0.605646,
       "log_loss": 1.00413,
@@ -154,7 +154,7 @@
       "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "result_source": "manual-verified-public-result",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.8",
       "brier": 0.282524,
       "log_loss": 0.555649,
@@ -178,7 +178,7 @@
       "hit_score_top1": false,
       "hit_score_top3": false,
       "stakes": "normal",
-      "result_source": "manual-verified-public-result",
+      "result_source": "football-data.co.uk",
       "model_version": "0.9.8",
       "brier": 0.81381,
       "log_loss": 1.33067,
@@ -241,6 +241,6 @@
       }
     }
   ],
-  "generated_at": "2026-12-31T06:39:57.805910+00:00",
-  "run_started_at": "2026-12-31T06:39:57.805952+00:00"
+  "generated_at": "2027-01-02T04:52:22.718693+00:00",
+  "run_started_at": "2027-01-02T04:51:17+00:00"
 }
